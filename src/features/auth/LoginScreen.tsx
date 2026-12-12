@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { confirmResetPassword, resetPassword } from "aws-amplify/auth";
 import {
   AlertCircle,
   ArrowLeft,
@@ -22,19 +21,16 @@ import { Button, Input, LogoFull, Splash } from "@/components";
 import { useAuth } from "@/contexts/AuthContext";
 import { HOME_BY_ROLE } from "@/types/user";
 import {
-  forgotConfirmSchema,
-  forgotRequestSchema,
   loginSchema,
   newPasswordSchema,
-  type ForgotConfirmFormData,
-  type ForgotRequestFormData,
   type LoginFormData,
   type NewPasswordFormData,
 } from "@/schemas/auth";
 import { authErrorMessage } from "./authErrors";
+import { RECOVERY_PATH } from "./recoveryLink";
 import styles from "./auth.module.css";
 
-type Mode = "login" | "newPassword" | "forgotRequest" | "forgotConfirm";
+type Mode = "login" | "newPassword";
 
 const DEMO_ROLES: {
   role: Role;
@@ -66,7 +62,11 @@ const DEMO_ROLES: {
   },
 ];
 
-export function LoginScreen() {
+export function LoginScreen({
+  initialNotice = null,
+}: {
+  initialNotice?: string | null;
+}) {
   const {
     login,
     confirmNewPassword,
@@ -79,8 +79,7 @@ export function LoginScreen() {
 
   const [mode, setMode] = useState<Mode>("login");
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [pendingEmail, setPendingEmail] = useState("");
+  const [notice, setNotice] = useState<string | null>(initialNotice);
 
   // Já autenticado (ou logou agora): manda para a home do papel.
   useEffect(() => {
@@ -112,7 +111,6 @@ export function LoginScreen() {
     try {
       const step = await login(email, password);
       if (!step.done && step.challenge === "NEW_PASSWORD") {
-        setPendingEmail(email);
         switchMode("newPassword");
       } else if (!step.done) {
         setError("Este método de login ainda não é suportado.");
@@ -130,36 +128,6 @@ export function LoginScreen() {
       const step = await confirmNewPassword(password);
       if (!step.done)
         setError("Não foi possível definir a senha. Tente de novo.");
-    } catch (err) {
-      setError(authErrorMessage(err));
-    }
-  }
-
-  async function handleForgotRequest({ email }: ForgotRequestFormData) {
-    setError(null);
-    try {
-      await resetPassword({ username: email });
-      setPendingEmail(email);
-      setNotice("Enviamos um código de verificação para o seu e-mail.");
-      setMode("forgotConfirm");
-    } catch (err) {
-      setError(authErrorMessage(err));
-    }
-  }
-
-  async function handleForgotConfirm({
-    code,
-    password,
-  }: ForgotConfirmFormData) {
-    setError(null);
-    try {
-      await confirmResetPassword({
-        username: pendingEmail,
-        confirmationCode: code,
-        newPassword: password,
-      });
-      setNotice("Senha redefinida! Entre com a nova senha.");
-      setMode("login");
     } catch (err) {
       setError(authErrorMessage(err));
     }
@@ -208,25 +176,10 @@ export function LoginScreen() {
             </div>
           )}
 
-          {mode === "login" && (
-            <LoginForm
-              onSubmit={handleLogin}
-              onForgot={() => switchMode("forgotRequest")}
-            />
-          )}
+          {mode === "login" && <LoginForm onSubmit={handleLogin} />}
           {mode === "newPassword" && (
             <NewPasswordForm onSubmit={handleNewPassword} />
           )}
-          {mode === "forgotRequest" && (
-            <ForgotRequestForm
-              defaultEmail={pendingEmail}
-              onSubmit={handleForgotRequest}
-            />
-          )}
-          {mode === "forgotConfirm" && (
-            <ForgotConfirmForm onSubmit={handleForgotConfirm} />
-          )}
-
           {mode === "login" && isDevMode && (
             <div className={styles.demo}>
               <div className={styles.demoDivider}>
@@ -278,10 +231,8 @@ export function LoginScreen() {
 
 function LoginForm({
   onSubmit,
-  onForgot,
 }: {
   onSubmit: (d: LoginFormData) => Promise<void>;
-  onForgot: () => void;
 }) {
   const {
     register,
@@ -315,9 +266,9 @@ function LoginForm({
           {...register("password")}
         />
       </div>
-      <button type="button" className={styles.forgotLink} onClick={onForgot}>
+      <Link href={RECOVERY_PATH} className={styles.forgotLink}>
         Esqueci minha senha
-      </button>
+      </Link>
       <Button type="submit" className={styles.submit} disabled={isSubmitting}>
         {isSubmitting ? "Entrando…" : "Entrar"}
       </Button>
@@ -366,101 +317,6 @@ function NewPasswordForm({
       </div>
       <Button type="submit" className={styles.submit} disabled={isSubmitting}>
         {isSubmitting ? "Salvando…" : "Definir senha e entrar"}
-      </Button>
-    </form>
-  );
-}
-
-function ForgotRequestForm({
-  defaultEmail,
-  onSubmit,
-}: {
-  defaultEmail: string;
-  onSubmit: (d: ForgotRequestFormData) => Promise<void>;
-}) {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<ForgotRequestFormData>({
-    resolver: yupResolver(forgotRequestSchema),
-    defaultValues: { email: defaultEmail },
-  });
-
-  return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <div className={styles.formTitle}>Esqueci minha senha</div>
-      <p className={styles.formHint}>
-        Informe seu e-mail e enviaremos um código para redefinir a senha.
-      </p>
-      <div className={styles.fields}>
-        <Input
-          label="E-mail"
-          type="email"
-          autoComplete="email"
-          placeholder="voce@email.com"
-          leftIcon={<Mail size={18} />}
-          error={errors.email?.message}
-          {...register("email")}
-        />
-      </div>
-      <Button type="submit" className={styles.submit} disabled={isSubmitting}>
-        {isSubmitting ? "Enviando…" : "Enviar código"}
-      </Button>
-    </form>
-  );
-}
-
-function ForgotConfirmForm({
-  onSubmit,
-}: {
-  onSubmit: (d: ForgotConfirmFormData) => Promise<void>;
-}) {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<ForgotConfirmFormData>({
-    resolver: yupResolver(forgotConfirmSchema),
-  });
-
-  return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <div className={styles.formTitle}>Redefinir senha</div>
-      <p className={styles.formHint}>
-        Digite o código recebido por e-mail e crie uma nova senha.
-      </p>
-      <div className={styles.fields}>
-        <Input
-          label="Código"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          placeholder="000000"
-          leftIcon={<KeyRound size={18} />}
-          error={errors.code?.message}
-          {...register("code")}
-        />
-        <Input
-          label="Nova senha"
-          type="password"
-          autoComplete="new-password"
-          placeholder="Mínimo 8 caracteres"
-          leftIcon={<Lock size={18} />}
-          error={errors.password?.message}
-          {...register("password")}
-        />
-        <Input
-          label="Confirmar senha"
-          type="password"
-          autoComplete="new-password"
-          placeholder="Repita a senha"
-          leftIcon={<Lock size={18} />}
-          error={errors.confirm?.message}
-          {...register("confirm")}
-        />
-      </div>
-      <Button type="submit" className={styles.submit} disabled={isSubmitting}>
-        {isSubmitting ? "Redefinindo…" : "Redefinir senha"}
       </Button>
     </form>
   );

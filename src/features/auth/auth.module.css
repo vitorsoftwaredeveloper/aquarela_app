@@ -158,6 +158,8 @@
 }
 
 .forgotLink {
+  display: inline-block;
+  text-decoration: none;
   align-self: flex-end;
   background: none;
   border: none;

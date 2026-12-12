@@ -1,0 +1,234 @@
+.page {
+  composes: wrap from "./auth.module.css";
+  --recado-ink: var(--color-navy);
+  --recado-margin: #f0b3a3;
+  --recado-stamp: var(--color-secondary-strong);
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+}
+:root[data-theme="dark"] .page {
+  --recado-ink: #ddd0fa;
+  --recado-margin: rgba(240, 179, 163, 0.45);
+  --recado-stamp: var(--color-secondary);
+}
+
+.column {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  display: block;
+  width: 150px;
+  border-radius: var(--radius-sm);
+}
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-soft);
+  text-decoration: none;
+  text-underline-offset: 4px;
+  transition: color 0.2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .backLink:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+}
+
+.paper {
+  position: relative;
+  background: var(--surface);
+  border-radius: 8px var(--radius-2xl) var(--radius-2xl) var(--radius-2xl);
+  box-shadow: 0 18px 40px -24px rgba(51, 26, 92, 0.45);
+  padding: 30px 26px 24px 50px;
+  animation: paperIn 420ms var(--ease-out-strong) both;
+}
+:root[data-theme="dark"] .paper {
+  box-shadow: none;
+  outline: 1px solid var(--border-10);
+}
+.paper::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 30px;
+  width: 1px;
+  background: var(--recado-margin);
+}
+
+.stamp {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  padding: 3px 10px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--recado-stamp);
+  transform: rotate(-5deg);
+}
+
+.stage {
+  animation: stageIn 240ms var(--ease-out-strong) both;
+}
+
+.greeting {
+  font-family: var(--font-signature);
+  font-weight: 700;
+  font-size: 38px;
+  line-height: 1.05;
+  color: var(--recado-ink);
+  margin: 0 72px 10px 0;
+  text-wrap: balance;
+}
+
+.message {
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--text-soft-2);
+  max-width: 34ch;
+}
+.message p {
+  margin: 0;
+}
+.message p + p {
+  margin-top: 8px;
+}
+.message strong {
+  color: var(--text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.form {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+}
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+.submit {
+  width: 100%;
+  margin-top: 20px;
+}
+.submit:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.actions {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.textButton {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary-link);
+  cursor: pointer;
+  text-underline-offset: 4px;
+}
+.textButton:disabled {
+  color: var(--text-dim);
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  .textButton:not(:disabled):hover {
+    color: var(--color-primary-link-hover);
+    text-decoration: underline;
+  }
+}
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 16px;
+  padding: 11px 13px;
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.alert svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.signature {
+  margin: 26px 0 0;
+  font-family: var(--font-signature);
+  font-weight: 700;
+  font-size: 25px;
+  line-height: 1;
+  color: var(--color-primary-strong);
+  text-align: right;
+}
+:root[data-theme="dark"] .signature {
+  color: var(--color-primary);
+}
+
+.placeholder {
+  min-height: 248px;
+}
+
+@keyframes paperIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(-0.8deg);
+  }
+}
+@keyframes stageIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper,
+  .stage {
+    animation: fadeIn 200ms ease both;
+  }
+  .submit:active:not(:disabled) {
+    transform: none;
+  }
+}

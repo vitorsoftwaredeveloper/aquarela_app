@@ -28,14 +28,3 @@ export const forgotRequestSchema = yup.object({
 });
 
 export type ForgotRequestFormData = yup.InferType<typeof forgotRequestSchema>;
-
-export const forgotConfirmSchema = yup.object({
-  code: yup.string().required("Informe o código enviado por e-mail"),
-  password: strongPassword,
-  confirm: yup
-    .string()
-    .required("Confirme a senha")
-    .oneOf([yup.ref("password")], "As senhas não conferem"),
-});
-
-export type ForgotConfirmFormData = yup.InferType<typeof forgotConfirmSchema>;

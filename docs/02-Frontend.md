@@ -89,6 +89,13 @@ api.interceptors.request.use(async (config) => {
 });
 ```
 
+### Redefinir senha (`/redefinir-senha`)
+
+- "Esqueci minha senha" no login leva à rota pública `/redefinir-senha` (`features/auth/RedefinirSenhaScreen.tsx`), no visual "recado": a tela é um bilhete da escola (margem de caderno, carimbo "recado", saudação e assinatura em Caveat), sobre o mesmo fundo do login (`composes: wrap` de `auth.module.css`).
+- Estados: pedir o link (e-mail) → recado enviado (reenviar com espera de 30s, ou usar outro e-mail) → nova senha → login com aviso (`/login?senha=redefinida`). Link vencido, usado ou inválido cai em "Esse link venceu" com "Pedir outro link".
+- O e-mail (template no `aquarela_serverless`) traz `#u=<sub>&c=<código>`. A tela lê o fragmento uma vez e o apaga da barra de endereço (`history.replaceState`). **Nunca pôr e-mail nem código na query string.** A página é só cliente (`RedefinirSenhaEntry`, `ssr: false`) porque o fragmento não chega ao servidor; tem `noindex` e `referrer: no-referrer`.
+- Conta inexistente não aparece para a pessoa: o pedido mostra "Se esse e-mail tiver conta…" do mesmo jeito.
+
 ### Splash de sessão (tela de carregamento da marca)
 
 Enquanto o `AuthContext` restaura a sessão, o app cobre a tela com
