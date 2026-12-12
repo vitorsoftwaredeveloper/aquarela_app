@@ -13,11 +13,22 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { Button, FotoField, Input, Modal, Tooltip } from "@/components";
+import {
+  Button,
+  EmailStatus,
+  FotoField,
+  Input,
+  Modal,
+  Tooltip,
+} from "@/components";
 import { usePageTitle } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
 import { ProfessoresService } from "@/services/professores";
-import { getApiErrorMessage } from "@/services/apiError";
+import { getApiErrorMessage, getEmailConflito } from "@/services/apiError";
+import {
+  emailBloqueado,
+  useVerificacaoEmail,
+} from "@/hooks/useVerificacaoEmail";
 import {
   editProfessorSchema,
   professorSchema,
@@ -383,10 +394,12 @@ function CreateProfessorForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [foto, setFoto] = useState<FotoUpload | null>(null);
   const [fotoPreview, setFotoPreview] = useState<string | null>(null);
+  const verificacaoEmail = useVerificacaoEmail("professor");
   const {
     register,
     control,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<ProfessorFormData>({
     resolver: yupResolver(professorSchema),
@@ -400,9 +413,16 @@ function CreateProfessorForm({
   });
 
   const nomeAtual = useWatch({ control, name: "nome" });
+  const emailAtual = useWatch({ control, name: "email" });
+  const emailRegister = register("email");
+  const emailIndisponivel = emailBloqueado(
+    verificacaoEmail.estadoDe(emailAtual),
+  );
 
   async function onSubmit(values: ProfessorFormData) {
     setSubmitError(null);
+    const [estadoEmail] = await verificacaoEmail.verificarTodos([values.email]);
+    if (emailBloqueado(estadoEmail)) return;
     try {
       const criado = await ProfessoresService.create({
         nome: values.nome,
@@ -414,6 +434,11 @@ function CreateProfessorForm({
       });
       onSaved(criado);
     } catch (err) {
+      const conflito = getEmailConflito(err);
+      if (conflito) {
+        setError("email", { message: conflito.message });
+        return;
+      }
       setSubmitError(getApiErrorMessage(err));
     }
   }
@@ -452,13 +477,20 @@ function CreateProfessorForm({
           />
         )}
       />
-      <Input
-        label="E-mail"
-        type="email"
-        placeholder="voce@email.com"
-        error={errors.email?.message}
-        {...register("email")}
-      />
+      <div>
+        <Input
+          label="E-mail"
+          type="email"
+          placeholder="voce@email.com"
+          error={errors.email?.message}
+          {...emailRegister}
+          onBlur={(e) => {
+            void emailRegister.onBlur(e);
+            void verificacaoEmail.verificar(e.target.value);
+          }}
+        />
+        <EmailStatus email={emailAtual} verificacao={verificacaoEmail} />
+      </div>
       <Controller
         control={control}
         name="telefone"
@@ -484,6 +516,7 @@ function CreateProfessorForm({
         onCancel={onCancel}
         isSubmitting={isSubmitting}
         submitLabel="Criar"
+        disabled={emailIndisponivel}
       />
     </form>
   );
@@ -614,10 +647,12 @@ function FormActions({
   onCancel,
   isSubmitting,
   submitLabel,
+  disabled = false,
 }: {
   onCancel: () => void;
   isSubmitting: boolean;
   submitLabel: string;
+  disabled?: boolean;
 }) {
   return (
     <div
@@ -631,7 +666,7 @@ function FormActions({
       <Button type="button" variant="secondary" onClick={onCancel}>
         Cancelar
       </Button>
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" disabled={isSubmitting || disabled}>
         {isSubmitting ? "Salvando…" : submitLabel}
       </Button>
     </div>

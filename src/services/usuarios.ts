@@ -1,10 +1,12 @@
 import { api } from "./api";
 import { unwrapList } from "./unwrap";
 import type {
+  ContextoEmail,
   EditUsuario,
   NovoUsuario,
   Usuario,
   UsuarioCriado,
+  VerificacaoEmail,
 } from "@/types/usuario";
 
 /** CRUD de usuários (admin). Contrato: docs/03-Backend.md §5. */
@@ -37,5 +39,16 @@ export const UsuariosService = {
   /** Remoção DEFINITIVA: apaga do banco e do Cognito (hard delete). */
   async remove(id: string): Promise<void> {
     await api.delete(`/usuarios/${id}`);
+  },
+
+  async verificarEmail(
+    email: string,
+    contexto: ContextoEmail,
+  ): Promise<VerificacaoEmail> {
+    const { data } = await api.post("/usuarios/verificar-email", {
+      email,
+      contexto,
+    });
+    return data.data;
   },
 };

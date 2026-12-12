@@ -23,3 +23,4 @@ export { InstallPrompt } from "./InstallPrompt/InstallPrompt";
 export { Tooltip } from "./Tooltip/Tooltip";
 export { Tabs, type TabItem } from "./Tabs/Tabs";
 export { UploadAnexo } from "./UploadAnexo/UploadAnexo";
+export { EmailStatus } from "./EmailStatus/EmailStatus";

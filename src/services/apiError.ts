@@ -3,7 +3,7 @@ import { AxiosError } from "axios";
 interface ApiErrorBody {
   // O backend usa tanto o formato aninhado (`{ error: { code, message } }`)
   // quanto o plano (`{ code, message }`) — cobrimos os dois.
-  error?: { code?: string; message?: string };
+  error?: { code?: string; message?: string; details?: unknown };
   code?: string;
   message?: string;
 }
@@ -42,4 +42,25 @@ export function getApiErrorCode(error: unknown): string | undefined {
     return body?.error?.code ?? body?.code;
   }
   return undefined;
+}
+
+export function getApiErrorDetails<T>(error: unknown): T | undefined {
+  if (error instanceof AxiosError) {
+    const body = error.response?.data as ApiErrorBody | undefined;
+    return body?.error?.details as T | undefined;
+  }
+  return undefined;
+}
+
+export const EMAIL_ERROR_CODES = ["EMAIL_IN_USE", "EMAIL_DUPLICADO"];
+
+export function getEmailConflito(
+  error: unknown,
+): { email?: string; message: string } | null {
+  const code = getApiErrorCode(error);
+  if (!code || !EMAIL_ERROR_CODES.includes(code)) return null;
+  return {
+    email: getApiErrorDetails<{ email?: string }>(error)?.email,
+    message: getApiErrorMessage(error),
+  };
 }

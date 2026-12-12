@@ -25,6 +25,7 @@ import {
 import {
   Button,
   DateBRInput,
+  EmailStatus,
   FotoField,
   Input,
   Modal,
@@ -35,10 +36,14 @@ import {
 import { usePageTitle } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
 import { TurmasService } from "@/services/turmas";
-import { UsuariosService } from "@/services/usuarios";
 import { CriancasAdminService } from "@/services/criancasAdmin";
 import { ConfigPrecosService } from "@/services/configPrecosService";
-import { getApiErrorMessage } from "@/services/apiError";
+import { getApiErrorMessage, getEmailConflito } from "@/services/apiError";
+import {
+  emailBloqueado,
+  normalizarEmail,
+  useVerificacaoEmail,
+} from "@/hooks/useVerificacaoEmail";
 import { inferirModo } from "@/features/simulador/precos";
 import type { PlanoConfig } from "@/types/configPrecos";
 import {
@@ -106,6 +111,8 @@ const RESP_VAZIO = {
   podeRetirar: true,
 };
 
+const ETAPA_RESPONSAVEIS = 1;
+
 export function CriancaStepper({ criancaId }: { criancaId?: string }) {
   const router = useRouter();
   const editing = !!criancaId;
@@ -137,14 +144,7 @@ export function CriancaStepper({ criancaId }: { criancaId?: string }) {
         ? `${p.nome} — ${formatBRL(p.valorDiario ?? Math.round(p.valorMensal / 30))}/dia`
         : `${p.nome} — ${formatBRL(p.valorMensal)}/mês`,
   }));
-  // Usuários responsáveis já cadastrados — para avisar se o e-mail do
-  // responsável já tem acesso ao app (o create de criança NÃO cria o acesso).
-  const usuariosResp = useFetch(() => UsuariosService.list());
-  const emailsComAcesso = new Set(
-    (usuariosResp.data ?? [])
-      .filter((u) => u.papel === "responsavel")
-      .map((u) => u.email.toLowerCase()),
-  );
+  const verificacaoEmail = useVerificacaoEmail("responsavel");
   const existente = useFetch(
     () =>
       criancaId
@@ -160,6 +160,7 @@ export function CriancaStepper({ criancaId }: { criancaId?: string }) {
     trigger,
     reset,
     setValue,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<CriancaFormData>({
     resolver: yupResolver(criancaSchema),
@@ -305,15 +306,81 @@ export function CriancaStepper({ criancaId }: { criancaId?: string }) {
     label: t.nome,
   }));
 
+  const responsaveisAtuais = useWatch({ control, name: "responsaveis" });
+  const emailsJaVinculados = (
+    (existente.data as CriancaCadastro | null)?.responsaveis ?? []
+  )
+    .filter((r) => r.usuarioId)
+    .map((r) => normalizarEmail(r.email));
+  const emailsResponsaveis = (responsaveisAtuais ?? []).map((r) => r?.email);
+  const ehEmailNovo = (email: string | undefined) =>
+    !emailsJaVinculados.includes(normalizarEmail(email));
+  const algumEmailBloqueado = emailsResponsaveis.some(
+    (email) =>
+      ehEmailNovo(email) && emailBloqueado(verificacaoEmail.estadoDe(email)),
+  );
+
+  async function emailsResponsaveisValidos(
+    emails: (string | undefined)[],
+  ): Promise<boolean> {
+    const vistos = new Map<string, number>();
+    let valido = true;
+    emails.forEach((email, i) => {
+      const normalizado = normalizarEmail(email);
+      if (!normalizado) return;
+      if (vistos.has(normalizado)) {
+        setError(`responsaveis.${i}.email`, {
+          message: `E-mail repetido: já informado no Responsável ${(vistos.get(normalizado) ?? 0) + 1}.`,
+        });
+        valido = false;
+        return;
+      }
+      vistos.set(normalizado, i);
+    });
+    if (!valido) return false;
+
+    const estados = await verificacaoEmail.verificarTodos(
+      emails.map((email) => (ehEmailNovo(email) ? email : undefined)),
+    );
+    return !estados.some(emailBloqueado);
+  }
+
   async function avancar() {
     const campos = STEP_FIELDS[step] as unknown as FieldPath<CriancaFormData>[];
-    if (await trigger(campos)) setStep((s) => s + 1);
+    if (!(await trigger(campos))) return;
+    if (
+      step === ETAPA_RESPONSAVEIS &&
+      !(await emailsResponsaveisValidos(emailsResponsaveis))
+    ) {
+      return;
+    }
+    setStep((s) => s + 1);
+  }
+
+  function mostrarConflitoEmail(
+    conflito: { email?: string; message: string },
+    emails: string[],
+  ) {
+    setStep(ETAPA_RESPONSAVEIS);
+    const indice = emails.findIndex(
+      (email) => normalizarEmail(email) === normalizarEmail(conflito.email),
+    );
+    if (indice >= 0) {
+      setError(`responsaveis.${indice}.email`, { message: conflito.message });
+      return;
+    }
+    setSubmitError(conflito.message);
   }
 
   async function onSubmit(values: CriancaFormData) {
     setSubmitError(null);
     if (!editing && !consentimento) {
       setConsentimentoError(true);
+      return;
+    }
+    const emailsInformados = values.responsaveis.map((r) => r.email);
+    if (!(await emailsResponsaveisValidos(emailsInformados))) {
+      setStep(ETAPA_RESPONSAVEIS);
       return;
     }
     const responsaveis = values.responsaveis.map((r) => ({
@@ -369,6 +436,11 @@ export function CriancaStepper({ criancaId }: { criancaId?: string }) {
       }
       router.push("/admin/criancas");
     } catch (err) {
+      const conflito = getEmailConflito(err);
+      if (conflito) {
+        mostrarConflitoEmail(conflito, emailsInformados);
+        return;
+      }
       setSubmitError(getApiErrorMessage(err));
     }
   }
@@ -605,13 +677,20 @@ export function CriancaStepper({ criancaId }: { criancaId?: string }) {
                               type="email"
                               placeholder="responsavel@email.com"
                               error={errors.responsaveis?.[i]?.email?.message}
-                              {...register(`responsaveis.${i}.email`)}
+                              {...register(`responsaveis.${i}.email`, {
+                                onBlur: (e) => {
+                                  if (ehEmailNovo(e.target.value)) {
+                                    void verificacaoEmail.verificar(
+                                      e.target.value,
+                                    );
+                                  }
+                                },
+                              })}
                             />
-                            <EmailAcessoStatus
-                              control={control}
-                              name={`responsaveis.${i}.email`}
-                              emails={emailsComAcesso}
-                              loading={usuariosResp.loading}
+                            <EmailStatus
+                              email={emailsResponsaveis[i]}
+                              verificacao={verificacaoEmail}
+                              ignorar={emailsJaVinculados}
                             />
                           </div>
                         </div>
@@ -967,14 +1046,21 @@ export function CriancaStepper({ criancaId }: { criancaId?: string }) {
                     Cancelar
                   </Button>
                   {step < STEP_LABELS.length - 1 ? (
-                    <Button key="nav-continuar" type="button" onClick={avancar}>
+                    <Button
+                      key="nav-continuar"
+                      type="button"
+                      onClick={avancar}
+                      disabled={
+                        step === ETAPA_RESPONSAVEIS && algumEmailBloqueado
+                      }
+                    >
                       Continuar <ArrowRight size={16} />
                     </Button>
                   ) : (
                     <Button
                       key="nav-salvar"
                       type="submit"
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || algumEmailBloqueado}
                     >
                       {isSubmitting
                         ? "Salvando…"
@@ -1197,54 +1283,6 @@ function Resumo({
           {temValor ? formatBRL(valor) : "—"}
         </span>
       </div>
-    </div>
-  );
-}
-
-/**
- * Avisa se o e-mail do responsável já corresponde a um usuário responsável
- * existente (acesso ao app). É informativo: se não existir, salvar o
- * cadastro cria o acesso automaticamente (senha temporária exibida ao final).
- */
-function EmailAcessoStatus({
-  control,
-  name,
-  emails,
-  loading,
-}: {
-  control: Control<CriancaFormData>;
-  name: FieldPath<CriancaFormData>;
-  emails: Set<string>;
-  loading: boolean;
-}) {
-  const value = useWatch({ control, name }) as string | undefined;
-  const email = (value ?? "").trim().toLowerCase();
-  const pareceEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-  if (!pareceEmail || loading) return null;
-
-  const temAcesso = emails.has(email);
-  const cor = temAcesso ? "var(--color-primary-link)" : "var(--color-warning)";
-  const Icon = temAcesso ? CheckCircle2 : AlertCircle;
-
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-        marginTop: 6,
-        fontSize: 12.5,
-        color: cor,
-      }}
-      role="status"
-    >
-      <Icon size={15} />
-      <span>
-        {temAcesso
-          ? "E-mail já tem acesso ao app (usuário responsável cadastrado)."
-          : "E-mail ainda sem acesso — ao salvar, o acesso é criado automaticamente."}
-      </span>
     </div>
   );
 }

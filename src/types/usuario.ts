@@ -41,3 +41,13 @@ export const ROLE_LABEL: Record<Role, string> = {
   professor: "Professor(a)",
   responsavel: "Responsável",
 };
+
+export type ContextoEmail = "professor" | "usuario" | "responsavel";
+
+export type StatusEmail = "LIVRE" | "RESPONSAVEL_EXISTENTE" | "EM_USO";
+
+export interface VerificacaoEmail {
+  status: StatusEmail;
+  papel?: Role;
+  nome?: string;
+}

@@ -195,9 +195,22 @@ professores,turmas}.ts` (contrato em docs/03-Backend §5).
 > nenhuma criança vinculada** — efeito colateral automático do backend
 > (Cognito + banco), não algo que o front dispara. Sem tratamento especial na
 > tela de admin: a lista de usuários (`/admin/usuarios`) só reflete que a
-> conta sumiu na próxima listagem. Só acontece para `papel: "responsavel"` —
-> conta `admin`/`professor` reaproveitada por e-mail igual nunca é apagada.
+> conta sumiu na próxima listagem. Só acontece para `papel: "responsavel"`.
 > Ver `docs/03-Backend.md` §`DELETE /criancas/{id}`.
+
+> **E-mail é único no sistema inteiro (um e-mail = um usuário = um papel).**
+> "Novo professor", "Novo usuário" e a etapa **Responsáveis** do
+> `CriancaStepper` consultam `POST /usuarios/verificar-email` 400 ms depois de
+> parar de digitar e ao sair do campo (`useVerificacaoEmail` +
+> `components/EmailStatus`). `EM_USO` desabilita **Continuar**/**Salvar**;
+> `RESPONSAVEL_EXISTENTE` só informa que a criança será vinculada (irmãos).
+> Antes de avançar/salvar o stepper reconsulta e barra e-mail repetido entre
+> responsáveis. `409 EMAIL_IN_USE`/`400 EMAIL_DUPLICADO` do backend voltam pro
+> campo (`getEmailConflito`) e o stepper volta pra etapa Responsáveis. E-mail
+> de responsável já vinculado e e-mail na edição de professor/usuário são
+> `readOnly`, então não são consultados. O aviso antigo do stepper, que
+> listava os usuários e dizia "o acesso será criado" até para e-mail de
+> professor, saiu.
 
 **Épico C — Portal do responsável (front):** PAI-01..PAI-04 ✅ — Início (lista de
 filhos + avisos + agenda de hoje), Agenda do dia (com faixa de cuidados

@@ -1,0 +1,44 @@
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.status svg {
+  flex-shrink: 0;
+}
+
+.ok {
+  color: var(--color-primary-link);
+}
+
+.info {
+  color: var(--color-warning);
+}
+
+.erro {
+  color: var(--color-danger);
+}
+
+.neutro {
+  color: var(--text-mute);
+}
+
+.girando {
+  animation: girar 0.9s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .girando {
+    animation: none;
+  }
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import {
   AlertCircle,
@@ -13,11 +13,23 @@ import {
   Trash2,
   UserCog,
 } from "lucide-react";
-import { Badge, Button, Input, Modal, Select, Tooltip } from "@/components";
+import {
+  Badge,
+  Button,
+  EmailStatus,
+  Input,
+  Modal,
+  Select,
+  Tooltip,
+} from "@/components";
 import { usePageTitle } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
 import { UsuariosService } from "@/services/usuarios";
-import { getApiErrorMessage } from "@/services/apiError";
+import { getApiErrorMessage, getEmailConflito } from "@/services/apiError";
+import {
+  emailBloqueado,
+  useVerificacaoEmail,
+} from "@/hooks/useVerificacaoEmail";
 import {
   usuarioSchema,
   redefinirSenhaSchema,
@@ -602,10 +614,12 @@ function UsuarioForm({
   onSaved: (criado?: UsuarioCriado) => void;
 }) {
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const verificacaoEmail = useVerificacaoEmail("usuario");
   const {
     register,
     control,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<UsuarioFormData>({
     resolver: yupResolver(usuarioSchema),
@@ -619,8 +633,19 @@ function UsuarioForm({
       : { nome: "", email: "", telefone: "", papel: undefined },
   });
 
+  const emailAtual = useWatch({ control, name: "email" });
+  const emailRegister = register("email");
+  const emailIndisponivel =
+    !editing && emailBloqueado(verificacaoEmail.estadoDe(emailAtual));
+
   async function onSubmit(values: UsuarioFormData) {
     setSubmitError(null);
+    if (!editing) {
+      const [estadoEmail] = await verificacaoEmail.verificarTodos([
+        values.email,
+      ]);
+      if (emailBloqueado(estadoEmail)) return;
+    }
     try {
       if (editing) {
         // Update não envia e-mail (readOnly, é o username no Cognito).
@@ -640,6 +665,11 @@ function UsuarioForm({
         onSaved(criado);
       }
     } catch (err) {
+      const conflito = getEmailConflito(err);
+      if (conflito) {
+        setError("email", { message: conflito.message });
+        return;
+      }
       setSubmitError(getApiErrorMessage(err));
     }
   }
@@ -666,14 +696,23 @@ function UsuarioForm({
         error={errors.nome?.message}
         {...register("nome")}
       />
-      <Input
-        label="E-mail"
-        type="email"
-        placeholder="voce@email.com"
-        readOnly={!!editing}
-        error={errors.email?.message}
-        {...register("email")}
-      />
+      <div>
+        <Input
+          label="E-mail"
+          type="email"
+          placeholder="voce@email.com"
+          readOnly={!!editing}
+          error={errors.email?.message}
+          {...emailRegister}
+          onBlur={(e) => {
+            void emailRegister.onBlur(e);
+            if (!editing) void verificacaoEmail.verificar(e.target.value);
+          }}
+        />
+        {!editing && (
+          <EmailStatus email={emailAtual} verificacao={verificacaoEmail} />
+        )}
+      </div>
       <Controller
         control={control}
         name="telefone"
@@ -707,7 +746,7 @@ function UsuarioForm({
         <Button type="button" variant="secondary" onClick={onCancel}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting || emailIndisponivel}>
           {isSubmitting ? "Salvando…" : editing ? "Salvar" : "Criar"}
         </Button>
       </div>
