@@ -48,12 +48,25 @@
   --color-danger-soft: var(--r-care-soft);
   --font-body: var(--r-body);
 
+  --r-velcro-dot: rgba(42, 35, 32, 0.16);
+
   min-height: 100svh;
-  background: var(--r-ground);
+  background-color: var(--r-ground);
+  background-image: radial-gradient(
+    var(--r-velcro-dot) 1.6px,
+    transparent 1.8px
+  );
+  background-size: 18px 18px;
   color: var(--r-ink);
   font-family: var(--r-body);
   color-scheme: light;
   caret-color: var(--r-ink);
+}
+
+@media print {
+  .rotina {
+    background-image: none;
+  }
 }
 
 .rotina.rotina-portal,
@@ -151,6 +164,7 @@
   --r-care: #ff8a7a;
   --r-care-soft: rgba(179, 38, 30, 0.3);
   --r-drop: 0 12px 20px -14px rgba(0, 0, 0, 0.8);
+  --r-velcro-dot: rgba(244, 235, 221, 0.07);
 
   --page: var(--r-ground);
   --screen: var(--r-ground);
@@ -190,7 +204,7 @@
   --shadow-md: var(--r-drop);
   --shadow-lg: 0 30px 50px -30px rgba(0, 0, 0, 0.85);
 
-  background: var(--r-ground);
+  background-color: var(--r-ground);
   color: var(--text);
   color-scheme: dark;
   caret-color: var(--text);

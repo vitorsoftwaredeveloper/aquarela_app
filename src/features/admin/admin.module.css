@@ -4,7 +4,7 @@
   min-height: 100dvh;
   display: grid;
   grid-template-columns: 248px 1fr;
-  background: var(--r-ground);
+  background-color: var(--r-ground);
   transition: grid-template-columns 200ms var(--r-ease-out);
 }
 .shellCollapsed {
@@ -219,7 +219,6 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: var(--r-ground);
 }
 .topbar {
   position: sticky;

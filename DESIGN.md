@@ -290,6 +290,8 @@ Every touchable or readable object has a 3px Classroom Ink outline (2 to 2.5px o
 
 Hand placement is part of the form: cards and sheets rotate between -4deg and +2.5deg (the selected card -2.5deg, alternating sign; the sheet 1.2deg; the stamp -2deg; the cut strip -1.8deg; visit steps -1.5, 1, -0.8deg). Rotation is removed where it would cost space on small screens. Textures are drawn, not photographed: velcro and tacks are a 5 to 6px dot grid on Deep Kraft; the recovery note is ruled in sky lines with a lilac margin rule.
 
+Every page ground is velcro felt: the `.rotina` scope paints an 18px dot grid (`--r-velcro-dot`, ink at 16% on day, cream at 7% on night) over the kraft ground, so the boards and cards read as things pinned to the wall. It lives only on the ground layer; shells keep their `main` area transparent so it shows through, while boards, sheets and the sidebar stay solid. The texture is static and removed in print.
+
 ## Components
 
 ### Buttons
