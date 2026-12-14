@@ -11,10 +11,10 @@ import { ProfessorService } from "@/services/professorService";
 import styles from "./professor.module.css";
 
 const CORES = [
-  { bg: "#F1ECFB", fg: "#6D45C4" },
-  { bg: "#E7F7F1", fg: "#2E9E7B" },
-  { bg: "#FBEAF3", fg: "#C0468A" },
-  { bg: "#FFF3EE", fg: "#C7522B" },
+  { bg: "var(--r-sun)", fg: "var(--r-ink)" },
+  { bg: "var(--r-sky)", fg: "var(--r-ink)" },
+  { bg: "var(--r-grass)", fg: "var(--r-ink)" },
+  { bg: "var(--r-lilac)", fg: "var(--r-ink)" },
 ];
 
 export function TurmasScreen() {

@@ -67,14 +67,7 @@ export function PerfilProfessorScreen() {
 
         <button
           type="button"
-          className={styles.saveBtn}
-          style={{
-            background: "var(--color-danger-soft)",
-            color: "var(--color-danger-strong)",
-            boxShadow: "none",
-            border:
-              "1px solid color-mix(in srgb, var(--color-danger) 35%, transparent)",
-          }}
+          className={styles.signOutWide}
           onClick={sair}
         >
           <LogOut size={17} /> Sair da conta

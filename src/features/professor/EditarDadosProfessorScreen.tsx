@@ -98,7 +98,7 @@ export function EditarDadosProfessorScreen() {
         <div className={styles.pushTitleWrap}>
           <span className={styles.pushTitle}>Editar dados</span>
           <span className={styles.pushSub}>
-            {loading ? "Carregando…" : professor?.nome ?? "Professor"}
+            {loading ? "Carregando…" : (professor?.nome ?? "Professor")}
           </span>
         </div>
       </div>
@@ -122,7 +122,7 @@ export function EditarDadosProfessorScreen() {
         </div>
       ) : (
         <form
-          className={styles.form}
+          className={`${styles.form} ${styles.formDesk} ${styles.formNarrow}`}
           onSubmit={handleSubmit(onSubmit)}
           noValidate
         >
@@ -139,87 +139,91 @@ export function EditarDadosProfessorScreen() {
               }}
             />
 
-            <label
-              className={styles.subLabel}
-              htmlFor="meuNome"
-              style={{ marginTop: 14 }}
-            >
-              Nome
-            </label>
-            <input
-              id="meuNome"
-              className={styles.textarea}
-              style={{ minHeight: "auto" }}
-              placeholder="Nome completo"
-              {...register("nome")}
-            />
-            {errors.nome && (
-              <span
-                className={styles.cardHint}
-                style={{
-                  display: "block",
-                  color: "var(--color-danger-strong)",
-                }}
-              >
-                {errors.nome.message}
-              </span>
-            )}
-
-            <label className={styles.subLabel} htmlFor="meuEmail">
-              E-mail
-            </label>
-            <input
-              id="meuEmail"
-              className={styles.textarea}
-              style={{ minHeight: "auto", color: "var(--text-mute)" }}
-              value={professor?.email ?? ""}
-              readOnly
-              disabled
-            />
-            <span
-              className={styles.cardHint}
-              style={{ display: "flex", alignItems: "center", gap: 5 }}
-            >
-              <Lock size={11} /> Login vinculado — só a administração altera.
-            </span>
-
-            <label className={styles.subLabel} htmlFor="meuTelefone">
-              Telefone
-            </label>
-            <input
-              id="meuTelefone"
-              className={styles.textarea}
-              style={{ minHeight: "auto" }}
-              placeholder="(11) 90000-0000"
-              inputMode="numeric"
-              {...register("telefone", {
-                onChange: (e) => {
-                  e.target.value = maskPhone(e.target.value);
-                },
-              })}
-            />
-            {errors.telefone && (
-              <span
-                className={styles.cardHint}
-                style={{
-                  display: "block",
-                  color: "var(--color-danger-strong)",
-                }}
-              >
-                {errors.telefone.message}
-              </span>
-            )}
-
-            <label className={styles.subLabel} htmlFor="meuFormacao">
-              Formação (opcional)
-            </label>
-            <input
-              id="meuFormacao"
-              className={styles.textarea}
-              style={{ minHeight: "auto" }}
-              placeholder="Ex.: Pedagogia"
-              {...register("formacao")}
-            />
+            <div className={`${styles.fieldGrid} ${styles.fieldGridDivided}`}>
+              <div className={styles.field}>
+                <label className={styles.subLabel} htmlFor="meuNome">
+                  Nome
+                </label>
+                <input
+                  id="meuNome"
+                  className={styles.textarea}
+                  style={{ minHeight: "auto" }}
+                  placeholder="Nome completo"
+                  {...register("nome")}
+                />
+                {errors.nome && (
+                  <span
+                    className={styles.cardHint}
+                    style={{
+                      display: "block",
+                      color: "var(--color-danger-strong)",
+                    }}
+                  >
+                    {errors.nome.message}
+                  </span>
+                )}
+              </div>
+              <div className={styles.field}>
+                <label className={styles.subLabel} htmlFor="meuEmail">
+                  E-mail
+                </label>
+                <input
+                  id="meuEmail"
+                  className={styles.textarea}
+                  style={{ minHeight: "auto", color: "var(--text-mute)" }}
+                  value={professor?.email ?? ""}
+                  readOnly
+                  disabled
+                />
+                <span
+                  className={styles.cardHint}
+                  style={{ display: "flex", alignItems: "center", gap: 5 }}
+                >
+                  <Lock size={11} /> Login vinculado — só a administração
+                  altera.
+                </span>
+              </div>
+              <div className={styles.field}>
+                <label className={styles.subLabel} htmlFor="meuTelefone">
+                  Telefone
+                </label>
+                <input
+                  id="meuTelefone"
+                  className={styles.textarea}
+                  style={{ minHeight: "auto" }}
+                  placeholder="(11) 90000-0000"
+                  inputMode="numeric"
+                  {...register("telefone", {
+                    onChange: (e) => {
+                      e.target.value = maskPhone(e.target.value);
+                    },
+                  })}
+                />
+                {errors.telefone && (
+                  <span
+                    className={styles.cardHint}
+                    style={{
+                      display: "block",
+                      color: "var(--color-danger-strong)",
+                    }}
+                  >
+                    {errors.telefone.message}
+                  </span>
+                )}
+              </div>
+              <div className={styles.field}>
+                <label className={styles.subLabel} htmlFor="meuFormacao">
+                  Formação (opcional)
+                </label>
+                <input
+                  id="meuFormacao"
+                  className={styles.textarea}
+                  style={{ minHeight: "auto" }}
+                  placeholder="Ex.: Pedagogia"
+                  {...register("formacao")}
+                />
+              </div>
+            </div>
           </div>
 
           <button

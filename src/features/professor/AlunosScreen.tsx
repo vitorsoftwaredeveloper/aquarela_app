@@ -116,17 +116,17 @@ export function AlunosScreen({ turmaId }: { turmaId: string }) {
                   style={
                     a.agendaEnviada
                       ? {
-                          color: "var(--color-secondary-strong)",
-                          background: "var(--color-secondary-soft)",
+                          color: "var(--r-ink)",
+                          background: "var(--r-grass)",
                         }
                       : a.agendaRegistrada
                         ? {
-                            color: "var(--color-primary-link)",
-                            background: "var(--color-primary-soft)",
+                            color: "var(--r-ink)",
+                            background: "var(--r-sky)",
                           }
                         : {
-                            color: "#C7522B",
-                            background: "var(--color-accent-soft)",
+                            color: "var(--r-ink)",
+                            background: "var(--r-sun)",
                           }
                   }
                 >

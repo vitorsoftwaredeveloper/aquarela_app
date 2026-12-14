@@ -168,7 +168,7 @@ export function ProfessorShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className={`${styles.shell} ${collapsed ? styles.shellCollapsed : ""} ${fixedHeight ? styles.shellFixed : ""}`}
+      className={`rotina rotina-app ${styles.shell} ${collapsed ? styles.shellCollapsed : ""} ${fixedHeight ? styles.shellFixed : ""}`}
     >
       <aside
         className={`${styles.sidebar} ${collapsed ? styles.sidebarCollapsed : ""}`}

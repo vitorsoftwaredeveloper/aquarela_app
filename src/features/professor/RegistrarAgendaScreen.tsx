@@ -278,7 +278,7 @@ export function RegistrarAgendaScreen({ criancaId }: { criancaId: string }) {
         <BackButton onClick={() => router.back()} />
         <div className={styles.pushTitleWrap}>
           <span className={styles.pushTitle}>
-            {carregando ? "Carregando…" : c?.nome ?? "Agenda do dia"}
+            {carregando ? "Carregando…" : (c?.nome ?? "Agenda do dia")}
           </span>
           <span className={styles.pushSub}>Agenda de hoje</span>
         </div>
@@ -329,379 +329,410 @@ export function RegistrarAgendaScreen({ criancaId }: { criancaId: string }) {
             </div>
           )}
 
-          <div className={styles.form}>
-            {/* Presença */}
-            <section className={styles.card}>
-              <div className={styles.cardHead}>
-                <CalendarCheck size={17} color="#6D45C4" /> Presença
-              </div>
-              <div className={styles.chipRow}>
-                {PRESENCAS.map((p) => (
-                  <button
-                    key={p.value}
-                    type="button"
-                    aria-pressed={presencaStatus === p.value}
-                    className={`${styles.chip} ${
-                      presencaStatus === p.value ? styles.chipOn : ""
-                    }`}
-                    onClick={() =>
-                      setPresencaStatus((prev) =>
-                        prev === p.value ? null : p.value,
-                      )
-                    }
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-              {presencaStatus === "atrasado" && (
-                <div className={styles.mealRow}>
-                  <div className={styles.mealLabel}>Hora de chegada</div>
-                  <input
-                    type="time"
-                    className={styles.timeInput}
-                    value={presencaHora}
-                    onChange={(e) => setPresencaHora(e.target.value)}
-                    aria-label="Hora de chegada"
-                  />
-                </div>
-              )}
-              {presencaStatus === "falta" && (
-                <div className={styles.mealRow}>
-                  <div className={styles.mealLabel}>
-                    Justificativa (opcional)
+          <div className={`${styles.form} ${styles.agendaForm}`}>
+            <div className={styles.agendaCols}>
+              <div className={styles.agendaCol}>
+                <section className={styles.card}>
+                  <div className={styles.cardHead}>
+                    <CalendarCheck size={17} className={styles.headIcon} />{" "}
+                    Presença
                   </div>
-                  <input
-                    type="text"
-                    className={styles.textInput}
-                    placeholder="Ex.: consulta médica"
-                    value={presencaJustificativa}
-                    onChange={(e) => setPresencaJustificativa(e.target.value)}
-                  />
-                </div>
-              )}
-              {presencaInvalida && (
-                <div className={styles.incidentAlert}>
-                  <AlertCircle size={15} /> Informe a hora de chegada para
-                  salvar.
-                </div>
-              )}
-            </section>
-
-            {/* Alimentação */}
-            <section className={styles.card}>
-              <div className={styles.cardHead}>
-                <Utensils size={17} color="#6D45C4" /> Alimentação
-              </div>
-              <div className={styles.chipRow}>
-                {REFEICOES.map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    aria-pressed={refeicoes.includes(r)}
-                    className={`${styles.chip} ${refeicoes.includes(r) ? styles.chipOn : ""}`}
-                    onClick={() => toggleRefeicao(r)}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
-              {refeicoes.map((r) => (
-                <div key={r} className={styles.mealRow}>
-                  <div className={styles.mealLabel}>Aceitação · {r}</div>
                   <div className={styles.chipRow}>
-                    {ACEITACAO_OPTS.map((a) => (
+                    {PRESENCAS.map((p) => (
                       <button
-                        key={a.value}
+                        key={p.value}
                         type="button"
-                        aria-pressed={aceitacaoPorRefeicao[r] === a.value}
-                        className={`${styles.chip} ${aceitacaoPorRefeicao[r] === a.value ? styles.chipOn : ""}`}
-                        onClick={() => setAceitacaoDaRefeicao(r, a.value)}
+                        aria-pressed={presencaStatus === p.value}
+                        className={`${styles.chip} ${
+                          presencaStatus === p.value ? styles.chipOn : ""
+                        }`}
+                        onClick={() =>
+                          setPresencaStatus((prev) =>
+                            prev === p.value ? null : p.value,
+                          )
+                        }
                       >
-                        {a.label}
+                        {p.label}
                       </button>
                     ))}
                   </div>
-                </div>
-              ))}
-            </section>
-
-            {/* Sono */}
-            <section className={styles.card}>
-              <div className={styles.cardHead}>
-                <Moon size={17} color="#6D45C4" /> Sono
-              </div>
-              {sonecas.length > 0 && (
-                <div className={styles.sleepBlock}>
-                  {sonecas.map((s, i) => (
-                    <div key={i} className={styles.sleepRow}>
+                  {presencaStatus === "atrasado" && (
+                    <div className={styles.mealRow}>
+                      <div className={styles.mealLabel}>Hora de chegada</div>
                       <input
                         type="time"
                         className={styles.timeInput}
-                        value={s.inicio}
+                        value={presencaHora}
+                        onChange={(e) => setPresencaHora(e.target.value)}
+                        aria-label="Hora de chegada"
+                      />
+                    </div>
+                  )}
+                  {presencaStatus === "falta" && (
+                    <div className={styles.mealRow}>
+                      <div className={styles.mealLabel}>
+                        Justificativa (opcional)
+                      </div>
+                      <input
+                        type="text"
+                        className={styles.textInput}
+                        placeholder="Ex.: consulta médica"
+                        value={presencaJustificativa}
                         onChange={(e) =>
-                          updateSoneca(i, "inicio", e.target.value)
+                          setPresencaJustificativa(e.target.value)
                         }
-                        aria-label={`Início da soneca ${i + 1}`}
                       />
-                      <span className={styles.sleepSep}>até</span>
-                      <input
-                        type="time"
-                        className={styles.timeInput}
-                        value={s.fim}
-                        onChange={(e) => updateSoneca(i, "fim", e.target.value)}
-                        aria-label={`Fim da soneca ${i + 1}`}
-                      />
+                    </div>
+                  )}
+                  {presencaInvalida && (
+                    <div className={styles.incidentAlert}>
+                      <AlertCircle size={15} /> Informe a hora de chegada para
+                      salvar.
+                    </div>
+                  )}
+                </section>
+
+                <section className={styles.card}>
+                  <div className={styles.cardHead}>
+                    <Utensils size={17} className={styles.headIcon} />{" "}
+                    Alimentação
+                  </div>
+                  <div className={styles.chipRow}>
+                    {REFEICOES.map((r) => (
                       <button
+                        key={r}
                         type="button"
-                        className={styles.removeBtn}
-                        onClick={() => removeSoneca(i)}
-                        aria-label={`Remover soneca ${i + 1}`}
+                        aria-pressed={refeicoes.includes(r)}
+                        className={`${styles.chip} ${refeicoes.includes(r) ? styles.chipOn : ""}`}
+                        onClick={() => toggleRefeicao(r)}
                       >
-                        <Trash2 size={16} />
+                        {r}
                       </button>
+                    ))}
+                  </div>
+                  {refeicoes.map((r) => (
+                    <div key={r} className={styles.mealRow}>
+                      <div className={styles.mealLabel}>Aceitação · {r}</div>
+                      <div className={styles.chipRow}>
+                        {ACEITACAO_OPTS.map((a) => (
+                          <button
+                            key={a.value}
+                            type="button"
+                            aria-pressed={aceitacaoPorRefeicao[r] === a.value}
+                            className={`${styles.chip} ${aceitacaoPorRefeicao[r] === a.value ? styles.chipOn : ""}`}
+                            onClick={() => setAceitacaoDaRefeicao(r, a.value)}
+                          >
+                            {a.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   ))}
-                </div>
-              )}
-              <button
-                type="button"
-                className={styles.addBtn}
-                onClick={addSoneca}
-              >
-                + adicionar {sonecas.length > 0 ? "outra soneca" : "soneca"}
-              </button>
-            </section>
+                </section>
 
-            {/* Atividades */}
-            <section className={styles.card}>
-              <div className={styles.cardHead}>
-                <Palette size={17} color="#2E9E7B" /> Atividades
-              </div>
-              <div className={styles.chipWrap}>
-                {ATIVIDADES.map((a) => (
-                  <button
-                    key={a}
-                    type="button"
-                    aria-pressed={atividades.includes(a)}
-                    className={`${styles.chip} ${styles.chipPill} ${
-                      atividades.includes(a) ? styles.chipOnGreen : ""
-                    }`}
-                    onClick={() => setAtividades((prev) => toggle(prev, a))}
-                  >
-                    {a}
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            {/* Tarefa de casa */}
-            <section className={styles.card}>
-              <div className={styles.cardHead}>
-                <BookOpen size={17} color="#2E9E7B" /> Tarefa de casa
-              </div>
-              <div className={styles.chipRow}>
-                {TAREFAS_CASA.map((t) => (
-                  <button
-                    key={t.value}
-                    type="button"
-                    aria-pressed={tarefaCasaStatus === t.value}
-                    className={`${styles.chip} ${
-                      tarefaCasaStatus === t.value ? styles.chipOnGreen : ""
-                    }`}
-                    onClick={() =>
-                      setTarefaCasaStatus((prev) =>
-                        prev === t.value ? null : t.value,
-                      )
-                    }
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              {tarefaCasaStatus && (
-                <div className={styles.mealRow}>
-                  <div className={styles.mealLabel}>Observação (opcional)</div>
-                  <input
-                    type="text"
-                    className={styles.textInput}
-                    placeholder="Ex.: faltou só a última página"
-                    value={tarefaCasaObs}
-                    onChange={(e) => setTarefaCasaObs(e.target.value)}
-                  />
-                </div>
-              )}
-            </section>
-
-            {/* Humor */}
-            <section className={styles.card}>
-              <div className={styles.cardHead}>
-                <Smile size={17} color="#2E9E7B" /> Humor
-              </div>
-              <div className={styles.chipRow}>
-                {HUMORES.map((h) => (
-                  <button
-                    key={h.value}
-                    type="button"
-                    aria-pressed={humor === h.value}
-                    className={`${styles.moodBtn} ${humor === h.value ? styles.chipOnGreen : ""}`}
-                    onClick={() =>
-                      setHumor((prev) => (prev === h.value ? null : h.value))
-                    }
-                  >
-                    <h.icon size={20} className={styles.moodIcon} aria-hidden />
-                    <span className={styles.moodLabel}>{h.label}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            {/* Higiene */}
-            <section className={`${styles.card} ${styles.counterCard}`}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <Baby size={17} color="#6D45C4" />
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: 13.5 }}>Higiene</div>
-                  <div
-                    style={{
-                      fontSize: 12,
-                      color: "var(--text-dim)",
-                      marginTop: 1,
-                    }}
-                  >
-                    Trocas de fralda
+                <section className={styles.card}>
+                  <div className={styles.cardHead}>
+                    <Moon size={17} className={styles.headIcon} /> Sono
                   </div>
-                </div>
-              </div>
-              <div className={styles.counter}>
-                <button
-                  type="button"
-                  className={styles.counterBtn}
-                  onClick={() => setFraldas((n) => Math.max(0, n - 1))}
-                  aria-label="Menos uma troca"
-                >
-                  <Minus size={17} />
-                </button>
-                <span className={styles.counterValue} aria-live="polite">
-                  {fraldas}
-                </span>
-                <button
-                  type="button"
-                  className={`${styles.counterBtn} ${styles.counterBtnPlus}`}
-                  onClick={() => setFraldas((n) => n + 1)}
-                  aria-label="Mais uma troca"
-                >
-                  <Plus size={17} />
-                </button>
-              </div>
-            </section>
-
-            {/* Intercorrência */}
-            <section className={styles.card}>
-              <div className={styles.cardHead} style={{ marginBottom: 0 }}>
-                <Thermometer size={17} color="#C0342E" /> Intercorrência
-              </div>
-              <div className={styles.cardHint}>
-                Marque se algo aconteceu — o responsável é avisado.
-              </div>
-              <div className={styles.chipWrap}>
-                {INTERCORRENCIAS.map((i) => (
+                  {sonecas.length > 0 && (
+                    <div className={styles.sleepBlock}>
+                      {sonecas.map((s, i) => (
+                        <div key={i} className={styles.sleepRow}>
+                          <input
+                            type="time"
+                            className={styles.timeInput}
+                            value={s.inicio}
+                            onChange={(e) =>
+                              updateSoneca(i, "inicio", e.target.value)
+                            }
+                            aria-label={`Início da soneca ${i + 1}`}
+                          />
+                          <span className={styles.sleepSep}>até</span>
+                          <input
+                            type="time"
+                            className={styles.timeInput}
+                            value={s.fim}
+                            onChange={(e) =>
+                              updateSoneca(i, "fim", e.target.value)
+                            }
+                            aria-label={`Fim da soneca ${i + 1}`}
+                          />
+                          <button
+                            type="button"
+                            className={styles.removeBtn}
+                            onClick={() => removeSoneca(i)}
+                            aria-label={`Remover soneca ${i + 1}`}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   <button
-                    key={i}
                     type="button"
-                    aria-pressed={intercorrencias.includes(i)}
-                    className={`${styles.chip} ${styles.chipPill} ${
-                      intercorrencias.includes(i) ? styles.chipOnRed : ""
-                    }`}
-                    onClick={() =>
-                      setIntercorrencias((prev) => toggle(prev, i))
-                    }
+                    className={styles.addBtn}
+                    onClick={addSoneca}
                   >
-                    {i}
+                    + adicionar {sonecas.length > 0 ? "outra soneca" : "soneca"}
                   </button>
-                ))}
+                </section>
+
+                <section className={`${styles.card} ${styles.counterCard}`}>
+                  <div
+                    style={{ display: "flex", alignItems: "center", gap: 10 }}
+                  >
+                    <Baby size={17} className={styles.headIcon} />
+                    <div>
+                      <div className={styles.counterTitle}>Higiene</div>
+                      <div
+                        style={{
+                          fontSize: 12,
+                          color: "var(--text-dim)",
+                          marginTop: 1,
+                        }}
+                      >
+                        Trocas de fralda
+                      </div>
+                    </div>
+                  </div>
+                  <div className={styles.counter}>
+                    <button
+                      type="button"
+                      className={styles.counterBtn}
+                      onClick={() => setFraldas((n) => Math.max(0, n - 1))}
+                      aria-label="Menos uma troca"
+                    >
+                      <Minus size={17} />
+                    </button>
+                    <span className={styles.counterValue} aria-live="polite">
+                      {fraldas}
+                    </span>
+                    <button
+                      type="button"
+                      className={`${styles.counterBtn} ${styles.counterBtnPlus}`}
+                      onClick={() => setFraldas((n) => n + 1)}
+                      aria-label="Mais uma troca"
+                    >
+                      <Plus size={17} />
+                    </button>
+                  </div>
+                </section>
               </div>
-              {intercorrencias.length > 0 && (
-                <div className={styles.incidentAlert}>
-                  <Bell size={15} /> Um alerta será enviado ao responsável ao
-                  salvar.
+              <div className={styles.agendaCol}>
+                <section className={styles.card}>
+                  <div className={styles.cardHead}>
+                    <Palette
+                      size={17}
+                      className={`${styles.headIcon} ${styles.headIconGrass}`}
+                    />{" "}
+                    Atividades
+                  </div>
+                  <div className={styles.chipWrap}>
+                    {ATIVIDADES.map((a) => (
+                      <button
+                        key={a}
+                        type="button"
+                        aria-pressed={atividades.includes(a)}
+                        className={`${styles.chip} ${styles.chipPill} ${
+                          atividades.includes(a) ? styles.chipOnGreen : ""
+                        }`}
+                        onClick={() => setAtividades((prev) => toggle(prev, a))}
+                      >
+                        {a}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                <section className={styles.card}>
+                  <div className={styles.cardHead}>
+                    <BookOpen
+                      size={17}
+                      className={`${styles.headIcon} ${styles.headIconGrass}`}
+                    />{" "}
+                    Tarefa de casa
+                  </div>
+                  <div className={styles.chipRow}>
+                    {TAREFAS_CASA.map((t) => (
+                      <button
+                        key={t.value}
+                        type="button"
+                        aria-pressed={tarefaCasaStatus === t.value}
+                        className={`${styles.chip} ${
+                          tarefaCasaStatus === t.value ? styles.chipOnGreen : ""
+                        }`}
+                        onClick={() =>
+                          setTarefaCasaStatus((prev) =>
+                            prev === t.value ? null : t.value,
+                          )
+                        }
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                  {tarefaCasaStatus && (
+                    <div className={styles.mealRow}>
+                      <div className={styles.mealLabel}>
+                        Observação (opcional)
+                      </div>
+                      <input
+                        type="text"
+                        className={styles.textInput}
+                        placeholder="Ex.: faltou só a última página"
+                        value={tarefaCasaObs}
+                        onChange={(e) => setTarefaCasaObs(e.target.value)}
+                      />
+                    </div>
+                  )}
+                </section>
+
+                <section className={styles.card}>
+                  <div className={styles.cardHead}>
+                    <Smile
+                      size={17}
+                      className={`${styles.headIcon} ${styles.headIconGrass}`}
+                    />{" "}
+                    Humor
+                  </div>
+                  <div className={styles.chipRow}>
+                    {HUMORES.map((h) => (
+                      <button
+                        key={h.value}
+                        type="button"
+                        aria-pressed={humor === h.value}
+                        className={`${styles.moodBtn} ${humor === h.value ? styles.chipOnGreen : ""}`}
+                        onClick={() =>
+                          setHumor((prev) =>
+                            prev === h.value ? null : h.value,
+                          )
+                        }
+                      >
+                        <h.icon
+                          size={20}
+                          className={styles.moodIcon}
+                          aria-hidden
+                        />
+                        <span className={styles.moodLabel}>{h.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                <section className={styles.card}>
+                  <div className={styles.cardHead} style={{ marginBottom: 0 }}>
+                    <Thermometer
+                      size={17}
+                      className={`${styles.headIcon} ${styles.headIconCare}`}
+                    />{" "}
+                    Intercorrência
+                  </div>
+                  <div className={styles.cardHint}>
+                    Marque se algo aconteceu — o responsável é avisado.
+                  </div>
+                  <div className={styles.chipWrap}>
+                    {INTERCORRENCIAS.map((i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        aria-pressed={intercorrencias.includes(i)}
+                        className={`${styles.chip} ${styles.chipPill} ${
+                          intercorrencias.includes(i) ? styles.chipOnRed : ""
+                        }`}
+                        onClick={() =>
+                          setIntercorrencias((prev) => toggle(prev, i))
+                        }
+                      >
+                        {i}
+                      </button>
+                    ))}
+                  </div>
+                  {intercorrencias.length > 0 && (
+                    <div className={styles.incidentAlert}>
+                      <Bell size={15} /> Um alerta será enviado ao responsável
+                      ao salvar.
+                    </div>
+                  )}
+                </section>
+              </div>
+            </div>
+            <div className={styles.agendaPair}>
+              <section className={styles.card}>
+                <div className={styles.cardHead}>
+                  <FileText
+                    size={17}
+                    className={`${styles.headIcon} ${styles.headIconPaper}`}
+                  />{" "}
+                  Observações
                 </div>
-              )}
-            </section>
+                <textarea
+                  className={styles.textarea}
+                  placeholder="Um recado carinhoso para a família…"
+                  value={observacoes}
+                  onChange={(e) => setObservacoes(e.target.value)}
+                />
+              </section>
 
-            {/* Observações */}
-            <section className={styles.card}>
-              <div className={styles.cardHead}>
-                <FileText size={17} color="var(--text-dim)" /> Observações
-              </div>
-              <textarea
-                className={styles.textarea}
-                placeholder="Um recado carinhoso para a família…"
-                value={observacoes}
-                onChange={(e) => setObservacoes(e.target.value)}
-              />
-            </section>
-
-            {/* Anexo */}
-            <section className={styles.card}>
-              <div className={styles.cardHead}>
-                <Paperclip size={17} color="var(--text-dim)" /> Anexo
-              </div>
-              <UploadAnexo
-                escopo="agenda"
-                anexos={anexos}
-                onChange={setAnexos}
-                max={5}
-              />
-            </section>
-
-            <button
-              type="button"
-              className={`${styles.saveBtn} ${saved ? styles.saveBtnDone : ""}`}
-              onClick={salvar}
-              disabled={
-                saving || saved || !temInformacaoMinima || presencaInvalida
-              }
-            >
-              {saved ? (
-                <>
-                  <Check size={18} /> Salvo
-                </>
-              ) : saving ? (
-                "Salvando…"
-              ) : (
-                "Salvar"
-              )}
-            </button>
-
-            {!temInformacaoMinima && !saved && (
-              <div className={styles.minInfoHint} role="status">
-                <AlertCircle size={16} />{" "}
-                <span>Preencha ao menos uma informação para salvar.</span>
-              </div>
-            )}
-
-            {saveError && (
-              <div className={styles.saveError} role="alert">
-                <AlertCircle size={16} /> <span>{saveError}</span>
-              </div>
-            )}
-
-            {agendaId && (
+              <section className={styles.card}>
+                <div className={styles.cardHead}>
+                  <Paperclip
+                    size={17}
+                    className={`${styles.headIcon} ${styles.headIconPaper}`}
+                  />{" "}
+                  Anexo
+                </div>
+                <UploadAnexo
+                  escopo="agenda"
+                  anexos={anexos}
+                  onChange={setAnexos}
+                  max={5}
+                />
+              </section>
+            </div>
+            <div className={styles.agendaFooter}>
               <button
                 type="button"
-                className={styles.saveBtn}
-                style={{
-                  background: "none",
-                  color: "var(--color-danger-strong)",
-                  boxShadow: "none",
-                  border: "1px solid var(--border-08)",
-                }}
-                onClick={() => setConfirmandoRemocao(true)}
+                className={`${styles.saveBtn} ${saved ? styles.saveBtnDone : ""}`}
+                onClick={salvar}
+                disabled={
+                  saving || saved || !temInformacaoMinima || presencaInvalida
+                }
               >
-                <Trash2 size={17} /> Remover agenda de hoje
+                {saved ? (
+                  <>
+                    <Check size={18} /> Salvo
+                  </>
+                ) : saving ? (
+                  "Salvando…"
+                ) : (
+                  "Salvar"
+                )}
               </button>
-            )}
+
+              {!temInformacaoMinima && !saved && (
+                <div className={styles.minInfoHint} role="status">
+                  <AlertCircle size={16} />{" "}
+                  <span>Preencha ao menos uma informação para salvar.</span>
+                </div>
+              )}
+
+              {saveError && (
+                <div className={styles.saveError} role="alert">
+                  <AlertCircle size={16} /> <span>{saveError}</span>
+                </div>
+              )}
+
+              {agendaId && (
+                <button
+                  type="button"
+                  className={styles.removeAgendaBtn}
+                  onClick={() => setConfirmandoRemocao(true)}
+                >
+                  <Trash2 size={17} /> Remover agenda de hoje
+                </button>
+              )}
+            </div>
           </div>
         </>
       )}

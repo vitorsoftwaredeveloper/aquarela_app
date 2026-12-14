@@ -121,7 +121,7 @@ export function PlanoAulaFormScreen({
         </div>
       ) : (
         <form
-          className={styles.form}
+          className={`${styles.form} ${styles.formDesk}`}
           onSubmit={handleSubmit(onSubmit)}
           noValidate
         >
@@ -131,7 +131,7 @@ export function PlanoAulaFormScreen({
             </div>
           )}
 
-          <div className={styles.card}>
+          <div className={`${styles.card} ${styles.cardHalf}`}>
             <div className={styles.cardHead}>Conteúdo</div>
             <label className={styles.subLabel} htmlFor="titulo">
               Título
@@ -205,7 +205,7 @@ export function PlanoAulaFormScreen({
             )}
           </div>
 
-          <div className={styles.card}>
+          <div className={`${styles.card} ${styles.cardHalf}`}>
             <div className={styles.cardHead}>Planejamento</div>
             <Controller
               control={control}

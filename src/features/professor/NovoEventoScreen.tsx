@@ -57,7 +57,7 @@ export function NovoEventoScreen({ turmaId }: { turmaId: string }) {
       </div>
 
       <form
-        className={styles.form}
+        className={`${styles.form} ${styles.formDesk} ${styles.formNarrow}`}
         onSubmit={handleSubmit(onSubmit)}
         noValidate
       >
@@ -69,59 +69,71 @@ export function NovoEventoScreen({ turmaId }: { turmaId: string }) {
 
         <div className={styles.card}>
           <div className={styles.cardHead}>Sobre o evento</div>
-          <label className={styles.subLabel} htmlFor="titulo">
-            Título
-          </label>
-          <input
-            id="titulo"
-            className={styles.textarea}
-            style={{ minHeight: "auto" }}
-            placeholder="Ex.: Festa Junina"
-            {...register("titulo")}
-          />
-          {errors.titulo && (
-            <span
-              className={styles.cardHint}
-              style={{ display: "block", color: "var(--color-danger-strong)" }}
-            >
-              {errors.titulo.message}
-            </span>
-          )}
-
-          <label className={styles.subLabel} htmlFor="descricao">
-            Descrição (opcional)
-          </label>
-          <textarea
-            id="descricao"
-            className={styles.textarea}
-            placeholder="Detalhes do evento"
-            {...register("descricao")}
-          />
-
-          <label className={styles.subLabel} htmlFor="data">
-            Data
-          </label>
-          <input
-            id="data"
-            inputMode="numeric"
-            placeholder="dd/mm/aaaa"
-            maxLength={10}
-            className={styles.textarea}
-            style={{ minHeight: "auto" }}
-            {...dataReg}
-            onChange={(e) => {
-              e.target.value = maskDataBr(e.target.value);
-              dataReg.onChange(e);
-            }}
-          />
-          {errors.data && (
-            <span
-              className={styles.cardHint}
-              style={{ display: "block", color: "var(--color-danger-strong)" }}
-            >
-              {errors.data.message}
-            </span>
-          )}
+          <div className={styles.fieldGrid}>
+            <div className={styles.field}>
+              <label className={styles.subLabel} htmlFor="titulo">
+                Título
+              </label>
+              <input
+                id="titulo"
+                className={styles.textarea}
+                style={{ minHeight: "auto" }}
+                placeholder="Ex.: Festa Junina"
+                {...register("titulo")}
+              />
+              {errors.titulo && (
+                <span
+                  className={styles.cardHint}
+                  style={{
+                    display: "block",
+                    color: "var(--color-danger-strong)",
+                  }}
+                >
+                  {errors.titulo.message}
+                </span>
+              )}
+            </div>
+            <div className={styles.field}>
+              <label className={styles.subLabel} htmlFor="data">
+                Data
+              </label>
+              <input
+                id="data"
+                inputMode="numeric"
+                placeholder="dd/mm/aaaa"
+                maxLength={10}
+                className={styles.textarea}
+                style={{ minHeight: "auto" }}
+                {...dataReg}
+                onChange={(e) => {
+                  e.target.value = maskDataBr(e.target.value);
+                  dataReg.onChange(e);
+                }}
+              />
+              {errors.data && (
+                <span
+                  className={styles.cardHint}
+                  style={{
+                    display: "block",
+                    color: "var(--color-danger-strong)",
+                  }}
+                >
+                  {errors.data.message}
+                </span>
+              )}
+            </div>
+            <div className={`${styles.field} ${styles.fieldFull}`}>
+              <label className={styles.subLabel} htmlFor="descricao">
+                Descrição (opcional)
+              </label>
+              <textarea
+                id="descricao"
+                className={styles.textarea}
+                placeholder="Detalhes do evento"
+                {...register("descricao")}
+              />
+            </div>
+          </div>
         </div>
 
         <button
