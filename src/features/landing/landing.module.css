@@ -433,8 +433,18 @@
 
 .plans {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+@media (min-width: 640px) {
+  .plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .plans {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
 }
 
 .plan {
@@ -462,7 +472,7 @@
 }
 
 .planHead {
-  padding: 22px 26px 20px;
+  padding: 22px 24px 20px;
   background: var(--plan-band);
   border-bottom: 3px solid var(--r-ink);
 }
@@ -480,9 +490,10 @@
 
 .planPrice {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 24px 26px 4px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 24px 24px 4px;
 }
 
 .planValue {
@@ -497,13 +508,16 @@
 .planPer {
   font-size: 16px;
   color: var(--r-ink-soft);
+  white-space: nowrap;
 }
 
 .planItems {
+  flex: 1;
   list-style: none;
-  margin: 14px 0 0;
-  padding: 0 26px;
+  margin: 14px 0 28px;
+  padding: 0 24px;
   display: grid;
+  align-content: start;
   gap: 10px;
   font-size: 16px;
 }
@@ -524,10 +538,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin: 26px 26px 26px;
-  margin-top: auto;
+  margin: 0 24px 24px;
   min-height: 52px;
-  padding: 0 20px;
+  padding: 0 18px;
+  white-space: nowrap;
   border: 2.5px solid var(--r-ink);
   border-radius: 14px;
   color: var(--r-ink);
@@ -540,10 +554,6 @@
     transform 160ms var(--r-ease-out);
 }
 
-.planItems + .planCta {
-  margin-top: 28px;
-}
-
 .planCta:hover {
   color: var(--r-ink);
   background: var(--plan-band);
@@ -551,6 +561,18 @@
 
 .planCta:active {
   transform: scale(0.98);
+}
+
+@supports (grid-template-rows: subgrid) {
+  .plan {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .planCta {
+    align-self: end;
+  }
 }
 
 .simLine {
