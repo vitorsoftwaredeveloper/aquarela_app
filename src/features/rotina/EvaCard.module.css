@@ -1,0 +1,71 @@
+.card {
+  --eva: var(--r-sky);
+  --eva-edge: var(--r-sky-edge);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 150px;
+  padding: 18px 10px 16px;
+  border: 3px solid var(--r-ink);
+  border-bottom-width: 3px;
+  border-radius: 16px;
+  background: var(--eva);
+  color: var(--r-ink);
+  font-family: var(--r-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow:
+    0 6px 0 -1px var(--eva-edge),
+    0 6px 0 2px var(--r-ink),
+    var(--r-drop);
+}
+
+.sky {
+  --eva: var(--r-sky);
+  --eva-edge: var(--r-sky-edge);
+}
+.sun {
+  --eva: var(--r-sun);
+  --eva-edge: var(--r-sun-edge);
+}
+.grass {
+  --eva: var(--r-grass);
+  --eva-edge: var(--r-grass-edge);
+}
+.lilac {
+  --eva: var(--r-lilac);
+  --eva-edge: var(--r-lilac-edge);
+}
+
+.picto {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--r-board);
+  border: 3px solid var(--r-ink);
+}
+
+.tack {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 34px;
+  height: 14px;
+  margin-left: -17px;
+  border-radius: 5px;
+  background: var(--r-ground-deep);
+  border: 2px solid var(--r-ink);
+  background-image: radial-gradient(
+    circle,
+    rgba(42, 35, 32, 0.35) 1px,
+    transparent 1.4px
+  );
+  background-size: 5px 5px;
+}

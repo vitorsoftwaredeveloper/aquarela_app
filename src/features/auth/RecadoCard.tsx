@@ -18,27 +18,25 @@ export function RecadoCard({
   children,
 }: RecadoCardProps) {
   return (
-    <div className={styles.page}>
+    <div className={`rotina ${styles.page}`}>
       <div className={styles.column}>
         <header className={styles.top}>
           <Link href="/" className={styles.brand} aria-label="Aquarela Kids, página inicial">
-            <LogoFull maxWidth={150} />
+            <LogoFull maxWidth={120} />
           </Link>
           <Link href="/login" className={styles.backLink}>
-            <ArrowLeft size={16} aria-hidden /> Voltar ao login
+            <ArrowLeft size={16} strokeWidth={2.5} aria-hidden /> Voltar ao login
           </Link>
         </header>
 
         <main className={styles.paper}>
-          <span className={styles.stamp} aria-hidden>
-            recado
-          </span>
+          <span className={styles.tab} aria-hidden />
           <div key={stageKey} className={styles.stage}>
             <h1 className={styles.greeting}>{greeting}</h1>
             <div className={styles.message}>{message}</div>
             {children}
           </div>
-          <p className={styles.signature}>Equipe Aquarela Kids</p>
+          <p className={styles.signature}>Recado da Equipe Aquarela Kids</p>
         </main>
       </div>
     </div>

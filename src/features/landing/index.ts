@@ -1,9 +1,7 @@
 export { AuthRedirect } from "./AuthRedirect";
-export { Hero } from "./Hero";
-export { Stats } from "./Stats";
-export { Features } from "./Features";
-export { HowItWorks } from "./HowItWorks";
+export { TopBar } from "./TopBar";
+export { HeroRotina } from "./HeroRotina";
+export { Acompanhar } from "./Acompanhar";
 export { Pricing } from "./Pricing";
-export { Testimonials } from "./Testimonials";
-export { FinalCta } from "./FinalCta";
+export { Visita } from "./Visita";
 export { SiteFooter } from "./SiteFooter";

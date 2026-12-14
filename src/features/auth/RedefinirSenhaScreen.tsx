@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { confirmResetPassword, resetPassword } from "aws-amplify/auth";
 import { AlertCircle, Lock, Mail } from "lucide-react";
-import { Button, Input } from "@/components";
+import { Input } from "@/components";
 import {
   forgotRequestSchema,
   newPasswordSchema,
@@ -120,9 +120,9 @@ function RequestStep({ onSent }: { onSent: (email: string) => void }) {
           {...register("email")}
         />
         {error && <Alert>{error}</Alert>}
-        <Button type="submit" className={styles.submit} disabled={isSubmitting}>
+        <button type="submit" className={styles.submit} disabled={isSubmitting}>
           {isSubmitting ? "Enviando…" : "Enviar link"}
-        </Button>
+        </button>
       </form>
     </RecadoCard>
   );
@@ -281,9 +281,9 @@ function NewPasswordStep({
           />
         </div>
         {error && <Alert>{error}</Alert>}
-        <Button type="submit" className={styles.submit} disabled={isSubmitting}>
+        <button type="submit" className={styles.submit} disabled={isSubmitting}>
           {isSubmitting ? "Guardando…" : "Guardar nova senha"}
-        </Button>
+        </button>
       </form>
     </RecadoCard>
   );
@@ -302,9 +302,9 @@ function ExpiredStep({ onAskAgain }: { onAskAgain: () => void }) {
       }
     >
       <div className={styles.form}>
-        <Button type="button" className={styles.submit} onClick={onAskAgain}>
+        <button type="button" className={styles.submit} onClick={onAskAgain}>
           Pedir outro link
-        </Button>
+        </button>
       </div>
     </RecadoCard>
   );

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { caveat, inter, poppins } from "@/lib/fonts";
+import { atkinson, caveat, fredoka, inter, poppins } from "@/lib/fonts";
 import { ThemeScript } from "@/contexts/ThemeContext";
 import { SessionScript } from "@/components/Splash/SessionSplash";
 import { Providers } from "./providers";
@@ -29,7 +29,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${poppins.variable} ${inter.variable} ${caveat.variable}`}
+      className={`${poppins.variable} ${inter.variable} ${caveat.variable} ${fredoka.variable} ${atkinson.variable}`}
       suppressHydrationWarning
     >
       <head>

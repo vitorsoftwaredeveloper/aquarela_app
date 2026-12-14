@@ -1,37 +1,25 @@
-import { ThemeToggle } from "@/components";
 import {
+  Acompanhar,
   AuthRedirect,
-  Features,
-  FinalCta,
-  Hero,
-  HowItWorks,
+  HeroRotina,
   Pricing,
   SiteFooter,
-  Stats,
-  Testimonials,
+  TopBar,
+  Visita,
 } from "@/features/landing";
-import styles from "@/features/landing/landing.module.css";
 
-// Os preços dos planos vêm ao vivo de ConfigPrecosService.listPlanos (rota
-// pública); sem isso, a página estática ficaria com o valor congelado do
-// último build.
 export const revalidate = 300;
 
 export default function LandingPage() {
   return (
-    <div className={styles.page}>
+    <div className="rotina">
       <AuthRedirect />
-      <div className={styles.themeFloat}>
-        <ThemeToggle />
-      </div>
+      <TopBar />
       <main>
-        <Hero />
-        <Stats />
-        <Features />
-        <HowItWorks />
+        <HeroRotina />
+        <Acompanhar />
         <Pricing />
-        <Testimonials />
-        <FinalCta />
+        <Visita />
       </main>
       <SiteFooter />
     </div>

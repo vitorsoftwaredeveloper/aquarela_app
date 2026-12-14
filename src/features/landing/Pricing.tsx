@@ -1,90 +1,77 @@
+import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
-import { Button, Container } from "@/components";
 import { ConfigPrecosService } from "@/services/configPrecosService";
 import {
   SUBTITULO_TIPO,
   formatBRLCompacto,
   inferirModo,
 } from "@/features/simulador/precos";
-import styles from "./landing.module.css";
+import type { CorEva } from "@/features/rotina/momentos";
 import { FEATURE_ITEMS } from "./landing.data";
+import styles from "./landing.module.css";
+
+const CORES: CorEva[] = ["sun", "sky", "grass", "lilac"];
 
 export async function Pricing() {
-  const planosConfig = await ConfigPrecosService.listPlanos();
+  const planos = await ConfigPrecosService.listPlanos();
 
   return (
-    <Container as="section" id="planos" className={styles.section}>
+    <section id="planos" className={styles.section} aria-labelledby="planos-title">
       <div className={styles.sectionHead}>
-        <div className={styles.eyebrow}>Planos</div>
-        <h2 className={styles.sectionTitle}>Escolha o ritmo da sua família</h2>
+        <h2 id="planos-title" className={styles.h2}>
+          Quanto custa
+        </h2>
         <p className={styles.sectionLead}>
-          Valores de referência. A proposta final é definida na visita, sem
-          compromisso.
+          Valores de referência, atualizados pela escola. A proposta final é
+          combinada na visita, sem compromisso.
         </p>
       </div>
 
-      <div className={styles.planGrid}>
-        {planosConfig.map((p) => {
-          // O nome do plano já diz se é mensal ou por diária (mesma regra do
-          // simulador) — decide a unidade de preço mostrada aqui também.
+      <div className={styles.plans}>
+        {planos.map((p, i) => {
           const modo = inferirModo(p.nome);
           const valor =
             modo === "dias"
               ? (p.valorDiario ?? Math.round(p.valorMensal / 30))
               : p.valorMensal;
-          // "Mais escolhido" é copy fixa, marcada no plano integral mensal —
-          // não vem da API (não há dado de popularidade).
-          const featured = p.tipo === "integral" && modo === "meses";
           return (
-            <div
+            <article
               key={p.nome}
-              className={`${styles.planCard} ${featured ? styles.planFeatured : ""}`}
+              className={`${styles.plan} ${styles[`plan_${CORES[i % CORES.length]}`]}`}
             >
-              {featured && (
-                <div className={styles.planBadge}>Mais escolhido</div>
-              )}
-              <div className={styles.planName}>{p.nome}</div>
-              <div className={styles.planTagline}>{SUBTITULO_TIPO[p.tipo]}</div>
+              <header className={styles.planHead}>
+                <h3 className={styles.planName}>{p.nome}</h3>
+                <p className={styles.planTagline}>{SUBTITULO_TIPO[p.tipo]}</p>
+              </header>
               <div className={styles.planPrice}>
-                <span className={styles.planPriceValue}>
-                  {formatBRLCompacto(valor)}
-                </span>
+                <span className={styles.planValue}>{formatBRLCompacto(valor)}</span>
                 <span className={styles.planPer}>
-                  / {modo === "dias" ? "dia" : "mês"}
+                  por {modo === "dias" ? "dia" : "mês"}
                 </span>
               </div>
-              <div className={styles.planItems}>
+              <ul className={styles.planItems}>
                 {FEATURE_ITEMS[p.tipo].map((it) => (
-                  <div key={it} className={styles.planItem}>
-                    <span className={styles.planTick}>
-                      <Check size={18} />
-                    </span>
+                  <li key={it}>
+                    <Check size={18} strokeWidth={3} aria-hidden />
                     {it}
-                  </div>
+                  </li>
                 ))}
-              </div>
-              <div className={styles.planCtaWrap}>
-                <Button
-                  href="/simulador"
-                  variant={featured ? "onBrand" : "primary"}
-                  style={{ width: "100%" }}
-                >
-                  Simular valores
-                </Button>
-              </div>
-            </div>
+              </ul>
+              <Link href="/simulador" className={styles.planCta}>
+                Simular este plano
+                <ArrowRight size={18} strokeWidth={2.5} aria-hidden />
+              </Link>
+            </article>
           );
         })}
       </div>
 
-      <div className={styles.simCta}>
-        <span className={styles.simCtaText}>
-          Quer simular com dias avulsos ou meses específicos?
-        </span>
-        <Button href="/simulador" size="sm">
-          Abrir simulador <ArrowRight size={16} />
-        </Button>
-      </div>
-    </Container>
+      <p className={styles.simLine}>
+        Quer calcular por meses ou por dias avulsos?{" "}
+        <Link href="/simulador" className={styles.inlineLink}>
+          Abrir o simulador
+        </Link>
+      </p>
+    </section>
   );
 }

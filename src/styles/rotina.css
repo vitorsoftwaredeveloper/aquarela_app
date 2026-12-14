@@ -1,0 +1,94 @@
+.rotina {
+  --r-ground: #f4ebdd;
+  --r-ground-deep: #eadcc4;
+  --r-board: #fffdf8;
+  --r-ink: #2a2320;
+  --r-ink-soft: #5b504a;
+  --r-rule: rgba(42, 35, 32, 0.18);
+
+  --r-tomato: #cc3f25;
+  --r-tomato-edge: #8f2a16;
+  --r-sun: #ffc83d;
+  --r-sun-edge: #c98e0c;
+  --r-sky: #46a6e3;
+  --r-sky-edge: #23739f;
+  --r-grass: #4db36e;
+  --r-grass-edge: #2c7d47;
+  --r-lilac: #a877e6;
+  --r-lilac-edge: #7146ad;
+  --r-care: #b3261e;
+  --r-care-soft: #fde7e4;
+
+  --r-display: var(--font-fredoka), "Fredoka", system-ui, sans-serif;
+  --r-body: var(--font-atkinson), "Atkinson Hyperlegible Next", system-ui,
+    sans-serif;
+  --r-hand: var(--font-caveat), "Segoe Script", cursive;
+
+  --r-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --r-ease-peel: cubic-bezier(0.34, 1.3, 0.64, 1);
+  --r-drop: 0 10px 18px -12px rgba(42, 35, 32, 0.45);
+
+  --page: var(--r-ground);
+  --screen: var(--r-ground);
+  --surface: #ffffff;
+  --surface-2: #f8f2e8;
+  --text: var(--r-ink);
+  --text-soft: var(--r-ink-soft);
+  --text-soft-2: var(--r-ink-soft);
+  --text-dim: var(--r-ink-soft);
+  --text-mute: #74685f;
+  --border-10: rgba(42, 35, 32, 0.22);
+  --border-12: rgba(42, 35, 32, 0.38);
+  --border-14: rgba(42, 35, 32, 0.55);
+  --color-primary: var(--r-ink);
+  --color-primary-soft: rgba(255, 200, 61, 0.45);
+  --color-primary-link: var(--r-ink);
+  --color-primary-link-hover: var(--r-ink-soft);
+  --color-danger: var(--r-care);
+  --color-danger-soft: var(--r-care-soft);
+  --font-body: var(--r-body);
+
+  min-height: 100svh;
+  background: var(--r-ground);
+  color: var(--r-ink);
+  font-family: var(--r-body);
+  color-scheme: light;
+  caret-color: var(--r-ink);
+}
+
+.rotina ::selection {
+  background: var(--r-sun);
+  color: var(--r-ink);
+}
+
+.rotina :focus-visible:not(input, textarea, select) {
+  outline: 3px solid var(--r-ink);
+  outline-offset: 3px;
+}
+
+.rotina a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 2px;
+}
+
+.rotina .link {
+  color: var(--r-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--r-sun-edge);
+  text-decoration-thickness: 3px;
+  transition: text-decoration-color 160ms ease;
+}
+
+.rotina .link:hover {
+  color: var(--r-ink);
+  text-decoration-color: var(--r-ink);
+}
+
+.rotina h1,
+.rotina h2,
+.rotina h3 {
+  font-family: var(--r-display);
+  font-weight: 600;
+  text-wrap: balance;
+}

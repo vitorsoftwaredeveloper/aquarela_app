@@ -1,0 +1,627 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T18:26:58+00:00",
+  "title": "Design System: Aquarela Kids",
+  "extensions": {
+    "colorMeta": {
+      "tomato": {
+        "role": "primary",
+        "displayName": "Tomato Foam",
+        "canonical": "oklch(57.0% 0.182 32.6)",
+        "tonalRamp": [
+          "#2d0000",
+          "#550900",
+          "#831b07",
+          "#b7290c",
+          "#de5036",
+          "#ff7a60",
+          "#fdb6a7",
+          "#fee9e4"
+        ]
+      },
+      "tomato-edge": {
+        "role": "primary",
+        "displayName": "Tomato Edge",
+        "canonical": "oklch(43.9% 0.140 33.1)",
+        "tonalRamp": [
+          "#2d0000",
+          "#4d170c",
+          "#821d07",
+          "#a7402c",
+          "#cc624c",
+          "#f2846d",
+          "#fdb7a7",
+          "#fee9e4"
+        ]
+      },
+      "sun": {
+        "role": "secondary",
+        "displayName": "Sun Foam",
+        "canonical": "oklch(85.9% 0.158 85.8)",
+        "tonalRamp": [
+          "#1a0f00",
+          "#392800",
+          "#5b4401",
+          "#816100",
+          "#a77f0f",
+          "#d09f14",
+          "#f8c234",
+          "#ffedc7"
+        ]
+      },
+      "sun-edge": {
+        "role": "secondary",
+        "displayName": "Sun Edge",
+        "canonical": "oklch(68.7% 0.141 78.5)",
+        "tonalRamp": [
+          "#1d0e00",
+          "#3b2700",
+          "#5e4209",
+          "#855e0f",
+          "#b07b00",
+          "#d79b27",
+          "#fcbf53",
+          "#ffeccf"
+        ]
+      },
+      "sky": {
+        "role": "tertiary",
+        "displayName": "Sky Foam",
+        "canonical": "oklch(69.4% 0.127 240.2)",
+        "tonalRamp": [
+          "#001324",
+          "#022f48",
+          "#024d73",
+          "#026da2",
+          "#2a8fca",
+          "#52b1ef",
+          "#98d2fc",
+          "#e0f1fe"
+        ]
+      },
+      "sky-edge": {
+        "role": "tertiary",
+        "displayName": "Sky Edge",
+        "canonical": "oklch(52.9% 0.102 237.8)",
+        "tonalRamp": [
+          "#001424",
+          "#032f46",
+          "#054d70",
+          "#1b6d99",
+          "#428fbc",
+          "#65b1e0",
+          "#94d3fc",
+          "#dff2ff"
+        ]
+      },
+      "grass": {
+        "role": "tertiary",
+        "displayName": "Grass Foam",
+        "canonical": "oklch(68.9% 0.139 151.6)",
+        "tonalRamp": [
+          "#001805",
+          "#003616",
+          "#0c562b",
+          "#137a3e",
+          "#349d5a",
+          "#5bc07a",
+          "#7fe49c",
+          "#c9fed5"
+        ]
+      },
+      "grass-edge": {
+        "role": "tertiary",
+        "displayName": "Grass Edge",
+        "canonical": "oklch(52.6% 0.115 151.2)",
+        "tonalRamp": [
+          "#001805",
+          "#083519",
+          "#025728",
+          "#267842",
+          "#4b9a62",
+          "#6dbc82",
+          "#90e0a4",
+          "#cdfcd7"
+        ]
+      },
+      "grass-ink": {
+        "role": "tertiary",
+        "displayName": "Leaf Ink",
+        "canonical": "oklch(42.4% 0.091 151.7)",
+        "tonalRamp": [
+          "#001805",
+          "#13331d",
+          "#17552e",
+          "#39754b",
+          "#5a966a",
+          "#7bb88b",
+          "#9edcad",
+          "#d5fadd"
+        ]
+      },
+      "lilac": {
+        "role": "tertiary",
+        "displayName": "Lilac Foam",
+        "canonical": "oklch(66.5% 0.165 302.5)",
+        "tonalRamp": [
+          "#1b0034",
+          "#351b53",
+          "#5a258f",
+          "#7947b2",
+          "#9a69d7",
+          "#bc8bfc",
+          "#d6bdfd",
+          "#f2eaff"
+        ]
+      },
+      "lilac-edge": {
+        "role": "tertiary",
+        "displayName": "Lilac Edge",
+        "canonical": "oklch(49.5% 0.159 299.9)",
+        "tonalRamp": [
+          "#190034",
+          "#331c53",
+          "#57298e",
+          "#754bb2",
+          "#966cd6",
+          "#b78efc",
+          "#d3befc",
+          "#f1ebff"
+        ]
+      },
+      "care": {
+        "role": "care",
+        "displayName": "Care Red",
+        "canonical": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "#2d0000",
+          "#550906",
+          "#8b0002",
+          "#b62921",
+          "#dd5043",
+          "#fe7a6a",
+          "#fdb6ab",
+          "#fee9e5"
+        ]
+      },
+      "care-soft": {
+        "role": "care",
+        "displayName": "Care Blush",
+        "canonical": "oklch(94.5% 0.024 26.9)",
+        "tonalRamp": [
+          "#180f0e",
+          "#322927",
+          "#544341",
+          "#74615f",
+          "#95817e",
+          "#b7a29f",
+          "#dac5c2",
+          "#f8ebe9"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Classroom Ink",
+        "canonical": "oklch(26.3% 0.012 44.6)",
+        "tonalRamp": [
+          "#14110f",
+          "#2f2a28",
+          "#4e4642",
+          "#6c6460",
+          "#8d8480",
+          "#afa5a2",
+          "#d2c8c4",
+          "#f3edeb"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "canonical": "oklch(44.0% 0.018 50.5)",
+        "tonalRamp": [
+          "#16100d",
+          "#302a27",
+          "#50453f",
+          "#6f635d",
+          "#8f837d",
+          "#b1a59e",
+          "#d5c8c0",
+          "#f5ede8"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Kraft Cream",
+        "canonical": "oklch(94.3% 0.021 79.1)",
+        "tonalRamp": [
+          "#15110b",
+          "#2f2b24",
+          "#4e473b",
+          "#6d6559",
+          "#8d8578",
+          "#afa699",
+          "#d2c9bc",
+          "#f3eee5"
+        ]
+      },
+      "ground-deep": {
+        "role": "neutral",
+        "displayName": "Deep Kraft",
+        "canonical": "oklch(89.9% 0.035 81.3)",
+        "tonalRamp": [
+          "#161107",
+          "#312a1f",
+          "#524632",
+          "#71644f",
+          "#91846e",
+          "#b3a68f",
+          "#d6c9b1",
+          "#f6eddf"
+        ]
+      },
+      "board": {
+        "role": "neutral",
+        "displayName": "Painted Board",
+        "canonical": "oklch(99.4% 0.007 88.6)",
+        "tonalRamp": [
+          "#121110",
+          "#2c2b29",
+          "#494844",
+          "#686662",
+          "#888681",
+          "#a9a7a3",
+          "#cccac5",
+          "#efeeeb"
+        ]
+      },
+      "paper-on-ink": {
+        "role": "neutral",
+        "displayName": "Chalk",
+        "canonical": "oklch(92.8% 0.021 79.1)",
+        "tonalRamp": [
+          "#15110b",
+          "#2f2b24",
+          "#4e473b",
+          "#6d6559",
+          "#8d8578",
+          "#afa699",
+          "#d2c9bc",
+          "#f3eee5"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#121212",
+          "#2b2b2b",
+          "#484848",
+          "#666666",
+          "#868686",
+          "#a8a8a8",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Pencil Rule",
+        "canonical": "rgba(42, 35, 32, 0.18)",
+        "tonalRamp": [
+          "#14110f",
+          "#2f2a28",
+          "#4e4642",
+          "#6c6460",
+          "#8d8480",
+          "#afa5a2",
+          "#d2c8c4",
+          "#f3edeb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The one page headline; login greeting in the same voice."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Feature and step titles; 28px for plan names, 40px for the login form title."
+      },
+      "board-title": {
+        "displayName": "Board Title",
+        "purpose": "The title painted on the routine board, uppercase with the wdth axis at 112."
+      },
+      "card-label": {
+        "displayName": "Card Label",
+        "purpose": "Moment name on an EVA card."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Foam buttons and outline buttons."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Prices, tabular figures."
+      },
+      "price": {
+        "displayName": "Price",
+        "purpose": "The simulator's answer figure on the price tag."
+      },
+      "body-lead": {
+        "displayName": "Body Lead",
+        "purpose": "Section leads and the tray note, 46 to 60ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running copy, lists, sheet rows."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nav links, quiet buttons, chips, notices, field labels."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "The exemplo marker and footer base."
+      },
+      "hand": {
+        "displayName": "Hand",
+        "purpose": "Only words an educator would write: note, signature."
+      }
+    },
+    "shadows": [
+      {
+        "name": "foam-edge",
+        "value": "0 6px 0 -1px var(--eva-edge), 0 6px 0 2px #2a2320, 0 10px 18px -12px rgba(42, 35, 32, 0.45)",
+        "purpose": "Thickness of an EVA card: same-hue edge, ink line, soft drop. Foam objects only."
+      },
+      {
+        "name": "foam-button",
+        "value": "0 5px 0 -1px var(--r-tomato-edge), 0 5px 0 2px #2a2320, 0 10px 18px -12px rgba(42, 35, 32, 0.45)",
+        "purpose": "Primary and secondary foam buttons at rest."
+      },
+      {
+        "name": "foam-pressed",
+        "value": "0 2px 0 -1px var(--r-tomato-edge), 0 2px 0 2px #2a2320",
+        "purpose": "Foam button pushed into the board on :active."
+      },
+      {
+        "name": "foam-small",
+        "value": "0 3px 0 -1px var(--eva-edge), 0 3px 0 1.5px #2a2320",
+        "purpose": "Mini cards and demo role buttons."
+      },
+      {
+        "name": "foam-lifted",
+        "value": "0 6px 0 -1px var(--eva-edge), 0 6px 0 2px #2a2320, 0 26px 28px -16px rgba(42, 35, 32, 0.6)",
+        "purpose": "Selected routine card peeled off the velcro."
+      },
+      {
+        "name": "soft-drop",
+        "value": "0 10px 18px -12px rgba(42, 35, 32, 0.45)",
+        "purpose": "Small foam objects such as the cut strip."
+      },
+      {
+        "name": "paper-drop",
+        "value": "0 30px 50px -34px rgba(42, 35, 32, 0.55)",
+        "purpose": "Routine board and plan cards resting on the wall."
+      },
+      {
+        "name": "paper-drop-deep",
+        "value": "0 34px 56px -36px rgba(42, 35, 32, 0.6)",
+        "purpose": "Sample sheet, login board, recovery note."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Every state change: hover lift, press, nav underline, entrances (160 to 400ms)."
+      },
+      {
+        "name": "ease-peel",
+        "value": "cubic-bezier(0.34, 1.3, 0.64, 1)",
+        "purpose": "Only the routine card lifting off the velcro, 380ms."
+      },
+      {
+        "name": "press",
+        "value": "160ms",
+        "purpose": "Hover lift and press on buttons."
+      },
+      {
+        "name": "note-in",
+        "value": "280ms, translateY(6px) + blur(4px) to rest",
+        "purpose": "Tray note crossfade; recovery stage uses 320ms."
+      },
+      {
+        "name": "panel-in",
+        "value": "400ms, translateY(8px) to rest",
+        "purpose": "Login now-panel appearing after the visitor's hour is known."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transform none, opacity fade 160ms ease",
+        "purpose": "prefers-reduced-motion replacement for every moving entrance and lift."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "collapse",
+        "value": "1024px"
+      },
+      {
+        "name": "login-stack",
+        "value": "900px"
+      },
+      {
+        "name": "nav-hide",
+        "value": "860px"
+      },
+      {
+        "name": "board-tight",
+        "value": "720px"
+      },
+      {
+        "name": "phone",
+        "value": "520px"
+      },
+      {
+        "name": "phone-small",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action of a view: visit CTA or form submit. Tomato foam with same-hue edge.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/></svg>Agendar uma visita</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 20px; border: 3px solid #2a2320; border-radius: 16px; background: #cc3f25; color: #fff; font-family: Fredoka, system-ui, sans-serif; font-size: 18px; font-weight: 600; cursor: pointer; box-shadow: 0 5px 0 -1px #8f2a16, 0 5px 0 2px #2a2320, 0 10px 18px -12px rgba(42, 35, 32, 0.45); transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 160ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-primary:hover { transform: translateY(-2px); } .ds-btn-primary:focus-visible { outline: 3px solid #2a2320; outline-offset: 3px; } .ds-btn-primary:active { transform: translateY(3px) scale(0.98); box-shadow: 0 2px 0 -1px #8f2a16, 0 2px 0 2px #2a2320; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Companion action beside the primary, painted-board foam with a kraft edge.",
+      "html": "<button class=\"ds-btn-secondary\">Simular mensalidade</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 20px; border: 3px solid #2a2320; border-radius: 16px; background: #fffdf8; color: #2a2320; font-family: Fredoka, system-ui, sans-serif; font-size: 18px; font-weight: 600; cursor: pointer; box-shadow: 0 5px 0 -1px #eadcc4, 0 5px 0 2px #2a2320, 0 10px 18px -12px rgba(42, 35, 32, 0.45); transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 160ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-secondary:hover { transform: translateY(-2px); } .ds-btn-secondary:focus-visible { outline: 3px solid #2a2320; outline-offset: 3px; } .ds-btn-secondary:active { transform: translateY(3px) scale(0.98); box-shadow: 0 2px 0 -1px #eadcc4, 0 2px 0 2px #2a2320; }"
+    },
+    {
+      "name": "Quiet Pill Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Low-emphasis entry such as Entrar in the top bar; fills sun on hover.",
+      "html": "<button class=\"ds-btn-quiet\">Entrar</button>",
+      "css": ".ds-btn-quiet { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 2.5px solid #2a2320; border-radius: 999px; background: #fffdf8; color: #2a2320; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease; } .ds-btn-quiet:hover { background: #ffc83d; } .ds-btn-quiet:focus-visible { outline: 3px solid #2a2320; outline-offset: 3px; } .ds-btn-quiet:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "EVA Routine Card",
+      "kind": "custom",
+      "refersTo": "eva-card",
+      "description": "Signature foam card for one moment of the day; lifts off the velcro when selected.",
+      "html": "<button class=\"ds-eva\" aria-selected=\"false\"><span class=\"ds-eva-tack\"></span><span class=\"ds-eva-picto\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/></svg></span><span>Soneca</span></button>",
+      "css": ".ds-eva { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 128px; min-height: 150px; padding: 18px 10px 16px; border: 3px solid #2a2320; border-radius: 16px; background: #46a6e3; color: #2a2320; font-family: Fredoka, system-ui, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: 0.01em; cursor: pointer; transform-origin: 50% 0; box-shadow: 0 6px 0 -1px #23739f, 0 6px 0 2px #2a2320, 0 10px 18px -12px rgba(42, 35, 32, 0.45); transition: transform 380ms cubic-bezier(0.34, 1.3, 0.64, 1), box-shadow 240ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-eva:hover { transform: translateY(-4px) rotate(-1deg); } .ds-eva:focus-visible { outline: 3px solid #2a2320; outline-offset: 5px; transform: translateY(-14px) rotate(-2.5deg); box-shadow: 0 6px 0 -1px #23739f, 0 6px 0 2px #2a2320, 0 26px 28px -16px rgba(42, 35, 32, 0.6); } .ds-eva:active { transform: translateY(-2px) scale(0.97); } .ds-eva-picto { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: #fffdf8; border: 3px solid #2a2320; } .ds-eva-tack { position: absolute; top: -11px; left: 50%; width: 34px; height: 14px; margin-left: -17px; border-radius: 5px; border: 2px solid #2a2320; background-color: #eadcc4; background-image: radial-gradient(circle, rgba(42, 35, 32, 0.35) 1px, transparent 1.4px); background-size: 5px 5px; }"
+    },
+    {
+      "name": "Routine Board",
+      "kind": "card",
+      "refersTo": "board",
+      "description": "Painted board with ink outline and paper drop; holds the strip and the time-stamped note tray.",
+      "html": "<div class=\"ds-board\"><h3 class=\"ds-board-title\">Nossa rotina</h3><div class=\"ds-board-tray\"><span class=\"ds-stamp\">12:40</span><p><strong>Soneca:</strong> Dormiu das 12h40 às 14h10, tranquila.</p><span class=\"ds-sign\">Prof. Alice</span></div><span class=\"ds-example\">exemplo de um dia</span></div>",
+      "css": ".ds-board { position: relative; max-width: 560px; padding: 26px 30px 24px; background: #fffdf8; border: 3px solid #2a2320; border-radius: 28px; color: #2a2320; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; box-shadow: 0 30px 50px -34px rgba(42, 35, 32, 0.55); } .ds-board-title { margin: 0; font-family: Fredoka, system-ui, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: 0.08em; text-transform: uppercase; font-variation-settings: 'wdth' 112; } .ds-board-tray { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: start; margin-top: 18px; padding-top: 18px; border-top: 2px dashed rgba(42, 35, 32, 0.18); font-size: 19px; line-height: 1.45; } .ds-board-tray p { margin: 0; } .ds-stamp { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; font-size: 17px; font-variant-numeric: tabular-nums; color: #fffdf8; background: #2a2320; padding: 4px 10px; border-radius: 8px; transform: rotate(-2deg); } .ds-sign { font-family: Caveat, 'Segoe Script', cursive; font-size: 24px; font-weight: 700; color: #5b504a; transform: rotate(-3deg); white-space: nowrap; } .ds-example { position: absolute; right: 0; bottom: -22px; font-size: 13px; color: #5b504a; }"
+    },
+    {
+      "name": "Care Flag",
+      "kind": "chip",
+      "refersTo": "care-flag",
+      "description": "Care information: icon, 2px care-red border and words, never colour alone.",
+      "html": "<span class=\"ds-care\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\"/><path d=\"m8.5 8.5 7 7\"/></svg>14:15 · Xarope 5 ml, conforme a receita</span>",
+      "css": ".ds-care { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #fde7e4; color: #b3261e; border: 2px solid #b3261e; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; font-size: 14px; font-weight: 700; }"
+    },
+    {
+      "name": "Detail Chip",
+      "kind": "chip",
+      "refersTo": "detail-chip",
+      "description": "Neutral fact attached to a moment: presence, acceptance, photos.",
+      "html": "<span class=\"ds-detail\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg>Aceitação: comeu tudo</span>",
+      "css": ".ds-detail { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(77, 179, 110, 0.16); color: #1f5c34; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; font-size: 14px; font-weight: 700; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "White field with ink-tinted border; focus turns the border ink with a sun halo.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">E-mail</span><input class=\"ds-input\" type=\"email\" placeholder=\"voce@email.com\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; } .ds-field-label { font-size: 14px; font-weight: 700; color: #2a2320; } .ds-input { padding: 12px 13px; border: 1.5px solid rgba(42, 35, 32, 0.5); border-radius: 13px; background: #fff; color: #2a2320; font: inherit; font-size: 16px; outline: none; transition: border-color 150ms ease, box-shadow 150ms ease; } .ds-input::placeholder { color: #5b504a; } .ds-input:hover { border-color: #2a2320; } .ds-input:focus-visible { border-color: #2a2320; box-shadow: 0 0 0 3px rgba(255, 200, 61, 0.45); }"
+    },
+    {
+      "name": "Top Bar Navigation",
+      "kind": "nav",
+      "refersTo": "button-quiet",
+      "description": "Logo, section anchors with a growing sun underline, quiet Entrar pill.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"ds-nav-link\">A rotina</a><a href=\"#\" class=\"ds-nav-link\">Planos</a><a href=\"#\" class=\"ds-nav-link\">Visita</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 28px; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; } .ds-nav-link { color: #2a2320; font-weight: 700; font-size: 15px; text-decoration: none; padding-block: 6px; background: linear-gradient(#ffc83d, #ffc83d) no-repeat 0 100% / 0 4px; transition: background-size 220ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-nav-link:hover { background-size: 100% 4px; } .ds-nav-link:focus-visible { outline: 3px solid #2a2320; outline-offset: 3px; background-size: 100% 4px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Quadro de Rotina",
+    "overview": "The interface is the routine board that hangs on a classroom wall. A white painted board with a thick ink outline sits on warm kraft-cream; the moments of the day are EVA foam cards held to a velcro strip; the educator's note is handwritten underneath. Everything a family sees is a physical object a teacher could have cut, glued and pinned, and every object carries the day's real information: a time, a note, a care flag. The world is warm and tactile, but it is a record, not a toy: type is legible first, decoration never hides a fact.\n\nScope matters. This world is shipped on the public surfaces (landing `/`, login `/login`, password recovery `/redefinir-senha`), all of which mount the `.rotina` scope. It is also the declared direction for the eventual redesign of the logged-in app. The logged-in app (admin, professor, responsável) and `/simulador` still run the older purple-and-mint token set in `src/styles/tokens.css`; that set is pre-existing, not-yet-migrated drift and is not the target system. The world is light only: `.rotina` forces `color-scheme: light`.\n\nDensity is generous on persuasion surfaces (one idea per section, long measure capped at 46 to 60ch) and compact inside objects (cards, sheets and chips pack real data tightly). Composition is asymmetric and hand-placed: objects tilt a degree or two as if pinned by hand, and straighten on small screens where tilt costs space.\n\nThe logo (`src/components/Logo/aquarela-logo.png`) is binding. Its paint splashes in yellow, purple and sky blue are the origin of the sun, lilac and sky foam colors; it is never recolored, redrawn or placed on a foam card.",
+    "keyCharacteristics": [
+      "Kraft-cream wall, white board, ink outline (3px) on every object that is meant to be touched or read as a thing.",
+      "EVA foam cards in four colors with a darker same-hue foam edge; the foam edge is the material, not a decoration.",
+      "Tomato appears only on the one primary action of a view.",
+      "Care information is a red band with icon, border and text, never color alone.",
+      "Fredoka for cut-foam display letters, Atkinson Hyperlegible Next for every sentence a parent reads, Caveat only for the educator's handwriting.",
+      "Example content is always labeled \"exemplo\"; no invented numbers, testimonials or photos."
+    ],
+    "rules": [
+      {
+        "name": "The One Tomato Rule",
+        "body": "Tomato marks the single primary action of a view (CTA or form submit). It is not a card color, not a highlight, not an illustration fill. If two tomato things are visible at once, they must be the same action.",
+        "section": "colors"
+      },
+      {
+        "name": "The Care Is Spoken Rule",
+        "body": "Care Red appears only for care information or errors, and only with an icon, a 2px Care Red border and text. A red tint without words is a defect.",
+        "section": "colors"
+      },
+      {
+        "name": "The Same-Hue Edge Rule",
+        "body": "A foam color never takes a black or grey edge. Its edge is its own darker hue (sun with sun-edge, sky with sky-edge), outlined again by ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cut Foam Rule",
+        "body": "Fredoka is only ever weight 600. Hierarchy comes from size and the `wdth` axis, not from weight changes.",
+        "section": "typography"
+      },
+      {
+        "name": "The Teacher's Hand Rule",
+        "body": "Caveat is used only for words an educator would write (a note, a signature, \"Recado da Equipe Aquarela Kids\"). Never for headings, buttons or UI labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Unbroken Strip Rule",
+        "body": "The day is one row. At any width the seven moments stay on a single strip in order; the strip scrolls, it never wraps into a grid.",
+        "section": "layout"
+      },
+      {
+        "name": "The Foam Is The Material Rule",
+        "body": "The zero-blur offset edge exists only because foam has thickness. It is allowed only on foam objects, only in the object's own darker hue plus ink, and always with the soft drop or the press. A flat black offset block is not this world.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Paper Lies Flat Rule",
+        "body": "Paper objects never get a foam edge. They get the long negative-spread paper drop and a 3px ink outline.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** scope every surface of this world under the `.rotina` class and use its `--r-*` tokens; nothing outside `.rotina` inherits them.",
+      "**Do** keep Tomato for the single primary action per view; everything else is ink, board or a foam color.",
+      "**Do** give every foam object its own same-hue edge plus an ink line plus the soft drop, and every paper object a 3px ink outline plus the paper drop.",
+      "**Do** show care information as a Care Blush band or pill with a 2px Care Red border, an icon and words.",
+      "**Do** label every sample day, name or agenda with a visible \"exemplo\" marker in Caption type.",
+      "**Do** pair every lucide icon with text, at one consistent stroke (2.25 to 2.6).",
+      "**Do** gate hover lifts behind `(hover: hover) and (pointer: fine)`, use `--r-ease-out` (cubic-bezier(0.23, 1, 0.32, 1)) for state changes at 160 to 400ms, and drop transforms under `prefers-reduced-motion`.",
+      "**Do** keep the routine strip a single scrolling row of seven cards with a time stamp on every note."
+    ],
+    "donts": [
+      "**Don't** use `--r-ease-peel` (cubic-bezier(0.34, 1.3, 0.64, 1)) for anything but the card lifting off the velcro.",
+      "**Don't** put a kicker, eyebrow or small uppercase label above a heading.",
+      "**Don't** invent family counts, ratings, percentages, testimonials or photos; prices come only from the API.",
+      "**Don't** use Care Red for decoration, emphasis or the primary action, and don't signal care by color alone.",
+      "**Don't** give a foam object a black or grey offset edge, and don't give paper objects a foam edge.",
+      "**Don't** use Caveat for anything the educator would not write by hand.",
+      "**Don't** recolor, redraw or place the logo on a foam card.",
+      "**Don't** build new screens on the purple `#7c5ae6` and mint system in `src/styles/tokens.css`; it is the not-yet-migrated incumbent of the logged-in app, not the target.",
+      "**Don't** use a split hero with a phone mockup, a stats band, a testimonial row or an icon-card grid."
+    ]
+  }
+}

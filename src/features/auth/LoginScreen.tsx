@@ -10,14 +10,17 @@ import {
   ArrowLeft,
   CheckCircle2,
   GraduationCap,
-  KeyRound,
   Lock,
   Mail,
   Shield,
   Users,
 } from "lucide-react";
 import type { Role } from "@/types/user";
-import { Button, Input, LogoFull, Splash } from "@/components";
+import { Input, LogoFull, Splash } from "@/components";
+import { evaClass } from "@/features/rotina/EvaCard";
+import { NowPanel } from "@/features/rotina/NowPanel";
+import type { CorEva } from "@/features/rotina/momentos";
+import { WHATSAPP_VISITA } from "@/features/landing/landing.data";
 import { useAuth } from "@/contexts/AuthContext";
 import { HOME_BY_ROLE } from "@/types/user";
 import {
@@ -36,29 +39,20 @@ const DEMO_ROLES: {
   role: Role;
   label: string;
   icon: React.ReactNode;
-  bg: string;
-  fg: string;
+  cor: CorEva;
 }[] = [
-  {
-    role: "admin",
-    label: "Admin",
-    icon: <Shield size={18} />,
-    bg: "#F1ECFB",
-    fg: "#6D45C4",
-  },
+  { role: "admin", label: "Admin", icon: <Shield size={18} aria-hidden />, cor: "lilac" },
   {
     role: "professor",
     label: "Professor",
-    icon: <GraduationCap size={18} />,
-    bg: "#E7F7F1",
-    fg: "#2E9E7B",
+    icon: <GraduationCap size={18} aria-hidden />,
+    cor: "grass",
   },
   {
     role: "responsavel",
     label: "Responsável",
-    icon: <Users size={18} />,
-    bg: "#FBEAF3",
-    fg: "#C0468A",
+    icon: <Users size={18} aria-hidden />,
+    cor: "sky",
   },
 ];
 
@@ -136,42 +130,43 @@ export function LoginScreen({
   if (redirecting) return <Splash label="Entrando…" />;
 
   return (
-    <div className={styles.wrap}>
-      <div className={styles.card}>
-        <div className={styles.header}>
-          <Link href="/" className={styles.backHome} aria-label="Voltar ao site">
-            <ArrowLeft size={18} />
-          </Link>
-          <div className={styles.headerMark}>
-            <LogoFull maxWidth={290} className={styles.headerLogo} />
-          </div>
-          <div className={styles.headerSub}>
-            A agenda diária do seu filho,
-            <br />
-            do jeitinho que ele merece.
-          </div>
-        </div>
+    <div className={`rotina ${styles.page}`}>
+      <header className={styles.top}>
+        <Link href="/" className={styles.backSite}>
+          <ArrowLeft size={18} strokeWidth={2.5} aria-hidden />
+          Voltar ao site
+        </Link>
+      </header>
 
-        <div className={styles.body}>
+      <div className={styles.layout}>
+        <aside className={styles.aside}>
+          <NowPanel />
+        </aside>
+
+        <main className={styles.board}>
+          <Link href="/" className={styles.logo} aria-label="Aquarela Kids, início">
+            <LogoFull maxWidth={150} />
+          </Link>
+
           {mode !== "login" && (
             <button
               type="button"
               className={styles.back}
               onClick={() => switchMode("login")}
             >
-              <ArrowLeft size={16} /> Voltar ao login
+              <ArrowLeft size={16} strokeWidth={2.5} aria-hidden /> Voltar ao login
             </button>
           )}
 
           {notice && (
-            <div className={styles.notice}>
-              <CheckCircle2 size={18} />
+            <div className={styles.notice} role="status">
+              <CheckCircle2 size={18} aria-hidden />
               <span>{notice}</span>
             </div>
           )}
           {error && (
             <div className={styles.alert} role="alert">
-              <AlertCircle size={18} />
+              <AlertCircle size={18} aria-hidden />
               <span>{error}</span>
             </div>
           )}
@@ -180,25 +175,19 @@ export function LoginScreen({
           {mode === "newPassword" && (
             <NewPasswordForm onSubmit={handleNewPassword} />
           )}
+
           {mode === "login" && isDevMode && (
             <div className={styles.demo}>
-              <div className={styles.demoDivider}>
-                <span>entrar como (demo)</span>
-              </div>
+              <p className={styles.demoLabel}>Entrar como (demo)</p>
               <div className={styles.demoGrid}>
                 {DEMO_ROLES.map((d) => (
                   <button
                     key={d.role}
                     type="button"
-                    className={styles.demoBtn}
+                    className={`${evaClass(d.cor)} ${styles.demoBtn}`}
                     onClick={() => devLogin(d.role)}
                   >
-                    <span
-                      className={styles.demoIcon}
-                      style={{ background: d.bg, color: d.fg }}
-                    >
-                      {d.icon}
-                    </span>
+                    {d.icon}
                     {d.label}
                   </button>
                 ))}
@@ -207,21 +196,15 @@ export function LoginScreen({
           )}
 
           {mode === "login" && (
-            <div className={styles.footer}>
-              <Button
-                href="/simulador"
-                variant="secondary"
-                className={styles.simBtn}
-              >
-                <KeyRound size={16} /> Simular mensalidade
-              </Button>
-              <div className={styles.footerNote}>
-                Ainda não é da Aquarela?{" "}
-                <Link href="/#planos">Conheça os planos</Link>
-              </div>
-            </div>
+            <p className={styles.footerNote}>
+              Ainda não é da Aquarela?{" "}
+              <a href={WHATSAPP_VISITA} target="_blank" rel="noopener noreferrer">
+                Agende uma visita
+              </a>{" "}
+              ou <Link href="/simulador">simule a mensalidade</Link>.
+            </p>
           )}
-        </div>
+        </main>
       </div>
     </div>
   );
@@ -242,9 +225,10 @@ function LoginForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <div className={styles.formTitle}>Entrar na conta</div>
+      <h1 className={styles.formTitle}>Entrar</h1>
       <p className={styles.formHint}>
-        Acesse a agenda e o financeiro do seu filho.
+        Use o e-mail cadastrado na escola. Vale para famílias, educadoras e
+        administração.
       </p>
       <div className={styles.fields}>
         <Input
@@ -260,7 +244,6 @@ function LoginForm({
           label="Senha"
           type="password"
           autoComplete="current-password"
-          placeholder="••••••••"
           leftIcon={<Lock size={18} />}
           error={errors.password?.message}
           {...register("password")}
@@ -269,9 +252,9 @@ function LoginForm({
       <Link href={RECOVERY_PATH} className={styles.forgotLink}>
         Esqueci minha senha
       </Link>
-      <Button type="submit" className={styles.submit} disabled={isSubmitting}>
+      <button type="submit" className={styles.submit} disabled={isSubmitting}>
         {isSubmitting ? "Entrando…" : "Entrar"}
-      </Button>
+      </button>
     </form>
   );
 }
@@ -291,7 +274,7 @@ function NewPasswordForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <div className={styles.formTitle}>Crie sua senha</div>
+      <h1 className={styles.formTitle}>Crie sua senha</h1>
       <p className={styles.formHint}>
         Primeiro acesso: defina uma senha própria para continuar.
       </p>
@@ -315,9 +298,9 @@ function NewPasswordForm({
           {...register("confirm")}
         />
       </div>
-      <Button type="submit" className={styles.submit} disabled={isSubmitting}>
+      <button type="submit" className={styles.submit} disabled={isSubmitting}>
         {isSubmitting ? "Salvando…" : "Definir senha e entrar"}
-      </Button>
+      </button>
     </form>
   );
 }
