@@ -15,11 +15,13 @@ export function RoleGuard({
   role,
   children,
 }: {
-  role: Role;
+  role: Role | Role[];
   children: React.ReactNode;
 }) {
   const { user, loading, isAuthenticated } = useAuth();
   const router = useRouter();
+  const permitidos = Array.isArray(role) ? role : [role];
+  const autorizado = !!user?.role && permitidos.includes(user.role);
 
   useEffect(() => {
     if (loading) return;
@@ -27,14 +29,14 @@ export function RoleGuard({
       router.replace("/login");
       return;
     }
-    if (user?.role && user.role !== role) {
+    if (user?.role && !autorizado) {
       router.replace(HOME_BY_ROLE[user.role]);
     }
-  }, [loading, isAuthenticated, user?.role, role, router]);
+  }, [loading, isAuthenticated, user?.role, autorizado, router]);
 
   // Mesmo splash da restauração de sessão: enquanto o papel não é conhecido (ou
   // o redirecionamento não terminou) a tela nunca pisca conteúdo de outro papel.
-  if (loading || !isAuthenticated || user?.role !== role) {
+  if (loading || !isAuthenticated || !autorizado) {
     return <Splash />;
   }
 

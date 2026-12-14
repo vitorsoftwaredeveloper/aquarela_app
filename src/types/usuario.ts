@@ -32,12 +32,14 @@ export interface EditUsuario {
 
 export const ROLE_OPTIONS: { value: Role; label: string }[] = [
   { value: "admin", label: "Administração" },
+  { value: "coordenacao", label: "Coordenação" },
   { value: "professor", label: "Professor(a)" },
   { value: "responsavel", label: "Responsável" },
 ];
 
 export const ROLE_LABEL: Record<Role, string> = {
   admin: "Administração",
+  coordenacao: "Coordenação",
   professor: "Professor(a)",
   responsavel: "Responsável",
 };

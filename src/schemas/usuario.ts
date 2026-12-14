@@ -8,8 +8,11 @@ export const usuarioSchema = yup.object({
     .optional()
     .transform((v) => (v === "" ? undefined : v)),
   papel: yup
-    .mixed<"admin" | "professor" | "responsavel">()
-    .oneOf(["admin", "professor", "responsavel"], "Selecione um papel")
+    .mixed<"admin" | "coordenacao" | "professor" | "responsavel">()
+    .oneOf(
+      ["admin", "coordenacao", "professor", "responsavel"],
+      "Selecione um papel",
+    )
     .required("Selecione um papel"),
 });
 

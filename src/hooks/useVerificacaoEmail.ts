@@ -21,6 +21,7 @@ export const emailBloqueado = (estado: EstadoEmail | undefined): boolean =>
 
 const PAPEL_NO_TEXTO: Record<Role, string> = {
   admin: "administrador",
+  coordenacao: "coordenador",
   professor: "professor",
   responsavel: "responsável",
 };

@@ -15,6 +15,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { Badge, Button, Input, Modal, Select, Tooltip } from "@/components";
+import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitle } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
 import { CriancasAdminService } from "@/services/criancasAdmin";
@@ -22,13 +23,18 @@ import { TurmasService } from "@/services/turmas";
 import { FinanceiroAdminService } from "@/services/financeiroAdminService";
 import { getApiErrorMessage } from "@/services/apiError";
 import { idadeEmAnos, type CriancaCadastro } from "@/types/criancaCadastro";
+import { podeVerFinanceiro } from "@/types/user";
 import { EmptyState, ErrorState, TableSkeleton } from "../ListState";
 import styles from "../admin.module.css";
 
 export function CriancasScreen() {
+  const { user } = useAuth();
+  const verFinanceiro = podeVerFinanceiro(user?.role);
   usePageTitle(
     "Crianças",
-    "Cadastro completo: identificação, responsáveis, saúde e financeiro.",
+    verFinanceiro
+      ? "Cadastro completo: identificação, responsáveis, saúde e financeiro."
+      : "Cadastro completo: identificação, responsáveis, saúde e plano.",
   );
 
   const router = useRouter();
@@ -40,8 +46,12 @@ export function CriancasScreen() {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const turmas = useFetch(() => TurmasService.list());
-  const inadimplentes = useFetch(() =>
-    FinanceiroAdminService.getInadimplentes(),
+  const inadimplentes = useFetch(
+    () =>
+      verFinanceiro
+        ? FinanceiroAdminService.getInadimplentes()
+        : Promise.resolve([]),
+    [verFinanceiro],
   );
   const criancasInadimplentes = useMemo(
     () => new Set((inadimplentes.data ?? []).map((i) => i.criancaId)),
@@ -159,7 +169,7 @@ export function CriancasScreen() {
                   <th>Turma</th>
                   <th>Responsável</th>
                   <th>Saúde</th>
-                  <th>Financeiro</th>
+                  {verFinanceiro && <th>Financeiro</th>}
                   <th aria-label="Ações" />
                 </tr>
               </thead>
@@ -194,15 +204,17 @@ export function CriancasScreen() {
                           <span className={styles.cellSub}>—</span>
                         )}
                       </td>
-                      <td>
-                        {criancasInadimplentes.has(c._id) ? (
-                          <Badge tone="danger">
-                            <TriangleAlert size={12} /> Inadimplente
-                          </Badge>
-                        ) : (
-                          <span className={styles.cellSub}>—</span>
-                        )}
-                      </td>
+                      {verFinanceiro && (
+                        <td>
+                          {criancasInadimplentes.has(c._id) ? (
+                            <Badge tone="danger">
+                              <TriangleAlert size={12} /> Inadimplente
+                            </Badge>
+                          ) : (
+                            <span className={styles.cellSub}>—</span>
+                          )}
+                        </td>
+                      )}
                       <td>
                         <div className={styles.rowActions}>
                           <Tooltip label="Editar">

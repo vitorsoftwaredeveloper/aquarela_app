@@ -42,7 +42,7 @@ interface AuthContextData {
 
 const AuthContext = createContext<AuthContextData>({} as AuthContextData);
 
-const VALID_ROLES: Role[] = ["admin", "professor", "responsavel"];
+const VALID_ROLES: Role[] = ["admin", "coordenacao", "professor", "responsavel"];
 
 const DEV_SESSION_KEY = "devSession";
 

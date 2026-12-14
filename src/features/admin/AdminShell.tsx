@@ -22,6 +22,7 @@ import { Logo, ThemeToggle } from "@/components";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitleValue } from "@/contexts/PageTitleContext";
 import { storage } from "@/storage/localStorage";
+import { ROLE_LABEL } from "@/types/usuario";
 import styles from "./admin.module.css";
 
 const SIDEBAR_COLLAPSED_KEY = "admin-sidebar-collapsed";
@@ -34,14 +35,29 @@ function initials(name: string) {
   return (first + last).toUpperCase();
 }
 
-const NAV: { href: string; label: string; icon: LucideIcon }[] = [
+const NAV: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  somenteAdmin?: boolean;
+}[] = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/criancas", label: "Crianças", icon: Baby },
   { href: "/admin/turmas", label: "Turmas", icon: School },
   { href: "/admin/professores", label: "Professores", icon: GraduationCap },
-  { href: "/admin/usuarios", label: "Usuários", icon: UserCog },
+  {
+    href: "/admin/usuarios",
+    label: "Usuários",
+    icon: UserCog,
+    somenteAdmin: true,
+  },
   { href: "/admin/avisos", label: "Avisos", icon: Megaphone },
-  { href: "/admin/financeiro", label: "Financeiro", icon: Wallet },
+  {
+    href: "/admin/financeiro",
+    label: "Financeiro",
+    icon: Wallet,
+    somenteAdmin: true,
+  },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -86,9 +102,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }
 
   const displayName = user?.name ?? user?.email ?? "—";
+  const roleLabel = user?.role ? ROLE_LABEL[user.role] : "Administração";
+  const navVisivel = NAV.filter(
+    (item) => !item.somenteAdmin || user?.role === "admin",
+  );
 
   const navLinks = (onNavigate?: () => void, mini = false) =>
-    NAV.map(({ href, label, icon: Icon }) => {
+    navVisivel.map(({ href, label, icon: Icon }) => {
       const active = pathname === href || pathname.startsWith(href + "/");
       return (
         <Link
@@ -114,7 +134,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         {!mini && (
           <div className={styles.whoText}>
             <div className={styles.whoName}>{displayName}</div>
-            <div className={styles.whoRole}>Administração</div>
+            <div className={styles.whoRole}>{roleLabel}</div>
           </div>
         )}
       </div>

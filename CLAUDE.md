@@ -20,7 +20,9 @@ Sistema de gestão para **berçário e hotelzinho infantil** (crianças de 1 a 8
 
 Há também um **simulador público** de mensalidade para interessados (sem login).
 
-> A **criança não é usuário** do sistema — é a entidade acompanhada. Usuários = `admin`, `professor`, `responsavel` (+ visitante público do simulador).
+> A **criança não é usuário** do sistema — é a entidade acompanhada. Usuários = `admin`, `coordenacao`, `professor`, `responsavel` (+ visitante público do simulador).
+>
+> **Coordenação** usa a mesma área `/admin` (`RoleGuard role={PAPEIS_GESTAO}`), sem menu/rota de Financeiro e Usuários (`RoleGuard role="admin"` nas páginas, `somenteAdmin` no `AdminShell`). Dashboard troca KPIs financeiros por crianças/turmas/professores/aniversariantes; lista de crianças some com a coluna de inadimplência. Gate de UI: `podeVerFinanceiro(role)` em `src/types/user.ts`. Backend é a autorização real.
 
 ## 2. Papel deste repositório
 

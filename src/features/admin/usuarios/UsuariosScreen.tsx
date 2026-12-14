@@ -49,6 +49,7 @@ import styles from "../admin.module.css";
 
 const ROLE_TONE: Record<Role, "info" | "success" | "neutral"> = {
   admin: "info",
+  coordenacao: "info",
   professor: "success",
   responsavel: "neutral",
 };

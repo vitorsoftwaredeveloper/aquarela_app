@@ -9,6 +9,7 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
+  ClipboardList,
   GraduationCap,
   Lock,
   Mail,
@@ -41,7 +42,18 @@ const DEMO_ROLES: {
   icon: React.ReactNode;
   cor: CorEva;
 }[] = [
-  { role: "admin", label: "Admin", icon: <Shield size={18} aria-hidden />, cor: "lilac" },
+  {
+    role: "admin",
+    label: "Admin",
+    icon: <Shield size={18} aria-hidden />,
+    cor: "lilac",
+  },
+  {
+    role: "coordenacao",
+    label: "Coordenação",
+    icon: <ClipboardList size={18} aria-hidden />,
+    cor: "sun",
+  },
   {
     role: "professor",
     label: "Professor",
@@ -144,7 +156,11 @@ export function LoginScreen({
         </aside>
 
         <main className={styles.board}>
-          <Link href="/" className={styles.logo} aria-label="Aquarela Kids, início">
+          <Link
+            href="/"
+            className={styles.logo}
+            aria-label="Aquarela Kids, início"
+          >
             <LogoFull maxWidth={150} />
           </Link>
 
@@ -154,7 +170,8 @@ export function LoginScreen({
               className={styles.back}
               onClick={() => switchMode("login")}
             >
-              <ArrowLeft size={16} strokeWidth={2.5} aria-hidden /> Voltar ao login
+              <ArrowLeft size={16} strokeWidth={2.5} aria-hidden /> Voltar ao
+              login
             </button>
           )}
 
@@ -198,7 +215,11 @@ export function LoginScreen({
           {mode === "login" && (
             <p className={styles.footerNote}>
               Ainda não é da Aquarela?{" "}
-              <a href={WHATSAPP_VISITA} target="_blank" rel="noopener noreferrer">
+              <a
+                href={WHATSAPP_VISITA}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Agende uma visita
               </a>{" "}
               ou <Link href="/simulador">simule a mensalidade</Link>.
