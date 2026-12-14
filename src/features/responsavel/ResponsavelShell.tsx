@@ -60,8 +60,13 @@ export function ResponsavelShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!menuOpen) return;
     document.body.style.overflow = "hidden";
+    function fecharComEsc(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    window.addEventListener("keydown", fecharComEsc);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", fecharComEsc);
     };
   }, [menuOpen]);
 
@@ -179,7 +184,7 @@ export function ResponsavelShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className={`${styles.shell} ${collapsed ? styles.shellCollapsed : ""} ${fixedHeight ? styles.shellFixed : ""}`}
+      className={`rotina rotina-app ${styles.shell} ${collapsed ? styles.shellCollapsed : ""} ${fixedHeight ? styles.shellFixed : ""}`}
     >
       <aside
         className={`${styles.sidebar} ${collapsed ? styles.sidebarCollapsed : ""}`}
@@ -256,7 +261,7 @@ export function ResponsavelShell({ children }: { children: React.ReactNode }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className={styles.mobileNavHead}>
-              <Logo size={30} />
+              <Logo size={84} />
               <button
                 type="button"
                 className={styles.menuBtn}

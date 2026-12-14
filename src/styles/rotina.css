@@ -56,6 +56,12 @@
   caret-color: var(--r-ink);
 }
 
+.rotina.rotina-portal,
+:root[data-theme="dark"] .rotina.rotina-app.rotina-portal {
+  min-height: 0;
+  background: rgba(29, 24, 20, 0.5);
+}
+
 .rotina ::selection {
   background: var(--r-sun);
   color: var(--r-ink);
@@ -91,4 +97,110 @@
   font-family: var(--r-display);
   font-weight: 600;
   text-wrap: balance;
+}
+
+.rotina.rotina-app {
+  --r-line: var(--r-ink);
+  --r-paper-rule: rgba(70, 166, 227, 0.22);
+
+  --font-heading: var(--r-display);
+  --screen: var(--r-ground);
+  --surface: var(--r-board);
+  --surface-2: #f6eee1;
+  --wash-1: var(--r-ground);
+  --wash-2: var(--r-ground);
+  --wash-3: var(--r-ground);
+
+  --border-06: rgba(42, 35, 32, 0.12);
+  --border-07: rgba(42, 35, 32, 0.14);
+  --border-08: rgba(42, 35, 32, 0.16);
+
+  --color-primary-strong: var(--r-ink);
+  --color-primary-soft: rgba(255, 200, 61, 0.32);
+  --color-primary-soft-border: var(--r-sun-edge);
+  --color-secondary: var(--r-grass);
+  --color-secondary-strong: #24683b;
+  --color-secondary-soft: #e3f3e8;
+  --color-accent: var(--r-sun);
+  --color-accent-soft: #fff1cc;
+  --color-warning: var(--r-sun);
+  --color-danger-strong: #8f1d16;
+
+  --grad-primary: var(--r-tomato);
+  --grad-brand: var(--r-tomato);
+  --text-on-brand: #ffffff;
+  --bubble-mine-bg: var(--r-sky);
+  --bubble-mine-fg: var(--r-ink);
+  --bubble-mine-meta: rgba(42, 35, 32, 0.72);
+  --shadow-sm: var(--r-drop);
+  --shadow-md: var(--r-drop);
+  --shadow-lg: 0 30px 50px -34px rgba(42, 35, 32, 0.55);
+  --shadow-brand:
+    0 0 0 2.5px var(--r-ink), 0 4px 0 2.5px var(--r-ink);
+
+  color: var(--text);
+}
+
+:root[data-theme="dark"] .rotina.rotina-app {
+  --r-ground: #1d1814;
+  --r-ground-deep: #15110e;
+  --r-board: #2a231e;
+  --r-rule: rgba(244, 235, 221, 0.16);
+  --r-line: rgba(244, 235, 221, 0.3);
+  --r-paper-rule: rgba(70, 166, 227, 0.16);
+  --r-care: #ff8a7a;
+  --r-care-soft: rgba(179, 38, 30, 0.3);
+  --r-drop: 0 12px 20px -14px rgba(0, 0, 0, 0.8);
+
+  --page: var(--r-ground);
+  --screen: var(--r-ground);
+  --surface: var(--r-board);
+  --surface-2: #342b25;
+  --wash-1: var(--r-ground);
+  --wash-2: var(--r-ground);
+  --wash-3: var(--r-ground);
+
+  --text: #f4ebdd;
+  --text-soft: #d6c9b9;
+  --text-soft-2: #d6c9b9;
+  --text-dim: #c0b2a1;
+  --text-mute: #a79987;
+
+  --border-06: rgba(244, 235, 221, 0.1);
+  --border-07: rgba(244, 235, 221, 0.12);
+  --border-08: rgba(244, 235, 221, 0.14);
+  --border-10: rgba(244, 235, 221, 0.18);
+  --border-12: rgba(244, 235, 221, 0.26);
+  --border-14: rgba(244, 235, 221, 0.36);
+
+  --color-primary: #f4ebdd;
+  --color-primary-strong: #ffd772;
+  --color-primary-link: #f4ebdd;
+  --color-primary-link-hover: var(--r-sun);
+  --color-primary-soft: rgba(255, 200, 61, 0.16);
+  --color-primary-soft-border: rgba(255, 200, 61, 0.5);
+  --color-secondary-strong: #8fdca7;
+  --color-secondary-soft: rgba(77, 179, 110, 0.2);
+  --color-accent-soft: rgba(255, 200, 61, 0.14);
+  --color-danger: #ff8a7a;
+  --color-danger-strong: #ffb8ad;
+  --color-danger-soft: rgba(179, 38, 30, 0.3);
+
+  --shadow-sm: var(--r-drop);
+  --shadow-md: var(--r-drop);
+  --shadow-lg: 0 30px 50px -30px rgba(0, 0, 0, 0.85);
+
+  background: var(--r-ground);
+  color: var(--text);
+  color-scheme: dark;
+  caret-color: var(--text);
+}
+
+:root[data-theme="dark"] .rotina.rotina-app :focus-visible:not(input, textarea, select) {
+  outline-color: var(--r-sun);
+}
+
+:root[data-theme="dark"] .rotina.rotina-app .link,
+:root[data-theme="dark"] .rotina.rotina-app .link:hover {
+  color: var(--text);
 }

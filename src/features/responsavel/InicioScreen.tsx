@@ -20,7 +20,7 @@ import { NotificationOnboarding } from "@/features/notificacoes/NotificationOnbo
 import { AGENDA_VISUAL } from "./agendaVisual";
 import styles from "./responsavel.module.css";
 
-const AVISO_TONE = { bg: "#F1ECFB", fg: "#6D45C4" };
+const AVISO_TONE = { bg: "var(--r-sun)", fg: "var(--r-ink)" };
 
 export function InicioScreen() {
   const { user } = useAuth();

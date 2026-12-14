@@ -32,16 +32,16 @@ const STATUS_VISUAL: Record<
   { badgeBg: string; badgeFg: string; label: string; fg: string }
 > = {
   pago: {
-    badgeBg: "var(--color-secondary-soft)",
-    badgeFg: "var(--color-secondary-strong)",
+    badgeBg: "var(--r-grass)",
+    badgeFg: "var(--r-ink)",
     label: "Pago",
     fg: "var(--color-secondary-strong)",
   },
   aberto: {
-    badgeBg: "var(--color-primary-soft)",
-    badgeFg: "var(--color-primary-link)",
+    badgeBg: "var(--r-sun)",
+    badgeFg: "var(--r-ink)",
     label: "Em aberto",
-    fg: "var(--color-primary-link)",
+    fg: "var(--text-soft)",
   },
   atrasado: {
     badgeBg: "var(--color-danger-soft)",
@@ -231,10 +231,11 @@ export function FinanceiroScreen() {
                   <div style={{ flex: 1 }}>
                     <div className={styles.monthName}>{m.mesLabel}</div>
                     <div className={styles.monthStatus} style={{ color: v.fg }}>
-                      <StatusIcon size={14} />
-                      {m.status === "pago"
-                        ? "Pago"
-                        : `${v.label} · ${formatBRL(m.valor)}`}
+                      <StatusIcon size={14} aria-hidden />
+                      {v.label}
+                    </div>
+                    <div className={styles.monthValue}>
+                      {formatBRL(m.valor)}
                     </div>
                   </div>
                   {m.status === "pago" ? (

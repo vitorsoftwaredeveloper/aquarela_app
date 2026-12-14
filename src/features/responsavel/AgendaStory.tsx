@@ -103,13 +103,17 @@ function StoryHighlight({
 
 function StoryAlert({ entry }: { entry: AgendaEntry }) {
   const v = AGENDA_VISUAL[entry.tipo];
+  const Icon = v.icon;
   return (
     <div
       className={styles.storyAlert}
       style={{ background: v.bg, color: v.fg }}
     >
-      <b>{entry.title}</b>
-      {entry.text && <> — {entry.text}</>}
+      <Icon size={18} aria-hidden />
+      <span>
+        <b>{entry.title}</b>
+        {entry.text && <> — {entry.text}</>}
+      </span>
     </div>
   );
 }
@@ -168,7 +172,7 @@ export function AgendaStory({
         <Avatar
           nome={nomeSemTitulo(nomeProfessor)}
           fotoUrl={professor?.fotoUrl}
-          bg="var(--grad-primary)"
+          bg="var(--r-lilac)"
           size={44}
           radius={14}
           className={styles.storyAvatar}

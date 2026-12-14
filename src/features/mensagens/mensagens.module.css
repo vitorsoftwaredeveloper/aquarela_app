@@ -105,8 +105,8 @@
 }
 .bolhaMinha {
   align-self: flex-end;
-  background: var(--grad-primary);
-  color: var(--text-on-brand);
+  background: var(--bubble-mine-bg, var(--grad-primary));
+  color: var(--bubble-mine-fg, var(--text-on-brand));
 }
 .remetente {
   display: block;
@@ -137,7 +137,7 @@
   text-decoration: none;
 }
 .bolhaMinha .anexoLink {
-  color: var(--text-on-brand);
+  color: var(--bubble-mine-fg, var(--text-on-brand));
   text-decoration: underline;
 }
 .anexoLink:hover {
@@ -156,7 +156,7 @@
 }
 .bolhaMinha .bolhaRodape {
   justify-content: flex-end;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--bubble-mine-meta, rgba(255, 255, 255, 0.75));
 }
 .statusIcone {
   display: inline-flex;
@@ -186,7 +186,7 @@
   color: var(--color-danger-strong);
 }
 .bolhaMinha .removerBtn:hover {
-  color: #fff;
+  color: var(--bubble-mine-fg, #fff);
 }
 .removerBtn:disabled {
   cursor: default;

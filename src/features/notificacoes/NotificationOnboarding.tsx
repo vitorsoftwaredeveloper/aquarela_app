@@ -71,7 +71,7 @@ export function NotificationOnboarding({
         <div className={avisoCls}>
           <span
             className={avisoIconCls}
-            style={{ background: "#FBEAEA", color: "#C0392B" }}
+            style={{ background: "var(--color-danger-soft)", color: "var(--color-danger-strong)" }}
           >
             <AlertCircle size={17} />
           </span>
@@ -105,7 +105,7 @@ export function NotificationOnboarding({
         <div className={avisoCls}>
           <span
             className={avisoIconCls}
-            style={{ background: "#F1ECFB", color: "#6D45C4" }}
+            style={{ background: "var(--r-sun, #F1ECFB)", color: "var(--r-ink, #6D45C4)" }}
           >
             <Bell size={17} />
           </span>
@@ -138,7 +138,7 @@ export function NotificationOnboarding({
         <div className={avisoCls}>
           <span
             className={avisoIconCls}
-            style={{ background: "#F1ECFB", color: "#6D45C4" }}
+            style={{ background: "var(--r-sun, #F1ECFB)", color: "var(--r-ink, #6D45C4)" }}
           >
             <SquarePlus size={17} />
           </span>
@@ -173,7 +173,7 @@ export function NotificationOnboarding({
       <div className={avisoCls}>
         <span
           className={avisoIconCls}
-          style={{ background: "#F1ECFB", color: "#6D45C4" }}
+          style={{ background: "var(--r-sun, #F1ECFB)", color: "var(--r-ink, #6D45C4)" }}
         >
           <Bell size={17} />
         </span>

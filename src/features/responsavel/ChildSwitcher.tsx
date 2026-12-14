@@ -82,7 +82,7 @@ export function ChildSwitcher() {
       {open &&
         createPortal(
           <div
-            className={styles.sheetOverlay}
+            className={`rotina rotina-app rotina-portal ${styles.sheetOverlay}`}
             onMouseDown={(e) => {
               if (e.target === e.currentTarget) setOpen(false);
             }}

@@ -68,7 +68,7 @@ export function NotificacoesScreen() {
           >
             <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
               {active ? (
-                <Bell size={17} color="#6D45C4" />
+                <Bell size={17} color="var(--r-ink, #6D45C4)" />
               ) : (
                 <BellOff size={17} color="var(--text-dim)" />
               )}
