@@ -1,84 +1,83 @@
-/* Dashboard admin — KPIs + gráfico de balanço (FIN-13) */
-
-/* ---------- Aniversariantes (OPS-05) ---------- */
 .birthdayCard {
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: var(--color-accent-soft);
-  border: 1px solid var(--border-08);
-  border-radius: var(--radius-lg);
-  padding: 12px 16px;
-  margin-bottom: 16px;
-  font-size: 13.5px;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 2.5px solid var(--r-line);
+  background: color-mix(in srgb, var(--r-sun) 22%, var(--r-board));
+  font-size: 16px;
+  font-weight: 600;
   color: var(--text);
 }
 .birthdayIcon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  background: var(--surface);
-  color: #c7522b;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
+  border-radius: 12px;
+  border: 2px solid var(--r-ink);
+  background: var(--r-sun);
+  color: var(--r-ink);
 }
 
-/* ---------- KPI row (stat tiles) ---------- */
 .kpiRow {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 14px;
-  margin-bottom: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
 }
 .kpi {
-  background: var(--surface);
-  border: 1px solid var(--border-08);
-  border-radius: var(--radius-xl);
-  padding: 18px;
-  box-shadow: var(--shadow-sm);
+  padding: 18px 20px;
+  border-radius: 20px;
+  border: 2.5px solid var(--r-line);
+  background: var(--r-board);
+  box-shadow: var(--r-drop);
 }
 .kpiHead {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  color: var(--text-dim);
-  margin-bottom: 8px;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-soft);
 }
 .kpiIcon {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
+  width: 40px;
+  height: 40px;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: none;
+  border-radius: 12px;
+  border: 2px solid var(--r-ink);
 }
-/* Hero figure: o número é o que a leitura busca. */
 .kpiValue {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 28px;
-  letter-spacing: -0.5px;
+  font-family: var(--r-display);
+  font-weight: 600;
+  font-size: 32px;
   line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
 }
 .kpiFoot {
-  font-size: 12px;
-  color: var(--text-mute);
-  margin-top: 5px;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--text-dim);
 }
 
-/* ---------- Gráfico ---------- */
 .chartFigure {
-  background: var(--surface);
-  border: 1px solid var(--border-08);
-  border-radius: var(--radius-xl);
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
-  margin: 0 0 20px;
+  margin: 0 0 24px;
+  padding: 22px 24px;
+  border-radius: 20px;
+  border: 2.5px solid var(--r-line);
+  background: var(--r-board);
+  box-shadow: var(--r-drop);
 }
 .chartHead {
   display: flex;
@@ -89,14 +88,14 @@
   margin-bottom: 18px;
 }
 .chartTitle {
-  font-family: var(--font-heading);
+  font-family: var(--r-display);
   font-weight: 600;
-  font-size: 16px;
+  font-size: 21px;
 }
 .chartSub {
-  font-size: 12.5px;
-  color: var(--text-dim);
   margin-top: 2px;
+  font-size: 14px;
+  color: var(--text-dim);
 }
 .chartHeadRight {
   display: flex;
@@ -114,31 +113,33 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--border-08);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--text-dim);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 2px solid var(--border-12);
+  background: var(--r-board);
+  color: var(--text-soft);
   cursor: pointer;
   transition:
-    background 0.15s ease,
-    color 0.15s ease;
+    background-color 160ms ease,
+    color 160ms ease;
 }
-.anoBtn:hover:not(:disabled) {
-  background: var(--color-primary-soft);
-  color: var(--color-primary-link);
+@media (hover: hover) and (pointer: fine) {
+  .anoBtn:hover:not(:disabled) {
+    background: var(--surface-2);
+    color: var(--text);
+  }
 }
 .anoBtn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
 .anoLabel {
-  min-width: 40px;
+  min-width: 48px;
   text-align: center;
-  font-family: var(--font-heading);
+  font-family: var(--r-display);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 17px;
   color: var(--text);
 }
 
@@ -152,9 +153,8 @@
 .legendItem {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 12.5px;
-  /* Texto usa tokens de texto, nunca a cor da série. */
+  gap: 8px;
+  font-size: 14px;
   color: var(--text-soft);
 }
 .legendSwatch {
@@ -172,11 +172,9 @@
   gap: 10px;
   min-width: 520px;
   height: 220px;
-  /* Espaço para o rótulo do topo do eixo Y, que é centrado na linha (-50%). */
-  padding-top: 9px;
+    padding-top: 9px;
 }
 
-/* Eixo Y */
 .yAxis {
   display: flex;
   flex-direction: column;
@@ -186,13 +184,12 @@
   padding-right: 2px;
 }
 .yTick {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-mute);
   line-height: 1;
   transform: translateY(-50%);
 }
 
-/* Área de plotagem com gridlines */
 .grid {
   position: relative;
   flex: 1;
@@ -234,45 +231,42 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  /* Gap de 2px na cor da superfície separa barras vizinhas. */
-  gap: 2px;
+    gap: 2px;
 }
 .bar {
   width: 100%;
   max-width: 14px;
-  /* Ponta arredondada 4px, quadrada na linha de base. */
-  border-radius: 4px 4px 0 0;
+    border-radius: 4px 4px 0 0;
   min-height: 2px;
   transition: filter 0.15s ease;
 }
 .xTick {
   position: absolute;
   bottom: -20px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-mute);
   white-space: nowrap;
 }
 
-/* Tooltip por marca */
 .tooltip {
   position: absolute;
   bottom: calc(100% + 8px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
-  background: var(--surface);
-  border: 1px solid var(--border-12);
-  border-radius: var(--radius-md);
-  box-shadow: 0 12px 28px -12px rgba(31, 41, 51, 0.4);
+  min-width: 180px;
   padding: 10px 12px;
-  min-width: 172px;
+  border-radius: 12px;
+  border: 2px solid var(--r-line);
+  background: var(--r-board);
+  box-shadow: var(--r-drop);
   pointer-events: none;
 }
 .tooltipTitle {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 12.5px;
   margin-bottom: 7px;
+  font-family: var(--r-display);
+  font-weight: 600;
+  font-size: 15px;
 }
 .tooltipRow {
   display: flex;

@@ -22,30 +22,32 @@
 
 .kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
 }
 
 .kpi {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  background: var(--surface);
-  border: 1px solid var(--border-08);
-  border-radius: var(--radius-lg);
-  padding: 12px 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 2.5px solid var(--r-line);
+  background: var(--r-board);
 }
 
 .kpiLabel {
-  font-size: 12px;
-  color: var(--text-mute);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-soft);
 }
 
 .kpiValor {
-  font-family: var(--font-heading);
-  font-size: 18px;
-  letter-spacing: -0.3px;
+  font-family: var(--r-display);
+  font-weight: 600;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
 }
 
 .positivo {
@@ -60,7 +62,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Nome da criança fica visível enquanto os 12 meses rolam na horizontal. */
 .colunaFixa {
   position: sticky;
   left: 0;

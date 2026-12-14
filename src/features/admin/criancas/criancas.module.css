@@ -1,36 +1,34 @@
-/* Cadastro de criança em stepper (CAD-10) */
-
 .wizard {
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
 }
 .stepperWrap {
-  background: var(--surface);
-  border: 1px solid var(--border-08);
-  border-radius: var(--radius-xl);
-  padding: 22px 24px 18px;
   margin-bottom: 18px;
-  box-shadow: var(--shadow-sm);
+  padding: 22px 24px 18px;
+  border-radius: 20px;
+  border: 2.5px solid var(--r-line);
+  background: var(--r-board);
+  box-shadow: var(--r-drop);
 }
 
 .stepCard {
-  background: var(--surface);
-  border: 1px solid var(--border-08);
-  border-radius: var(--radius-xl);
-  padding: 24px;
-  box-shadow: var(--shadow-sm);
+  padding: 26px;
+  border-radius: 20px;
+  border: 2.5px solid var(--r-line);
+  background: var(--r-board);
+  box-shadow: var(--r-drop);
 }
 .stepTitle {
-  font-family: var(--font-heading);
+  margin-bottom: 4px;
+  font-family: var(--r-display);
   font-weight: 600;
-  font-size: 18px;
-  margin-bottom: 3px;
+  font-size: 23px;
 }
 .stepHint {
-  font-size: 13.5px;
-  color: var(--text-dim);
-  margin-bottom: 20px;
+  margin-bottom: 22px;
+  font-size: 15px;
   line-height: 1.5;
+  color: var(--text-soft);
 }
 
 .grid2 {
@@ -44,15 +42,14 @@
   gap: 14px;
 }
 
-/* Bloco repetível (responsável / medicação) */
 .repeatBlock {
-  border: 1px solid var(--border-10);
-  border-radius: var(--radius-lg);
-  padding: 16px;
-  background: var(--surface-2);
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 2px solid var(--border-12);
+  background: var(--surface-2);
 }
 .repeatHead {
   display: flex;
@@ -60,97 +57,101 @@
   justify-content: space-between;
 }
 .repeatTitle {
-  font-family: var(--font-heading);
+  font-family: var(--r-display);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 18px;
 }
 .linkDanger {
-  background: none;
-  border: none;
-  color: var(--color-danger-strong);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--color-danger-strong);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
 }
 .addBlock {
-  border: 1.5px dashed var(--border-14);
-  background: none;
-  color: var(--color-primary-link);
-  border-radius: var(--radius-md);
-  padding: 12px;
-  cursor: pointer;
-  font-size: 13.5px;
-  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
+  min-height: 52px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 2.5px dashed var(--r-line);
+  background: none;
+  color: var(--text);
+  font-family: var(--r-display);
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease;
 }
 .addBlock:hover {
-  background: var(--color-primary-soft);
+  background: var(--r-board);
 }
 
-/* Checkbox */
 .check {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-size: 13.5px;
+  gap: 10px;
+  font-size: 15px;
   color: var(--text-soft);
   cursor: pointer;
 }
 .check input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--color-primary);
+  width: 20px;
+  height: 20px;
+  accent-color: var(--r-grass-edge);
   cursor: pointer;
 }
 
-/* TagInput */
 .tagField {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 .tagLabel {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--text-dim);
+  color: var(--text-soft);
 }
 .tagBox {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
-  border: 1.5px solid var(--border-12);
-  border-radius: 13px;
-  padding: 9px 11px;
-  background: var(--surface);
-  min-height: 46px;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--border-12);
+  background: var(--r-board);
+  transition: border-color 160ms ease;
 }
 .tagBox:focus-within {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-soft);
+  border-color: var(--r-line);
 }
 .tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: var(--color-primary-soft);
-  color: var(--color-primary-link);
-  border: 1px solid var(--color-primary-soft-border);
-  border-radius: var(--radius-pill);
-  padding: 4px 6px 4px 11px;
-  font-size: 12.5px;
-  font-weight: 600;
+  padding: 3px 8px 3px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--r-ink);
+  background: var(--r-sky);
+  color: var(--r-ink);
+  font-size: 14px;
+  font-weight: 700;
 }
 .tagAlert {
-  background: var(--color-danger-soft);
-  color: var(--color-danger-strong);
-  border-color: color-mix(in srgb, var(--color-danger) 35%, transparent);
+  border-color: var(--r-care);
+  background: var(--r-care);
+  color: #ffffff;
 }
 .tagRemove {
   background: none;
@@ -170,16 +171,15 @@
   border: none;
   outline: none;
   background: none;
-  font-size: 14px;
-  font-family: var(--font-body);
+  font-size: 16px;
+  font-family: var(--r-body);
   color: var(--text);
 }
 .tagHint {
-  font-size: 11.5px;
-  color: var(--text-mute);
+  font-size: 13px;
+  color: var(--text-dim);
 }
 
-/* Navegação do stepper */
 .nav {
   display: flex;
   gap: 10px;
@@ -196,17 +196,22 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: var(--surface-2);
-  border: 1px solid var(--border-08);
-  border-radius: var(--radius-lg);
-  padding: 16px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 2px solid var(--border-12);
+  background-color: var(--r-board);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 33px,
+    var(--r-paper-rule) 33px 34px
+  );
 }
 .summaryRow {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 13.5px;
+  font-size: 15px;
 }
 .summaryKey {
   color: var(--text-dim);
@@ -219,32 +224,33 @@
 .alert {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2.5px solid var(--r-care);
   background: var(--color-danger-soft);
-  border: 1px solid color-mix(in srgb, var(--color-danger) 40%, transparent);
   color: var(--color-danger-strong);
-  border-radius: 12px;
-  padding: 11px 13px;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.45;
-  margin-bottom: 16px;
 }
 
 .consentBox {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  background: var(--color-primary-soft);
-  border: 1px solid var(--color-primary-soft-border);
-  border-radius: 12px;
-  padding: 13px 14px;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 2.5px solid var(--r-ink);
+  background: color-mix(in srgb, var(--r-sun) 26%, var(--r-board));
 }
 .consentBox .check {
   color: var(--text);
 }
 .consentError {
-  font-size: 12px;
-  color: var(--color-danger);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-danger-strong);
 }
 
 @media (max-width: 640px) {
@@ -266,4 +272,8 @@
   .navRight > * {
     flex: 1 1 0;
   }
+}
+
+:global(:root[data-theme="dark"]) .tagAlert {
+  color: var(--r-ink);
 }

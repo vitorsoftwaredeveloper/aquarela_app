@@ -77,16 +77,16 @@ export function DashboardScreen() {
               label="Entradas do mês"
               value={formatBRL(data.resumo.entradasMes)}
               icon={<TrendingUp size={16} />}
-              bg="var(--color-secondary-soft)"
-              fg="var(--color-secondary-strong)"
+              bg="var(--r-grass)"
+              fg="var(--r-ink)"
               foot="regime de caixa — data do pagamento"
             />
             <Kpi
               label="Despesas do mês"
               value={formatBRL(data.resumo.despesasMes)}
               icon={<TrendingDown size={16} />}
-              bg="var(--color-accent-soft)"
-              fg="#C7522B"
+              bg="var(--r-sun)"
+              fg="var(--r-ink)"
               foot="lançamentos do período"
             />
             <Kpi
@@ -95,16 +95,16 @@ export function DashboardScreen() {
                 data.resumo.entradasMes - data.resumo.despesasMes,
               )}
               icon={<Wallet size={16} />}
-              bg="var(--color-primary-soft)"
-              fg="var(--color-primary-link)"
+              bg="var(--r-sky)"
+              fg="var(--r-ink)"
               foot="entradas − despesas"
             />
             <Kpi
               label="Inadimplentes"
               value={String(data.resumo.inadimplentes)}
               icon={<TriangleAlert size={16} />}
-              bg="var(--color-danger-soft)"
-              fg="var(--color-danger-strong)"
+              bg="var(--r-care)"
+              fg="var(--r-board)"
               foot={`${data.resumo.criancasAtivas} crianças ativas · ${data.resumo.turmas} turmas`}
             />
           </div>
@@ -123,7 +123,7 @@ function DashboardSkeleton() {
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className={styles.kpi}>
             <div className={styles.kpiHead}>
-              <Skeleton width={28} height={28} radius={9} />
+              <Skeleton width={40} height={40} radius={12} />
               <Skeleton width="60%" height={11} />
             </div>
             <Skeleton width="70%" height={26} style={{ marginBottom: 5 }} />

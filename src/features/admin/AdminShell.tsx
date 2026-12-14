@@ -133,7 +133,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className={`${styles.shell} ${collapsed ? styles.shellCollapsed : ""}`}
+      className={`rotina rotina-app ${styles.shell} ${collapsed ? styles.shellCollapsed : ""}`}
     >
       <aside
         className={`${styles.sidebar} ${collapsed ? styles.sidebarCollapsed : ""}`}

@@ -102,7 +102,7 @@ export function FichaCriancaScreen({ criancaId }: { criancaId: string }) {
           <Avatar
             nome={crianca.nome}
             fotoUrl={crianca.fotoUrl}
-            bg="#f1ecfb"
+            bg="var(--r-lilac, #f1ecfb)"
             size={72}
             radius={16}
           />
