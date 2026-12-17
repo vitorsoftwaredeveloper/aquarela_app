@@ -60,10 +60,17 @@ export function UploadAnexo({
   );
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const itensRef = useRef(itens);
-  itensRef.current = itens;
 
   const ocupado = !!disabled;
   const espaco = max - itens.length;
+
+  function alterarItens(
+    alteracao: (atuais: ItemAnexo[]) => ItemAnexo[],
+  ): ItemAnexo[] {
+    itensRef.current = alteracao(itensRef.current);
+    setItens(itensRef.current);
+    return itensRef.current;
+  }
 
   function emitir(lista: ItemAnexo[]) {
     onChange(
@@ -79,8 +86,8 @@ export function UploadAnexo({
   }
 
   function atualizarItem(id: string, patch: Partial<ItemAnexo>) {
-    setItens((atual) =>
-      atual.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+    return alterarItens((atuais) =>
+      atuais.map((item) => (item.id === id ? { ...item, ...patch } : item)),
     );
   }
 
@@ -106,18 +113,13 @@ export function UploadAnexo({
         (percentual) => atualizarItem(item.id, { progresso: percentual }),
       );
 
-      const proximo = itensRef.current.map((i) =>
-        i.id === item.id
-          ? {
-              ...i,
-              status: "concluido" as const,
-              key: uploadUrl.key,
-              progresso: 100,
-            }
-          : i,
+      emitir(
+        atualizarItem(item.id, {
+          status: "concluido",
+          key: uploadUrl.key,
+          progresso: 100,
+        }),
       );
-      setItens(proximo);
-      emitir(proximo);
     } catch (err) {
       atualizarItem(item.id, {
         status: "erro",
@@ -132,9 +134,7 @@ export function UploadAnexo({
   }
 
   function remover(id: string) {
-    const proximo = itensRef.current.filter((item) => item.id !== id);
-    setItens(proximo);
-    emitir(proximo);
+    emitir(alterarItens((atuais) => atuais.filter((item) => item.id !== id)));
   }
 
   async function selecionarArquivos(event: ChangeEvent<HTMLInputElement>) {
@@ -198,7 +198,7 @@ export function UploadAnexo({
         blob,
       };
 
-      setItens((atual) => [...atual, item]);
+      alterarItens((atuais) => [...atuais, item]);
       enviar(item);
     }
   }

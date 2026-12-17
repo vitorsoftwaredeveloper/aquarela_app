@@ -50,26 +50,28 @@ function nomeRemetente(mensagem: Mensagem): string {
     : primeiroNome(nome);
 }
 
-const CORES_REMETENTE_CLARO = [
-  "#2976d4",
-  "#cf4a14",
-  "#15875e",
-  "#a06c00",
-  "#db2f70",
-  "#008300",
-  "#4a3aa7",
-  "#df3231",
-];
-const CORES_REMETENTE_ESCURO = [
-  "#3b89e5",
-  "#dc6434",
-  "#199e70",
-  "#c98500",
-  "#d85e8b",
-  "#009f00",
-  "#9085e9",
-  "#e66767",
-];
+const CORES_REMETENTE = {
+  light: [
+    "#2976d4",
+    "#cf4a14",
+    "#15875e",
+    "#a06c00",
+    "#db2f70",
+    "#008300",
+    "#4a3aa7",
+    "#df3231",
+  ],
+  dark: [
+    "#3b89e5",
+    "#dc6434",
+    "#199e70",
+    "#c98500",
+    "#d85e8b",
+    "#009f00",
+    "#9085e9",
+    "#e66767",
+  ],
+};
 
 function embaralhar<T>(itens: T[]): T[] {
   const copia = [...itens];
@@ -80,32 +82,20 @@ function embaralhar<T>(itens: T[]): T[] {
   return copia;
 }
 
-function useCorPorAutor(mode: "light" | "dark") {
-  const paletaRef = useRef<string[] | null>(null);
-  const indicesRef = useRef(new Map<string, number>());
-  const proximoRef = useRef(0);
+function useCorPorAutor(mode: "light" | "dark", autorIds: string[]) {
+  const [ordem] = useState(() =>
+    embaralhar(CORES_REMETENTE.light.map((_, indice) => indice)),
+  );
+  const autores = [...new Set(autorIds)];
 
-  if (!paletaRef.current) {
-    paletaRef.current = embaralhar(
-      mode === "dark" ? CORES_REMETENTE_ESCURO : CORES_REMETENTE_CLARO,
-    );
-  }
-
-  return (autorId: string): string => {
-    const paleta = paletaRef.current!;
-    if (!indicesRef.current.has(autorId)) {
-      indicesRef.current.set(autorId, proximoRef.current % paleta.length);
-      proximoRef.current += 1;
-    }
-    return paleta[indicesRef.current.get(autorId)!];
-  };
+  return (autorId: string): string =>
+    CORES_REMETENTE[mode][ordem[autores.indexOf(autorId) % ordem.length]];
 }
 
 export function RecadosScreen({ criancaId }: { criancaId: string }) {
   const router = useRouter();
   const { user } = useAuth();
   const { mode } = useTheme();
-  const corDoAutor = useCorPorAutor(mode);
   const crianca = useFetch(
     () => CriancasService.getById(criancaId),
     [criancaId],
@@ -136,6 +126,13 @@ export function RecadosScreen({ criancaId }: { criancaId: string }) {
     });
     return unicas.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   }, [base.data, recebidasNovas, enviadas, removidasIds]);
+
+  const corDoAutor = useCorPorAutor(
+    mode,
+    mensagens
+      .map((mensagem) => mensagem.autorId)
+      .filter((autorId) => autorId !== user?.usuarioId),
+  );
 
   useEffect(() => {
     const lista = listaRef.current;
