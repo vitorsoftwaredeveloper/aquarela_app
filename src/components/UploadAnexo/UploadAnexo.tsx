@@ -10,6 +10,7 @@ import {
   ANEXO_TIPOS_PERMITIDOS,
   ANEXO_TAMANHO_MAXIMO_BYTES,
 } from "@/types/anexo";
+import { Foto } from "../Foto/Foto";
 import styles from "./UploadAnexo.module.css";
 
 interface ItemAnexo {
@@ -211,11 +212,7 @@ export function UploadAnexo({
             <li key={item.id} className={styles.item}>
               <span className={styles.icone}>
                 {item.previewUrl ? (
-                  <img
-                    src={item.previewUrl}
-                    alt=""
-                    className={styles.miniatura}
-                  />
+                  <Foto src={item.previewUrl} className={styles.miniatura} />
                 ) : (
                   <FileText size={18} />
                 )}

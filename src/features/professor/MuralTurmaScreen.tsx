@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Images, Plus } from "lucide-react";
-import { CabecalhoInterno, EstadoDaTela, Skeleton } from "@/components";
+import { CabecalhoInterno, EstadoDaTela, Skeleton, Foto } from "@/components";
 import { useTelaInterna } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
 import { EventosService } from "@/services/eventos";
@@ -90,11 +90,7 @@ export function MuralTurmaScreen({ turmaId }: { turmaId: string }) {
               }
             >
               {e.fotos[0]?.url ? (
-                <img
-                  src={e.fotos[0].url}
-                  alt=""
-                  className={styles.eventoThumb}
-                />
+                <Foto src={e.fotos[0].url} className={styles.eventoThumb} />
               ) : (
                 <span
                   className={`${styles.eventoThumb} ${styles.eventoThumbEmpty}`}

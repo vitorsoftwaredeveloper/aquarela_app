@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { School } from "lucide-react";
 import { ConfirmarAcao, Input, MensagemErro, Modal } from "@/components";
@@ -111,7 +111,7 @@ function TurmaForm({
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<TurmaFormData>({
@@ -127,7 +127,8 @@ function TurmaForm({
       : { nome: "", descricao: "", professorIds: [] },
   });
 
-  const selectedProfessorIds = watch("professorIds") ?? [];
+  const selectedProfessorIds =
+    useWatch({ control, name: "professorIds" }) ?? [];
   const noProfessores =
     !professores.loading &&
     !professores.error &&

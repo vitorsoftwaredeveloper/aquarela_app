@@ -179,6 +179,8 @@
   padding: 0 8px;
 }
 .lightboxImg {
+  width: auto;
+  height: auto;
   max-width: 100%;
   max-height: calc(100dvh - 140px);
   object-fit: contain;

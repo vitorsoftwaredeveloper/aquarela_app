@@ -8,6 +8,7 @@ import {
   EstadoDaTela,
   Skeleton,
   UploadAnexo,
+  Foto,
 } from "@/components";
 import { useTelaInterna } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
@@ -221,7 +222,7 @@ export function EventoMuralDetalheScreen({
               <div key={foto.key} className={styles.fotoCard}>
                 <div className={styles.fotoImgWrap}>
                   {foto.url && (
-                    <img src={foto.url} alt="" className={styles.fotoImg} />
+                    <Foto src={foto.url} className={styles.fotoImg} />
                   )}
                   <div className={styles.fotoOrdemAcoes}>
                     <button

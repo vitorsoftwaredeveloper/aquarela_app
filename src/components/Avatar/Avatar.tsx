@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { iniciaisNome } from "@/utils/nome";
+import { Foto } from "../Foto/Foto";
 import styles from "./Avatar.module.css";
 
 interface AvatarProps {
@@ -38,7 +39,7 @@ export function Avatar({
       style={style}
     >
       {mostrarFoto ? (
-        <img
+        <Foto
           key={fotoUrl}
           src={fotoUrl}
           alt={`Foto de ${nome}`}

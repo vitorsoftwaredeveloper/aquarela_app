@@ -13,6 +13,7 @@ import {
   BackButton,
   CabecalhoInterno,
   EstadoDaTela,
+  Foto,
   Skeleton,
 } from "@/components";
 import { usePageTitle, useTelaInterna } from "@/contexts/PageTitleContext";
@@ -91,7 +92,7 @@ function Lightbox({
 
       <div className={styles.lightboxImgWrap} onClick={fecharSeForaDaFoto}>
         {foto.url && (
-          <img
+          <Foto
             src={foto.url}
             alt={foto.legenda ?? ""}
             className={styles.lightboxImg}
@@ -130,9 +131,7 @@ function EventCard({
   const capa = evento.fotos[0];
   return (
     <button type="button" className={styles.eventCard} onClick={onAbrir}>
-      {capa?.url && (
-        <img src={capa.url} alt="" className={styles.eventCardImg} />
-      )}
+      {capa?.url && <Foto src={capa.url} className={styles.eventCardImg} />}
       <span className={styles.eventCardOverlay} aria-hidden />
       <span className={styles.eventCardBody}>
         <span className={styles.eventCardTitle}>{evento.titulo}</span>
@@ -186,9 +185,7 @@ function AlbumView({
               onClick={() => onAbrirFoto(i)}
               aria-label={`Ver foto ${i + 1} de ${evento.titulo}`}
             >
-              {foto.url && (
-                <img src={foto.url} alt="" className={styles.thumbImg} />
-              )}
+              {foto.url && <Foto src={foto.url} className={styles.thumbImg} />}
             </button>
           ))}
         </div>

@@ -1,6 +1,7 @@
 export { Avatar } from "./Avatar/Avatar";
 export { BackButton } from "./BackButton/BackButton";
 export { Button } from "./Button/Button";
+export { Foto } from "./Foto/Foto";
 export { FotoField } from "./FotoField/FotoField";
 export { Input } from "./Input/Input";
 export { DateBRInput } from "./DateBRInput/DateBRInput";
