@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   dataBrParaIso,
+  diaDoInstanteISO,
   diasAtrasISO,
   formatarDia,
   hojeISO,
@@ -51,6 +52,12 @@ describe("isoParaDataBr", () => {
 describe("formatarDia", () => {
   it("não volta um dia quando a API manda meia-noite UTC", () => {
     expect(formatarDia("2024-01-01T00:00:00.000Z")).toBe("01/01/2024");
+  });
+});
+
+describe("diaDoInstanteISO", () => {
+  it("usa o dia local do instante, não o dia em UTC", () => {
+    expect(diaDoInstanteISO("2026-12-18T01:30:00.000Z")).toBe("2026-12-17");
   });
 });
 

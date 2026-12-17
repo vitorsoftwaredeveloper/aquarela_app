@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
   Calendar,
@@ -197,13 +198,14 @@ function AlbumView({
 }
 
 export function MuralScreen() {
+  const router = useRouter();
+  const albumId = useSearchParams().get("evento");
   const { active } = useResponsavel();
   const turmaAtiva = active?.turmaId;
   const eventos = useFetch(
     () => EventosService.list({ apenasPublicados: true }),
     [active?._id],
   );
-  const [albumId, setAlbumId] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
 
   // O backend manda os eventos de todas as turmas dos filhos; aqui fica só o
@@ -216,10 +218,7 @@ export function MuralScreen() {
       .sort((a, b) => b.data.localeCompare(a.data));
   }, [eventos.data, turmaAtiva]);
 
-  const album = useMemo(
-    () => grupos.find((e) => e._id === albumId) ?? null,
-    [grupos, albumId],
-  );
+  const album = eventos.data?.find((e) => e._id === albumId);
 
   usePageTitle(
     "Mural de fotos",
@@ -233,7 +232,7 @@ export function MuralScreen() {
       <>
         <AlbumView
           evento={album}
-          onVoltar={() => setAlbumId(null)}
+          onVoltar={() => router.replace("/mural")}
           onAbrirFoto={(index) => setLightbox({ evento: album, index })}
         />
         {lightbox && (
@@ -271,7 +270,7 @@ export function MuralScreen() {
             <EventCard
               key={evento._id}
               evento={evento}
-              onAbrir={() => setAlbumId(evento._id)}
+              onAbrir={() => router.push(`/mural?evento=${evento._id}`)}
             />
           ))}
         </div>

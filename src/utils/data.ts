@@ -23,6 +23,9 @@ function paraISO(data: Date): string {
   return `${data.getFullYear()}-${doisDigitos(data.getMonth() + 1)}-${doisDigitos(data.getDate())}`;
 }
 
+export const diaDoInstanteISO = (instante: string): string =>
+  paraISO(new Date(instante));
+
 export const hojeISO = (): string => paraISO(new Date());
 
 export function diasAtrasISO(dias: number): string {

@@ -90,8 +90,8 @@ export function TurmasScreen() {
         }}
       >
         Remover <b>{crud.removendo?.nome}</b>? Se houver crianças vinculadas,
-        realoque-as antes (o backend bloqueia a remoção). Os avisos da turma são
-        apagados junto.
+        realoque-as antes (o backend bloqueia a remoção). Avisos, planos de aula
+        e eventos do mural da turma, com as fotos, são apagados junto.
       </ConfirmarAcao>
     </div>
   );

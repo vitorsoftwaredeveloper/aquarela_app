@@ -1,5 +1,6 @@
 import { IS_DEV_DATA } from "@/config/env";
 import type { Aviso, NovoAviso } from "@/types/aviso";
+import { diaDoInstanteISO } from "@/utils/data";
 import { rotuloDoDia } from "./agendaTraducao";
 import { api } from "./api";
 import { devAvisos } from "./devData";
@@ -9,7 +10,7 @@ interface AvisoRaw {
   _id: string;
   titulo: string;
   corpo: string;
-  turmaId?: string;
+  turmaId?: string | null;
   createdAt?: string;
 }
 
@@ -17,8 +18,8 @@ const toAviso = (raw: AvisoRaw): Aviso => ({
   id: raw._id,
   titulo: raw.titulo,
   corpo: raw.corpo,
-  turmaId: raw.turmaId,
-  dataLabel: raw.createdAt ? rotuloDoDia(raw.createdAt) : "—",
+  turmaId: raw.turmaId ?? undefined,
+  dataLabel: raw.createdAt ? rotuloDoDia(diaDoInstanteISO(raw.createdAt)) : "—",
 });
 
 /**
@@ -43,7 +44,10 @@ export const AvisosService = {
 
   async update(id: string, payload: NovoAviso): Promise<Aviso> {
     if (IS_DEV_DATA) return { ...payload, id, dataLabel: "Hoje" };
-    const { data } = await api.put(`/avisos/${id}`, payload);
+    const { data } = await api.put(`/avisos/${id}`, {
+      ...payload,
+      turmaId: payload.turmaId ?? null,
+    });
     return toAviso(exigirItem<AvisoRaw>(data, "atualizar o aviso"));
   },
 

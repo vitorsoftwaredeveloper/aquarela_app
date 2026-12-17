@@ -11,7 +11,11 @@ import {
 import { useRouter } from "next/navigation";
 import { IS_PUSH_CONFIGURED } from "@/config/env";
 import { getFcmToken, onForegroundMessage } from "@/lib/firebaseMessaging";
-import { DispositivosService } from "@/services/dispositivos";
+import {
+  DispositivosService,
+  esquecerDispositivo,
+  temDispositivoRegistrado,
+} from "@/services/dispositivos";
 import { registrarNovoRecadoRecebido } from "@/services/recadosNaoLidos";
 import { storage } from "@/storage/localStorage";
 import { detectPlataforma, isIOS, isStandalonePwa } from "@/utils/device";
@@ -35,15 +39,7 @@ const NotificationsContext = createContext<NotificationsContextData>(
   {} as NotificationsContextData,
 );
 
-const TOKEN_KEY = "fcmToken";
 const DISABLED_KEY = "fcmDesativadoManualmente";
-
-async function esquecerDispositivo(): Promise<void> {
-  const token = storage.get<string>(TOKEN_KEY);
-  if (!token) return;
-  storage.remove(TOKEN_KEY);
-  await DispositivosService.remover(token).catch(() => {});
-}
 
 function pushBloqueadoNestaAba(): boolean {
   return isIOS() && !isStandalonePwa();
@@ -75,7 +71,7 @@ export function NotificationsProvider({
     }
     setPermission(Notification.permission as PushPermission);
     setActive(
-      Notification.permission === "granted" && !!storage.get<string>(TOKEN_KEY),
+      Notification.permission === "granted" && temDispositivoRegistrado(),
     );
     /* eslint-enable react-hooks/set-state-in-effect */
 
@@ -90,7 +86,6 @@ export function NotificationsProvider({
     try {
       const token = await getFcmToken();
       if (!token) return;
-      storage.set(TOKEN_KEY, token);
       await DispositivosService.registrar(
         token,
         detectPlataforma(),
@@ -114,7 +109,6 @@ export function NotificationsProvider({
       syncToken();
     }
     if (!isAuthenticated && wasAuthenticated.current) {
-      void esquecerDispositivo();
       setActive(false);
     }
     wasAuthenticated.current = isAuthenticated;

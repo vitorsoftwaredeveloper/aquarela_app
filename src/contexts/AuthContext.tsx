@@ -15,6 +15,7 @@ import {
 } from "aws-amplify/auth";
 import { IS_AUTH_CONFIGURED, IS_DEV_DATA } from "@/config/env";
 import { api } from "@/services/api";
+import { esquecerDispositivo } from "@/services/dispositivos";
 import { storage } from "@/storage/localStorage";
 import { ROLES, type AppUser, type Role } from "@/types/user";
 
@@ -198,6 +199,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (IS_DEV_DATA) {
       storage.remove(DEV_SESSION_KEY);
     } else if (IS_AUTH_CONFIGURED) {
+      await esquecerDispositivo();
       await signOut();
     }
     setUser(null);
