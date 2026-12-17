@@ -24,10 +24,6 @@ type ButtonAsLink = BaseProps &
 
 type ButtonProps = ButtonAsButton | ButtonAsLink;
 
-/**
- * Botão do design system. Renderiza <a> quando recebe `href` (CTAs da landing)
- * ou <button> caso contrário. Variantes cobrem fundo claro e faixas de marca.
- */
 export function Button({
   variant = "primary",
   size = "md",

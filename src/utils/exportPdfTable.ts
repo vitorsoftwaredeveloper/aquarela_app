@@ -6,7 +6,6 @@ const MARGIN_X = 40;
 const ROW_HEIGHT = 26;
 const HEADER_HEIGHT = 30;
 
-/** Exporta uma lista de linhas para `.pdf` como tabela simples, com paginação. */
 export function exportToPdfTable(
   title: string,
   headers: string[],

@@ -8,7 +8,6 @@ interface BadgeProps {
   children: ReactNode;
 }
 
-/** Selo de status (papel, ativo/inativo, pago/atrasado…). */
 export function Badge({ tone = "neutral", children }: BadgeProps) {
   return <span className={`${styles.badge} ${styles[tone]}`}>{children}</span>;
 }

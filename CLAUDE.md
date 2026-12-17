@@ -76,13 +76,20 @@ Detalhes completos: [`docs/02-Frontend.md`](./docs/02-Frontend.md).
   depois; visitante sem sessão guardada não vê splash nenhum. Detalhes em
   [`docs/02-Frontend.md` §3](./docs/02-Frontend.md).
 - **Autorização de dado no front é só UX** — a fonte da verdade é o backend. Ex.: responsável só vê o próprio filho; professor só a própria turma. Nunca confie apenas no front.
-- **Nunca faça `return data.data` cru nos services.** Use `unwrapList`/`unwrapItem` (`services/unwrap.ts`) para listas/itens e normalizadores dedicados para objetos compostos (ex.: `normalizarBalanco`). Um payload real fora do formato esperado (`data.resumo` undefined, lista vindo como objeto) derrubava a tela inteira — as fixtures escondiam isso porque tinham o formato perfeito.
+- **Nunca faça `return data.data` cru nos services.** Use `unwrapList` para listas e `exigirItem` para itens (`services/unwrap.ts`; falha com a operação no texto quando a resposta vem sem objeto; `unwrapItem` só quando a ausência é esperada) e normalizadores dedicados para objetos compostos (ex.: `normalizarBalanco`). Um payload real fora do formato esperado (`data.resumo` undefined, lista vindo como objeto) derrubava a tela inteira — as fixtures escondiam isso porque tinham o formato perfeito.
 - **Server vs Client Components:** páginas de leitura → Server Components; telas com estado/formulário → `"use client"`.
 - **Formulários:** sempre `react-hook-form` + schema `yup`. Cadastro de criança é um **stepper** (identificação → responsáveis → saúde → financeiro).
-- **Agenda diária (tela mais usada):** preencher em < 2 min. Chips/toggles para valores comuns; salvamento otimista; faixa fixa no topo com **alergias/medicações** da criança.
+- **Agenda diária (tela mais usada):** preencher em < 2 min. Chips/toggles para valores comuns; salvamento otimista; faixa fixa no topo com **alergias/medicações** da criança — sempre via `cuidadosDe` (`types/crianca.ts`), que lê `saude` da API.
 - **Saúde e segurança:** alergias/medicações/intercorrências sempre com destaque (ícone + texto, não só cor).
 - **LGPD:** dados sensíveis de crianças. Nada de PII em `localStorage`, logs ou URLs.
 - **Design:** seguir tokens/identidade "aquarela" de [`docs/01-Design-UX.md`](./docs/01-Design-UX.md). Skill de design `design-taste-frontend` (taste-skill) está instalada em `.agents/skills` — usar para elevar a qualidade visual.
+- **Uma peça por papel — procure antes de criar:**
+  - casca das três áreas: `features/shell/AppShell` (cada área passa só os itens de menu);
+  - CRUD do admin: `features/admin/useCrud`, `ListState` (`Listagem`), `AcoesDaLinha`, `FormAcoes`, `CredenciaisModal`;
+  - ação com erro e "ocupado": `hooks/useAcao`; confirmação: `components/ConfirmarAcao`;
+  - cabeçalho com voltar: `components/CabecalhoInterno`; erro/vazio: `components/EstadoDaTela`;
+  - datas, moeda, máscaras: `utils/{data,moeda,mascaras}.ts`; campos yup: `schemas/campos.ts`;
+  - cadastro de criança (admin e família): `features/cadastroCrianca`; histórico (professor e família): `features/historico`.
 - **Estilo de código:** TypeScript estrito, componentes pequenos, tipos de domínio em `types/` alinhados ao contrato da API.
 
 ## 6. Pagamento PIX (fluxo no front)
@@ -112,7 +119,7 @@ Detalhes completos: [`docs/02-Frontend.md`](./docs/02-Frontend.md).
 > erro) — não confundir os dois códigos.
 >
 > **A modal PIX fecha sozinha após 5 minutos aberta** (`PixContent` em
-> [`FinanceiroScreen.tsx`](./src/features/responsavel/FinanceiroScreen.tsx)) —
+> [`PixContent.tsx`](./src/features/responsavel/PixContent.tsx)) —
 > tempo de sobra pro fluxo inteiro; evita que o polling de `GET
 > /pagamentos/{txid}` (a cada 4s) rode indefinidamente se o responsável deixar
 > a tela aberta sem pagar. Não fecha se o pagamento já foi confirmado
@@ -168,8 +175,7 @@ yarn format     # Prettier
 **Status da fundação (épico 0):** INF-07 (base Next + tema/tokens), INF-08
 (login/logout/sessão/papel via Amplify v6 + guardas de rota + primeira senha e
 redefinição), INF-09 (`services/api.ts`) e INF-10 (design system: Button,
-Container, Input, Select, Badge, Modal, Logo, ThemeToggle, RoleGuard,
-SignOutButton) ✅. Landing (T-01) e Login (T-03) ✅.
+Input, Select, Badge, Modal, Logo, ThemeToggle, RoleGuard) ✅. Landing (T-01) e Login (T-03) ✅.
 
 **Épico A — Cadastros (front):** CAD-03 (usuários), CAD-05 (professores), CAD-07
 (turmas) e **CAD-10 (criança em stepper de 4 etapas: identificação → responsáveis
@@ -256,8 +262,7 @@ de alunos da turma ao concluir. Consomem `services/professorService.ts`.
 
 **PED-02 Planos de aula (professor)** ✅ FE — CRUD (`PlanosAulaScreen` +
 `PlanoAulaFormScreen`) acessível pelo ícone de livro na tela de Alunos da turma;
-título/descrição/data + chips de objetivos/materiais (`TagInput` reaproveitado
-de `features/admin/criancas`). Consome `services/planosAula.ts`. **PED-01
+título/descrição/data + chips de objetivos/materiais (`components/TagInput`). Consome `services/planosAula.ts`. **PED-01
 implementado e commitado** no `aquarela_serverless` (`src/services/planosAula/`)
 — rota real é `/planosAula` (não sub-recurso de turma): `GET ?turmaId=`,
 `POST`/`PUT` com `turmaId` no body, sem GET por id (`getById` do front filtra
@@ -273,14 +278,14 @@ deploy do backend.
 com "Configurações" (atalho **Editar dados pessoais**) e "Sair da conta"; a
 lista "Minhas turmas" saiu de lá (já duplicava a tab **Turmas**). O form em si
 mora na rota própria `/professor/perfil/editar`
-(`EditarDadosProfessorScreen.tsx`, com `pushHeader`/voltar como as demais
+(`EditarDadosProfessorScreen.tsx`, com `CabecalhoInterno`/voltar como as demais
 telas roteadas do professor): nome, telefone e formação editáveis; **e-mail
 sempre `readOnly`** (login vinculado, só a administração troca). Backend
 (`aquarela_serverless`) libera `GET`/`PUT /professores/{id}` pro papel
 `professor` além de `admin`, com ownership (`professor.usuarioId ===
 requester._id`) — mandar o campo `email` no PUT, mesmo sem mudar o valor,
 responde `403`, então o front **nunca inclui `email`** no payload
-(`ProfessorService.getMeuCadastro`/`atualizarMeuCadastro`,
+(`ProfessoresService.getById`/`update`,
 `schemas/professor.ts` → `meuCadastroProfessorSchema` sem esse campo). O `_id`
 do próprio cadastro vem de `GET /me` → `IUsuario.professorId`, propagado em
 `AppUser.professorId` (`types/user.ts`) pelo `AuthContext`.
@@ -414,8 +419,8 @@ contrato em [`docs/03-Backend.md`](./docs/03-Backend.md), tarefas e AC em
 > `AgendaService.getFrequencia` (`src/services/agendaService.ts`, default de
 > 30 dias) e exibido como chip de resumo (3 caixas: Presenças/Faltas/Atrasos)
 > no topo de `HistoricoScreen.tsx`, tanto do professor quanto do responsável
-> (`.freqResumo`/`.freqItem`/`.freqValue`/`.freqLabel` nos respectivos
-> `*.module.css`). Some da tela quando não há nenhum dia com `presenca`
+> (`.freqResumo`/`.freqItem`/`.freqValue`/`.freqLabel` em
+> `features/historico/historico.module.css`). Some da tela quando não há nenhum dia com `presenca`
 > registrada no período (`total === 0`).
 
 > **✅ Épico M (Mural de fotos) — front implementado em 02/08/2026**
@@ -450,8 +455,7 @@ contrato em [`docs/03-Backend.md`](./docs/03-Backend.md), tarefas e AC em
 > formulário). Ambos mandam `consentimentoImagem: boolean` no `POST`/`PUT
 > /criancas`; a fixture `devCriancasCadastro` (Lorena) já nasce com o
 > consentimento aceito para a tela de edição não abrir desmarcada por
-> engano — atenção ao mexer nas fixtures de crianças: `devCriancas` e
-> `devCriancasCadastro` são dois arrays paralelos e ambos precisam do campo.
+> engano (`devCriancas` é a mesma lista, então a demo usa o formato da API).
 
 ## 7.2 O que falta (03/08/2026)
 

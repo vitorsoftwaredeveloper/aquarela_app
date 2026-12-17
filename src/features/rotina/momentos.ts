@@ -15,13 +15,13 @@ import {
 
 export type CorEva = "sky" | "sun" | "grass" | "lilac";
 
-export interface DetalheMomento {
+interface DetalheMomento {
   icon: LucideIcon;
   texto: string;
   cuidado?: boolean;
 }
 
-export interface Momento {
+interface Momento {
   id: string;
   nome: string;
   hora: string;

@@ -3,18 +3,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
-import { BackButton, Skeleton } from "@/components";
-import { useHideTopbar, useWideContent } from "@/contexts/PageTitleContext";
+import { CabecalhoInterno, EstadoDaTela, Skeleton } from "@/components";
+import { useTelaInterna } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
 import { AgendaService } from "@/services/agendaService";
 import { CriancasService } from "@/services/criancas";
-import { linhaCuidados, temCuidados } from "@/types/crianca";
+import { cuidadosDe, linhaCuidados } from "@/types/crianca";
 import { AgendaStory } from "./AgendaStory";
 import styles from "./responsavel.module.css";
 
 export function AgendaScreen({ criancaId }: { criancaId: string }) {
-  useHideTopbar();
-  useWideContent();
+  useTelaInterna();
   const router = useRouter();
   const crianca = useFetch(
     () => CriancasService.getById(criancaId),
@@ -23,16 +22,16 @@ export function AgendaScreen({ criancaId }: { criancaId: string }) {
   const agenda = useFetch(() => AgendaService.getDia(criancaId), [criancaId]);
 
   const c = crianca.data;
+  const cuidados = cuidadosDe(c);
   const dia = agenda.data;
 
   return (
     <div>
-      <div className={styles.pushHeader}>
-        <BackButton onClick={() => router.back()} />
-        <div style={{ flex: 1 }}>
-          <div className={styles.pushTitle}>{c?.nome ?? "Agenda"}</div>
-          <div className={styles.pushSub}>{dia?.dataLabel ?? "Hoje"}</div>
-        </div>
+      <CabecalhoInterno
+        titulo={c?.nome ?? "Agenda"}
+        sub={dia?.dataLabel ?? "Hoje"}
+        onVoltar={() => router.back()}
+      >
         <Link
           href={`/historico/${criancaId}`}
           className={styles.pushAction}
@@ -40,15 +39,15 @@ export function AgendaScreen({ criancaId }: { criancaId: string }) {
         >
           Histórico
         </Link>
-      </div>
+      </CabecalhoInterno>
 
-      {c && temCuidados(c) && (
+      {cuidados && (
         <div className={styles.careBand}>
           <span className={styles.careIcon}>
             <ShieldAlert size={18} />
           </span>
           <div className={styles.careText}>
-            <b>Cuidados de hoje.</b> {linhaCuidados(c)}
+            <b>Cuidados de hoje.</b> {linhaCuidados(cuidados)}
           </div>
         </div>
       )}
@@ -66,10 +65,9 @@ export function AgendaScreen({ criancaId }: { criancaId: string }) {
           ))}
         </div>
       ) : agenda.error || !dia ? (
-        <div className={styles.state}>
-          <span className={styles.emptyBadge}>Sem registro hoje</span>
-          <p>Ainda não há anotações para este dia.</p>
-        </div>
+        <EstadoDaTela selo="Sem registro hoje">
+          Ainda não há anotações para este dia.
+        </EstadoDaTela>
       ) : (
         <>
           <AgendaStory

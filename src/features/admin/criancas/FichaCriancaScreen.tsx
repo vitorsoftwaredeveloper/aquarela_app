@@ -5,32 +5,14 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Printer, ShieldAlert, KeyRound } from "lucide-react";
 import { Avatar, Button } from "@/components";
 import { useFetch } from "@/hooks/useFetch";
-import { CriancasAdminService } from "@/services/criancasAdmin";
 import { idadeEmAnos } from "@/types/criancaCadastro";
-import { isoParaDataBr } from "@/utils/dataBr";
-import { maskCPF, maskPhone } from "@/utils/cpf";
+import { isoParaDataBr, formatarDataHora } from "@/utils/data";
+import { formatBRL } from "@/utils/moeda";
+import { maskCPF, maskPhone } from "@/utils/mascaras";
+import { CriancasService } from "@/services/criancas";
 import { ErrorState } from "../ListState";
 import adminStyles from "../admin.module.css";
 import styles from "./ficha.module.css";
-
-function formatDataHora(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleString("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function formatReais(valor: number): string {
-  return valor.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
-}
 
 export function FichaCriancaScreen({ criancaId }: { criancaId: string }) {
   const router = useRouter();
@@ -39,9 +21,9 @@ export function FichaCriancaScreen({ criancaId }: { criancaId: string }) {
     loading,
     error,
     reload,
-  } = useFetch(() => CriancasAdminService.getById(criancaId), [criancaId]);
+  } = useFetch(() => CriancasService.getCadastro(criancaId), [criancaId]);
 
-  const emitidoEm = useMemo(() => formatDataHora(new Date().toISOString()), []);
+  const emitidoEm = useMemo(() => formatarDataHora(new Date()), []);
 
   if (loading) {
     return (
@@ -255,7 +237,7 @@ export function FichaCriancaScreen({ criancaId }: { criancaId: string }) {
             <div className={styles.field}>
               <span className={styles.fieldLabel}>Valor da mensalidade</span>
               <span className={styles.fieldValue}>
-                {formatReais(crianca.financeiro?.valorMensalidade ?? 0)}
+                {formatBRL(crianca.financeiro?.valorMensalidade ?? 0)}
               </span>
             </div>
             <div className={styles.field}>
@@ -275,7 +257,7 @@ export function FichaCriancaScreen({ criancaId }: { criancaId: string }) {
             {crianca.consentimentoLgpd?.aceito ? (
               <span>
                 ✓ Consentimento LGPD aceito em{" "}
-                {formatDataHora(crianca.consentimentoLgpd.aceitoEm)}
+                {formatarDataHora(new Date(crianca.consentimentoLgpd.aceitoEm))}
               </span>
             ) : (
               <span className={styles.emptyHint}>

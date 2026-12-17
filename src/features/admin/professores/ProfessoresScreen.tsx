@@ -1,30 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { GraduationCap } from "lucide-react";
 import {
-  AlertCircle,
-  Check,
-  Copy,
-  GraduationCap,
-  KeyRound,
-  Pencil,
-  Plus,
-  Trash2,
-} from "lucide-react";
-import {
-  Button,
+  CampoMascarado,
+  ConfirmarAcao,
   EmailStatus,
   FotoField,
   Input,
+  MensagemErro,
   Modal,
-  Tooltip,
 } from "@/components";
 import { usePageTitle } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
-import { ProfessoresService } from "@/services/professores";
-import { getApiErrorMessage, getEmailConflito } from "@/services/apiError";
 import {
   emailBloqueado,
   useVerificacaoEmail,
@@ -35,10 +25,16 @@ import {
   type EditProfessorFormData,
   type ProfessorFormData,
 } from "@/schemas/professor";
-import { maskCPF, maskPhone, onlyDigits } from "@/utils/cpf";
+import { getApiErrorMessage, getEmailConflito } from "@/services/apiError";
+import { ProfessoresService } from "@/services/professores";
 import type { Professor, ProfessorCriado } from "@/types/professor";
 import type { FotoUpload } from "@/utils/imagem";
-import { EmptyState, ErrorState, TableSkeleton } from "../ListState";
+import { maskPhone, onlyDigits } from "@/utils/mascaras";
+import { AcoesDaLinha } from "../AcoesDaLinha";
+import { CredenciaisModal, type Credencial } from "../CredenciaisModal";
+import { FormAcoes } from "../FormAcoes";
+import { AcoesDaPagina, BotaoAdicionar, Listagem } from "../ListState";
+import { useCrud } from "../useCrud";
 import styles from "../admin.module.css";
 
 export function ProfessoresScreen() {
@@ -47,326 +43,86 @@ export function ProfessoresScreen() {
     "Cadastro das educadoras e vínculo com as turmas.",
   );
 
-  const { data, loading, error, reload } = useFetch(() =>
-    ProfessoresService.list(),
-  );
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<Professor | null>(null);
-  const [deleting, setDeleting] = useState<Professor | null>(null);
-  const [deleteBusy, setDeleteBusy] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [credencial, setCredencial] = useState<ProfessorCriado | null>(null);
-
-  function openCreate() {
-    setEditing(null);
-    setFormOpen(true);
-  }
-  function openEdit(p: Professor) {
-    setEditing(p);
-    setFormOpen(true);
-  }
-
-  async function confirmDelete() {
-    if (!deleting) return;
-    setDeleteBusy(true);
-    setDeleteError(null);
-    try {
-      await ProfessoresService.remove(deleting._id);
-      setDeleting(null);
-      reload();
-    } catch (err) {
-      setDeleteError(getApiErrorMessage(err));
-    } finally {
-      setDeleteBusy(false);
-    }
-  }
+  const professores = useFetch(() => ProfessoresService.list());
+  const crud = useCrud<Professor>();
+  const [credenciais, setCredenciais] = useState<Credencial[]>([]);
 
   return (
     <div className={styles.page}>
-      <div className={styles.pageHead}>
-        <div className={styles.pageHeadActions}>
-          <Button onClick={openCreate}>
-            <Plus size={18} />
-            Adicionar
-          </Button>
-        </div>
-      </div>
+      <AcoesDaPagina>
+        <BotaoAdicionar onClick={crud.adicionar} />
+      </AcoesDaPagina>
 
-      <div className={styles.card}>
-        {loading ? (
-          <TableSkeleton columns={5} />
-        ) : error ? (
-          <ErrorState message={error} onRetry={reload} />
-        ) : !data || data.length === 0 ? (
-          <EmptyState
-            icon={<GraduationCap size={24} />}
-            title="Nenhum professor cadastrado"
-            text="Cadastre educadoras para vinculá-las às turmas."
-            action={
-              <Button size="sm" onClick={openCreate}>
-                <Plus size={16} />
-                Adicionar
-              </Button>
-            }
-          />
-        ) : (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Nome</th>
-                  <th>Telefone</th>
-                  <th>Turmas</th>
-                  <th aria-label="Ações" />
-                </tr>
-              </thead>
-              <tbody>
-                {data.map((p) => (
-                  <tr key={p._id}>
-                    <td>
-                      <div className={styles.cellName}>{p.nome}</div>
-                      <div className={styles.cellSub}>{p.email}</div>
-                    </td>
-                    <td>{p.telefone ?? "—"}</td>
-                    <td>
-                      {p.turmas && p.turmas.length > 0
-                        ? p.turmas.map((t) => t.nome).join(", ")
-                        : "—"}
-                    </td>
-                    <td>
-                      <div className={styles.rowActions}>
-                        <Tooltip label="Editar">
-                          <button
-                            className={styles.iconBtn}
-                            onClick={() => openEdit(p)}
-                            aria-label={`Editar ${p.nome}`}
-                          >
-                            <Pencil size={16} />
-                          </button>
-                        </Tooltip>
-                        <Tooltip label="Remover">
-                          <button
-                            className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
-                            onClick={() => {
-                              setDeleteError(null);
-                              setDeleting(p);
-                            }}
-                            aria-label={`Remover ${p.nome}`}
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </Tooltip>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      <Listagem
+        consulta={professores}
+        itens={professores.data ?? []}
+        colunas={["Nome", "Telefone", "Turmas"]}
+        vazia={{
+          icon: <GraduationCap size={24} />,
+          title: "Nenhum professor cadastrado",
+          text: "Cadastre educadoras para vinculá-las às turmas.",
+          onAdicionar: crud.adicionar,
+        }}
+        linha={(p) => (
+          <tr key={p._id}>
+            <td>
+              <div className={styles.cellName}>{p.nome}</div>
+              <div className={styles.cellSub}>{p.email}</div>
+            </td>
+            <td>{p.telefone ?? "—"}</td>
+            <td>{p.turmas?.map((t) => t.nome).join(", ") || "—"}</td>
+            <td>
+              <AcoesDaLinha
+                nome={p.nome}
+                onEditar={() => crud.editar(p)}
+                onRemover={() => crud.pedirRemocao(p)}
+              />
+            </td>
+          </tr>
         )}
-      </div>
+      />
 
       <Modal
-        open={formOpen}
-        onClose={() => setFormOpen(false)}
-        title={editing ? "Editar professor" : "Novo professor"}
+        open={crud.formAberto}
+        onClose={crud.fecharForm}
+        title={crud.editando ? "Editar professor" : "Novo professor"}
       >
         <ProfessorForm
-          key={editing?._id ?? "new"}
-          editing={editing}
-          onCancel={() => setFormOpen(false)}
+          editing={crud.editando}
+          onCancel={crud.fecharForm}
           onSaved={(criado) => {
-            setFormOpen(false);
-            reload();
-            // Só na criação: mostra a senha temporária do usuário criado junto, UMA vez.
-            if (criado) setCredencial(criado);
+            crud.fecharForm();
+            professores.reload();
+            if (criado) {
+              setCredenciais([{ ...criado, senha: criado.senhaTemporaria }]);
+            }
           }}
         />
       </Modal>
 
-      <Modal
-        open={!!deleting}
-        onClose={() => setDeleting(null)}
-        title="Remover"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setDeleting(null)}>
-              Cancelar
-            </Button>
-            <Button
-              variant="primary"
-              onClick={confirmDelete}
-              disabled={deleteBusy}
-            >
-              {deleteBusy ? "Removendo…" : "Remover"}
-            </Button>
-          </>
-        }
+      <ConfirmarAcao
+        open={!!crud.removendo}
+        onClose={crud.fecharRemocao}
+        onConfirm={async () => {
+          if (!crud.removendo) return;
+          await ProfessoresService.remove(crud.removendo._id);
+          professores.reload();
+        }}
       >
-        <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--text-soft)" }}>
-          Remover <b>{deleting?.nome}</b> em definitivo? Se houver turma
-          vinculada, troque a professora da turma antes — o backend bloqueia a
-          remoção.
-        </p>
-        {deleteError && (
-          <div
-            style={{
-              display: "flex",
-              gap: 8,
-              alignItems: "flex-start",
-              marginTop: 14,
-              color: "var(--color-danger-strong)",
-              fontSize: 13,
-            }}
-          >
-            <AlertCircle size={17} /> <span>{deleteError}</span>
-          </div>
-        )}
-      </Modal>
+        Remover <b>{crud.removendo?.nome}</b> em definitivo? Se houver turma
+        vinculada, troque a professora da turma antes — o backend bloqueia a
+        remoção.
+      </ConfirmarAcao>
 
-      <CredencialModal
-        credencial={credencial}
-        onClose={() => setCredencial(null)}
-      />
-    </div>
-  );
-}
-
-function CredencialModal({
-  credencial,
-  onClose,
-}: {
-  credencial: ProfessorCriado | null;
-  onClose: () => void;
-}) {
-  const [copied, setCopied] = useState(false);
-
-  async function copiar() {
-    if (!credencial) return;
-    const texto = [
-      "Aquarela Kids — dados de acesso",
-      `E-mail: ${credencial.email}`,
-      `Senha temporária: ${credencial.senhaTemporaria}`,
-      "Troque a senha no primeiro login.",
-    ].join("\n");
-    try {
-      await navigator.clipboard.writeText(texto);
-      setCopied(true);
-    } catch {
-      /* clipboard indisponível — o admin copia manualmente dos campos */
-    }
-  }
-
-  return (
-    <Modal
-      open={!!credencial}
-      onClose={onClose}
-      title="Professor criado — senha temporária"
-      footer={
-        <Button variant="primary" onClick={onClose}>
-          Entendi
-        </Button>
-      }
-    >
-      <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--text-soft)" }}>
+      <CredenciaisModal
+        title="Professor criado — senha temporária"
+        credenciais={credenciais}
+        onClose={() => setCredenciais([])}
+      >
         O usuário de acesso foi criado junto. Repasse estes dados para{" "}
-        <b>{credencial?.nome}</b>. No primeiro login o sistema pede a troca por
-        uma senha própria.
-      </p>
-
-      <div
-        style={{
-          display: "grid",
-          gap: 6,
-          margin: "14px 0",
-          padding: 14,
-          borderRadius: "var(--radius-md)",
-          background: "var(--color-primary-soft)",
-          border: "1px solid var(--color-primary-soft-border)",
-        }}
-      >
-        <div style={{ fontSize: 12, color: "var(--text-mute)" }}>E-mail</div>
-        <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)" }}>
-          {credencial?.email}
-        </div>
-        <div style={{ fontSize: 12, color: "var(--text-mute)", marginTop: 8 }}>
-          Senha temporária
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 10,
-          }}
-        >
-          <code
-            style={{
-              fontSize: 16,
-              fontWeight: 700,
-              letterSpacing: 0.5,
-              color: "var(--text)",
-            }}
-          >
-            {credencial?.senhaTemporaria}
-          </code>
-          <button
-            type="button"
-            onClick={copiar}
-            aria-label="Copiar e-mail e senha temporária"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              cursor: "pointer",
-              background: "none",
-              border: "1px solid var(--color-primary-soft-border)",
-              borderRadius: "var(--radius-sm)",
-              color: "var(--color-primary-link)",
-              fontSize: 13,
-              padding: "6px 10px",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {copied ? <Check size={15} /> : <Copy size={15} />}
-            {copied ? "Copiado" : "Copiar tudo"}
-          </button>
-        </div>
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          gap: 8,
-          alignItems: "flex-start",
-          color: "var(--color-danger-strong)",
-          fontSize: 13,
-        }}
-      >
-        <KeyRound size={17} />
-        <span>
-          Esta senha aparece só agora e não fica salva. Se perdê-la, use
-          &quot;Esqueci minha senha&quot; após o primeiro acesso ou gere uma
-          nova.
-        </span>
-      </div>
-    </Modal>
-  );
-}
-
-function ErrorAlert({ message }: { message: string }) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        gap: 8,
-        alignItems: "flex-start",
-        color: "var(--color-danger-strong)",
-        fontSize: 13,
-      }}
-      role="alert"
-    >
-      <AlertCircle size={17} /> <span>{message}</span>
+        <b>{credenciais[0]?.nome}</b>. No primeiro login o sistema pede a troca
+        por uma senha própria.
+      </CredenciaisModal>
     </div>
   );
 }
@@ -383,7 +139,6 @@ function ProfessorForm(props: {
   );
 }
 
-/** Criação: cria o usuário (papel=professor) e o professor juntos, a partir do CPF. */
 function CreateProfessorForm({
   onCancel,
   onSaved,
@@ -445,7 +200,7 @@ function CreateProfessorForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-      {submitError && <ErrorAlert message={submitError} />}
+      <MensagemErro mensagem={submitError} />
       <FotoField
         nome={nomeAtual || "Professor"}
         previewUrl={fotoPreview}
@@ -462,21 +217,7 @@ function CreateProfessorForm({
         error={errors.nome?.message}
         {...register("nome")}
       />
-      <Controller
-        control={control}
-        name="cpf"
-        render={({ field }) => (
-          <Input
-            label="CPF"
-            placeholder="000.000.000-00"
-            inputMode="numeric"
-            error={errors.cpf?.message}
-            value={field.value ?? ""}
-            onChange={(e) => field.onChange(maskCPF(e.target.value))}
-            onBlur={field.onBlur}
-          />
-        )}
-      />
+      <CampoMascarado control={control} name="cpf" mascara="cpf" />
       <div>
         <Input
           label="E-mail"
@@ -491,38 +232,23 @@ function CreateProfessorForm({
         />
         <EmailStatus email={emailAtual} verificacao={verificacaoEmail} />
       </div>
-      <Controller
-        control={control}
-        name="telefone"
-        render={({ field }) => (
-          <Input
-            label="Telefone"
-            placeholder="(11) 90000-0000"
-            inputMode="numeric"
-            error={errors.telefone?.message}
-            value={field.value ?? ""}
-            onChange={(e) => field.onChange(maskPhone(e.target.value))}
-            onBlur={field.onBlur}
-          />
-        )}
-      />
+      <CampoMascarado control={control} name="telefone" mascara="telefone" />
       <Input
         label="Formação (opcional)"
         placeholder="Ex.: Pedagogia"
         error={errors.formacao?.message}
         {...register("formacao")}
       />
-      <FormActions
+      <FormAcoes
         onCancel={onCancel}
-        isSubmitting={isSubmitting}
-        submitLabel="Criar"
+        enviando={isSubmitting}
+        rotulo="Criar"
         disabled={emailIndisponivel}
       />
     </form>
   );
 }
 
-/** Edição: backend só aceita nome, telefone, email e formação. */
 function EditProfessorForm({
   editing,
   onCancel,
@@ -585,7 +311,7 @@ function EditProfessorForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-      {submitError && <ErrorAlert message={submitError} />}
+      <MensagemErro mensagem={submitError} />
       <FotoField
         nome={nomeAtual || editing.nome}
         fotoUrl={fotoAtual}
@@ -613,62 +339,14 @@ function EditProfessorForm({
         error={errors.email?.message}
         {...register("email")}
       />
-      <Controller
-        control={control}
-        name="telefone"
-        render={({ field }) => (
-          <Input
-            label="Telefone"
-            placeholder="(11) 90000-0000"
-            inputMode="numeric"
-            error={errors.telefone?.message}
-            value={field.value ?? ""}
-            onChange={(e) => field.onChange(maskPhone(e.target.value))}
-            onBlur={field.onBlur}
-          />
-        )}
-      />
+      <CampoMascarado control={control} name="telefone" mascara="telefone" />
       <Input
         label="Formação (opcional)"
         placeholder="Ex.: Pedagogia"
         error={errors.formacao?.message}
         {...register("formacao")}
       />
-      <FormActions
-        onCancel={onCancel}
-        isSubmitting={isSubmitting}
-        submitLabel="Salvar"
-      />
+      <FormAcoes onCancel={onCancel} enviando={isSubmitting} rotulo="Salvar" />
     </form>
-  );
-}
-
-function FormActions({
-  onCancel,
-  isSubmitting,
-  submitLabel,
-  disabled = false,
-}: {
-  onCancel: () => void;
-  isSubmitting: boolean;
-  submitLabel: string;
-  disabled?: boolean;
-}) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "flex-end",
-        gap: 10,
-        marginTop: 6,
-      }}
-    >
-      <Button type="button" variant="secondary" onClick={onCancel}>
-        Cancelar
-      </Button>
-      <Button type="submit" disabled={isSubmitting || disabled}>
-        {isSubmitting ? "Salvando…" : submitLabel}
-      </Button>
-    </div>
   );
 }

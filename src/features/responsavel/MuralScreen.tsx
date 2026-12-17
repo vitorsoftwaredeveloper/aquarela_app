@@ -8,24 +8,20 @@ import {
   Download,
   Images,
 } from "lucide-react";
-import { BackButton, Skeleton } from "@/components";
 import {
-  useHideTopbar,
-  usePageTitle,
-  useWideContent,
-} from "@/contexts/PageTitleContext";
+  BackButton,
+  CabecalhoInterno,
+  EstadoDaTela,
+  Skeleton,
+} from "@/components";
+import { usePageTitle, useTelaInterna } from "@/contexts/PageTitleContext";
 import { useResponsavel } from "@/contexts/ResponsavelContext";
 import { useFetch } from "@/hooks/useFetch";
 import { EventosService } from "@/services/eventos";
 import type { Evento } from "@/types/evento";
+import { formatarDiaEMes } from "@/utils/data";
 import shell from "./responsavel.module.css";
 import styles from "./mural.module.css";
-
-function formatData(iso: string): string {
-  const d = new Date(`${iso.slice(0, 10)}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long" });
-}
 
 interface LightboxState {
   evento: Evento;
@@ -144,7 +140,7 @@ function EventCard({
             <Images size={14} /> {evento.fotos.length} fotos
           </span>
           <span className={styles.eventCardMetaItem}>
-            <Calendar size={14} /> {formatData(evento.data)}
+            <Calendar size={14} /> {formatarDiaEMes(evento.data)}
           </span>
         </span>
       </span>
@@ -161,17 +157,11 @@ function AlbumView({
   onVoltar: () => void;
   onAbrirFoto: (index: number) => void;
 }) {
-  useHideTopbar();
-  useWideContent();
+  useTelaInterna();
 
   return (
     <div>
-      <div className={shell.pushHeader}>
-        <BackButton onClick={onVoltar} />
-        <div style={{ flex: 1 }}>
-          <div className={shell.pushTitle}>Álbum</div>
-        </div>
-      </div>
+      <CabecalhoInterno titulo="Álbum" onVoltar={onVoltar} />
       <div className={styles.albumBody}>
         <div className={styles.albumHead}>
           <span className={styles.grupoTitulo}>{evento.titulo}</span>
@@ -180,7 +170,7 @@ function AlbumView({
               <Images size={13} /> {evento.fotos.length} fotos
             </span>
             <span className={styles.eventCardMetaItem}>
-              <Calendar size={13} /> {formatData(evento.data)}
+              <Calendar size={13} /> {formatarDiaEMes(evento.data)}
             </span>
           </span>
         </div>
@@ -268,19 +258,13 @@ export function MuralScreen() {
           ))}
         </div>
       ) : eventos.error ? (
-        <div className={shell.state}>
-          <span className={shell.emptyBadge}>Erro</span>
-          <p>{eventos.error}</p>
-        </div>
+        <EstadoDaTela selo="Erro">{eventos.error}</EstadoDaTela>
       ) : grupos.length === 0 ? (
-        <div className={shell.state}>
-          <Images size={26} />
-          <p>
-            {active
-              ? `Nenhuma foto publicada para a turma de ${active.nome} ainda.`
-              : "Nenhuma foto publicada ainda."}
-          </p>
-        </div>
+        <EstadoDaTela icone={<Images size={26} />}>
+          {active
+            ? `Nenhuma foto publicada para a turma de ${active.nome} ainda.`
+            : "Nenhuma foto publicada ainda."}
+        </EstadoDaTela>
       ) : (
         <div className={styles.lista}>
           {grupos.map((evento) => (

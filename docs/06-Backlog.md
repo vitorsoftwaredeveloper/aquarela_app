@@ -293,7 +293,7 @@ Base para todos os demais épicos. Não entrega valor ao usuário final, mas des
 
 ## Épico H — Mural de avisos (AVI) — ✅ concluído
 
-Front (`aquarela_app`) tem tela de criação (`AvisosScreen.tsx`, admin) e leitura (responsável, via `AgendaService.getAvisos()`). Back (`aquarela_serverless`) tem modelo, validação, RBAC e endpoints. Contrato em `docs/03-Backend.md` §5 (Avisos) e `docs/04-Banco-de-Dados.md`.
+Front (`aquarela_app`) tem tela de criação (`AvisosScreen.tsx`, admin) e leitura (responsável, via `AvisosService.list()`). Back (`aquarela_serverless`) tem modelo, validação, RBAC e endpoints. Contrato em `docs/03-Backend.md` §5 (Avisos) e `docs/04-Banco-de-Dados.md`.
 
 | ID     | Tarefa                                                    | Prio | Pts | Camada | Dep.    | AC                                                                              |
 | ------ | ---------------------------------------------------------- | ---- | --- | ------ | ------- | -------------------------------------------------------------------------------- |

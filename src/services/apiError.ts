@@ -30,7 +30,6 @@ export function getApiErrorMessage(
   return fallback;
 }
 
-/** Código HTTP da resposta, quando houver. */
 export function getApiErrorStatus(error: unknown): number | undefined {
   return error instanceof AxiosError ? error.response?.status : undefined;
 }
@@ -44,7 +43,7 @@ export function getApiErrorCode(error: unknown): string | undefined {
   return undefined;
 }
 
-export function getApiErrorDetails<T>(error: unknown): T | undefined {
+function getApiErrorDetails<T>(error: unknown): T | undefined {
   if (error instanceof AxiosError) {
     const body = error.response?.data as ApiErrorBody | undefined;
     return body?.error?.details as T | undefined;
@@ -52,7 +51,7 @@ export function getApiErrorDetails<T>(error: unknown): T | undefined {
   return undefined;
 }
 
-export const EMAIL_ERROR_CODES = ["EMAIL_IN_USE", "EMAIL_DUPLICADO"];
+const EMAIL_ERROR_CODES = ["EMAIL_IN_USE", "EMAIL_DUPLICADO"];
 
 export function getEmailConflito(
   error: unknown,

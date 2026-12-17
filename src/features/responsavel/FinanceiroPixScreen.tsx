@@ -1,12 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { BackButton, Skeleton } from "@/components";
-import { useHideTopbar, useWideContent } from "@/contexts/PageTitleContext";
-import { useResponsavel } from "@/contexts/ResponsavelContext";
-import { useFetch } from "@/hooks/useFetch";
-import { FinanceiroService } from "@/services/financeiroService";
-import { PixContent } from "./FinanceiroScreen";
+import { CabecalhoInterno, EstadoDaTela, Skeleton } from "@/components";
+import { useTelaInterna } from "@/contexts/PageTitleContext";
+import { PixContent } from "./PixContent";
+import { useMensalidades } from "./useMensalidades";
 import styles from "./responsavel.module.css";
 
 export function FinanceiroPixScreen({
@@ -14,19 +12,11 @@ export function FinanceiroPixScreen({
 }: {
   mensalidadeId: string;
 }) {
-  useHideTopbar();
-  useWideContent();
+  useTelaInterna();
   const router = useRouter();
-  const { active, loading: ctxLoading } = useResponsavel();
+  const { active, meses, carregando, reload } = useMensalidades();
 
-  const { data, loading, reload } = useFetch(() => {
-    if (ctxLoading) return new Promise<never>(() => {});
-    return active
-      ? FinanceiroService.listMensalidades(active._id)
-      : Promise.resolve([]);
-  }, [active?._id, ctxLoading]);
-
-  const mensalidade = data?.find((m) => m._id === mensalidadeId) ?? null;
+  const mensalidade = meses?.find((m) => m._id === mensalidadeId) ?? null;
 
   function voltar() {
     router.back();
@@ -34,16 +24,14 @@ export function FinanceiroPixScreen({
 
   return (
     <div>
-      <div className={styles.pushHeader}>
-        <BackButton onClick={voltar} />
-        <div style={{ flex: 1 }}>
-          <div className={styles.pushTitle}>Pagamento via PIX</div>
-          {active && <div className={styles.pushSub}>{active.nome}</div>}
-        </div>
-      </div>
+      <CabecalhoInterno
+        titulo="Pagamento via PIX"
+        sub={active?.nome}
+        onVoltar={voltar}
+      />
 
       <div className={styles.detailCard}>
-        {ctxLoading || (loading && !data) ? (
+        {carregando ? (
           <div role="status" aria-label="Carregando…" style={{ width: "100%" }}>
             <Skeleton
               width="55%"
@@ -64,10 +52,9 @@ export function FinanceiroPixScreen({
             onClose={voltar}
           />
         ) : (
-          <div className={styles.state}>
-            <span className={styles.emptyBadge}>Não encontrada</span>
-            <p>Essa mensalidade não está mais disponível para pagamento.</p>
-          </div>
+          <EstadoDaTela selo="Não encontrada">
+            Essa mensalidade não está mais disponível para pagamento.
+          </EstadoDaTela>
         )}
       </div>
     </div>

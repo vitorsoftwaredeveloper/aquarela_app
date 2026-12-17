@@ -1,6 +1,8 @@
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "url";
 
+process.env.TZ = "America/Sao_Paulo";
+
 export default defineConfig({
   resolve: {
     alias: {

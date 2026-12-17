@@ -8,7 +8,6 @@ interface LogoFullProps {
   className?: string;
 }
 
-/** Marca Aquarela Kids em arte completa (splash + wordmark), para telas grandes. */
 export function LogoFull({ maxWidth = 240, className }: LogoFullProps) {
   return (
     <Image

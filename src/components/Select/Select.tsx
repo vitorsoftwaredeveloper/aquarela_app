@@ -16,7 +16,6 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   placeholder?: string;
 }
 
-/** Select do design system (mesmo visual do Input), com `ref` p/ react-hook-form. */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   function Select(
     { label, error, options, placeholder, id, className, ...rest },

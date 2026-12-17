@@ -1,32 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { FileSpreadsheet, FileText, Lock, Receipt } from "lucide-react";
-import { Badge, Button, Select, Tooltip } from "@/components";
+import { Lock, Receipt } from "lucide-react";
+import { Badge, Select, Tooltip } from "@/components";
 import { useFetch } from "@/hooks/useFetch";
 import { FinanceiroAdminService } from "@/services/financeiroAdminService";
-import { formatBRL } from "@/types/financeiro";
 import type { RelatorioAnualCrianca } from "@/types/financeiroAdmin";
 import { exportToXlsx } from "@/utils/exportXlsx";
 import { exportToPdfTable } from "@/utils/exportPdfTable";
-import { EmptyState, ErrorState, TableSkeleton } from "../ListState";
+import { MESES_CURTO, anoAtual } from "@/utils/data";
+import { formatBRL } from "@/utils/moeda";
+import { CartaoDaLista } from "../ListState";
+import { BotoesExportar } from "./BotoesExportar";
 import styles from "../admin.module.css";
 import relatorios from "./relatoriosTab.module.css";
-
-const MESES_CURTO = [
-  "Jan",
-  "Fev",
-  "Mar",
-  "Abr",
-  "Mai",
-  "Jun",
-  "Jul",
-  "Ago",
-  "Set",
-  "Out",
-  "Nov",
-  "Dez",
-];
 
 const valorDoMes = (crianca: RelatorioAnualCrianca, mes: number): number =>
   crianca.meses.find((m) => m.mes === mes)?.valor ?? 0;
@@ -37,16 +24,17 @@ const valorDoMes = (crianca: RelatorioAnualCrianca, mes: number): number =>
  * pagamentos crus daquele ano foram expurgados do banco.
  */
 export function RelatoriosTab() {
-  const [ano, setAno] = useState(new Date().getFullYear());
-  const { data, loading, error, reload } = useFetch(
+  const [ano, setAno] = useState(anoAtual);
+  const consulta = useFetch(
     () => FinanceiroAdminService.getRelatorioAnual(ano),
     [ano],
   );
 
+  const { data } = consulta;
   const criancas = data?.criancas ?? [];
   const anos = data?.anosDisponiveis?.length
     ? data.anosDisponiveis
-    : [new Date().getFullYear()];
+    : [anoAtual()];
 
   const totalDoMes = (mes: number): number =>
     criancas.reduce((soma, crianca) => soma + valorDoMes(crianca, mes), 0);
@@ -111,22 +99,11 @@ export function RelatoriosTab() {
         )}
 
         <div className={relatorios.acoes}>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={exportarPdf}
+          <BotoesExportar
+            onPdf={exportarPdf}
+            onExcel={exportarExcel}
             disabled={criancas.length === 0}
-          >
-            <FileText size={16} /> PDF
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={exportarExcel}
-            disabled={criancas.length === 0}
-          >
-            <FileSpreadsheet size={16} /> Excel
-          </Button>
+          />
         </div>
       </div>
 
@@ -156,76 +133,69 @@ export function RelatoriosTab() {
         </div>
       )}
 
-      <div className={styles.card}>
-        {loading ? (
-          <TableSkeleton columns={6} />
-        ) : error ? (
-          <ErrorState message={error} onRetry={reload} />
-        ) : criancas.length === 0 ? (
-          <EmptyState
-            icon={<Receipt size={24} />}
-            title={`Nenhum pagamento em ${ano}`}
-            text="Assim que houver pagamentos registrados no ano, eles aparecem aqui."
-          />
-        ) : (
-          <div className={styles.tableWrap}>
-            <table className={`${styles.table} ${relatorios.grade}`}>
-              <thead>
-                <tr>
-                  <th className={relatorios.colunaFixa}>Criança</th>
-                  {MESES_CURTO.map((label) => (
-                    <th key={label} className={relatorios.colunaMes}>
-                      {label}
-                    </th>
-                  ))}
-                  <th className={relatorios.colunaMes}>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {criancas.map((crianca) => (
-                  <tr key={crianca.criancaId}>
-                    <td className={relatorios.colunaFixa}>
-                      <div className={styles.cellName}>{crianca.nome}</div>
-                      <div className={styles.cellSub}>
-                        {crianca.turmaNome ?? "—"}
-                      </div>
+      <CartaoDaLista
+        consulta={consulta}
+        quantidade={criancas.length}
+        colunas={6}
+        vazia={{
+          icon: <Receipt size={24} />,
+          title: `Nenhum pagamento em ${ano}`,
+          text: "Assim que houver pagamentos registrados no ano, eles aparecem aqui.",
+        }}
+      >
+        <table className={`${styles.table} ${relatorios.grade}`}>
+          <thead>
+            <tr>
+              <th className={relatorios.colunaFixa}>Criança</th>
+              {MESES_CURTO.map((label) => (
+                <th key={label} className={relatorios.colunaMes}>
+                  {label}
+                </th>
+              ))}
+              <th className={relatorios.colunaMes}>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {criancas.map((crianca) => (
+              <tr key={crianca.criancaId}>
+                <td className={relatorios.colunaFixa}>
+                  <div className={styles.cellName}>{crianca.nome}</div>
+                  <div className={styles.cellSub}>
+                    {crianca.turmaNome ?? "—"}
+                  </div>
+                </td>
+                {MESES_CURTO.map((label, indice) => {
+                  const valor = valorDoMes(crianca, indice + 1);
+                  return (
+                    <td
+                      key={label}
+                      className={`${relatorios.colunaMes} ${
+                        valor ? "" : relatorios.vazio
+                      }`}
+                    >
+                      {valor ? formatBRL(valor) : "—"}
                     </td>
-                    {MESES_CURTO.map((label, indice) => {
-                      const valor = valorDoMes(crianca, indice + 1);
-                      return (
-                        <td
-                          key={label}
-                          className={`${relatorios.colunaMes} ${
-                            valor ? "" : relatorios.vazio
-                          }`}
-                        >
-                          {valor ? formatBRL(valor) : "—"}
-                        </td>
-                      );
-                    })}
-                    <td className={relatorios.total}>
-                      {formatBRL(crianca.total)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td className={relatorios.colunaFixa}>Total do mês</td>
-                  {MESES_CURTO.map((label, indice) => (
-                    <td key={label} className={relatorios.colunaMes}>
-                      {formatBRL(totalDoMes(indice + 1))}
-                    </td>
-                  ))}
-                  <td className={relatorios.total}>
-                    {formatBRL(data?.totais.pagamentos ?? 0)}
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        )}
-      </div>
+                  );
+                })}
+                <td className={relatorios.total}>{formatBRL(crianca.total)}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td className={relatorios.colunaFixa}>Total do mês</td>
+              {MESES_CURTO.map((label, indice) => (
+                <td key={label} className={relatorios.colunaMes}>
+                  {formatBRL(totalDoMes(indice + 1))}
+                </td>
+              ))}
+              <td className={relatorios.total}>
+                {formatBRL(data?.totais.pagamentos ?? 0)}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </CartaoDaLista>
     </>
   );
 }

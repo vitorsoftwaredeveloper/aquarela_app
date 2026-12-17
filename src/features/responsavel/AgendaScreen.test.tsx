@@ -22,13 +22,16 @@ vi.mock("@/services/criancas", () => ({
 const crianca: Crianca = {
   _id: "c1",
   nome: "Ana",
-  iniciais: "A",
-  avatarBg: "#fff",
 };
 
 const criancaComCuidados: Crianca = {
   ...crianca,
-  cuidados: { alergias: ["amendoim"], medicacoes: ["Dipirona 09h"] },
+  saude: {
+    alergias: ["amendoim"],
+    medicacoesContinuas: [
+      { nome: "Dipirona", dose: "10 gotas", horario: "09:00" },
+    ],
+  },
 };
 
 const diaComEntries: AgendaDia = {
@@ -75,7 +78,7 @@ describe("AgendaScreen", () => {
     render(<AgendaScreen criancaId="c1" />);
 
     expect(await screen.findByText(/Alergia: amendoim/)).toBeInTheDocument();
-    expect(screen.getByText(/Dipirona 09h/)).toBeInTheDocument();
+    expect(screen.getByText(/09:00 Dipirona 10 gotas/)).toBeInTheDocument();
   });
 
   it("does not show cuidados band when crianca has none", async () => {

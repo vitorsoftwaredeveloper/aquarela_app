@@ -3,16 +3,19 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { AlertCircle, Pencil, Plus, School, Trash2 } from "lucide-react";
-import { Button, Input, Modal, Tooltip } from "@/components";
+import { School } from "lucide-react";
+import { ConfirmarAcao, Input, MensagemErro, Modal } from "@/components";
 import { usePageTitle } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
-import { TurmasService } from "@/services/turmas";
-import { ProfessoresService } from "@/services/professores";
-import { getApiErrorMessage } from "@/services/apiError";
 import { turmaSchema, type TurmaFormData } from "@/schemas/turma";
+import { getApiErrorMessage } from "@/services/apiError";
+import { ProfessoresService } from "@/services/professores";
+import { TurmasService } from "@/services/turmas";
 import { formatFaixa, type Turma } from "@/types/turma";
-import { EmptyState, ErrorState, TableSkeleton } from "../ListState";
+import { AcoesDaLinha } from "../AcoesDaLinha";
+import { FormAcoes } from "../FormAcoes";
+import { AcoesDaPagina, BotaoAdicionar, Listagem } from "../ListState";
+import { useCrud } from "../useCrud";
 import styles from "../admin.module.css";
 
 export function TurmasScreen() {
@@ -21,181 +24,75 @@ export function TurmasScreen() {
     "Organize as turmas por faixa etária e professora responsável.",
   );
 
-  const { data, loading, error, reload } = useFetch(() => TurmasService.list());
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<Turma | null>(null);
-  const [deleting, setDeleting] = useState<Turma | null>(null);
-  const [deleteBusy, setDeleteBusy] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-
-  function openCreate() {
-    setEditing(null);
-    setFormOpen(true);
-  }
-  function openEdit(t: Turma) {
-    setEditing(t);
-    setFormOpen(true);
-  }
-
-  async function confirmDelete() {
-    if (!deleting) return;
-    setDeleteBusy(true);
-    setDeleteError(null);
-    try {
-      await TurmasService.remove(deleting._id);
-      setDeleting(null);
-      reload();
-    } catch (err) {
-      setDeleteError(getApiErrorMessage(err));
-    } finally {
-      setDeleteBusy(false);
-    }
-  }
+  const turmas = useFetch(() => TurmasService.list());
+  const crud = useCrud<Turma>();
 
   return (
     <div className={styles.page}>
-      <div className={styles.pageHead}>
-        <div className={styles.pageHeadActions}>
-          <Button onClick={openCreate}>
-            <Plus size={18} />
-            Adicionar
-          </Button>
-        </div>
-      </div>
+      <AcoesDaPagina>
+        <BotaoAdicionar onClick={crud.adicionar} />
+      </AcoesDaPagina>
 
-      <div className={styles.card}>
-        {loading ? (
-          <TableSkeleton columns={6} />
-        ) : error ? (
-          <ErrorState message={error} onRetry={reload} />
-        ) : !data || data.length === 0 ? (
-          <EmptyState
-            icon={<School size={24} />}
-            title="Nenhuma turma ainda"
-            text="Crie a primeira turma e vincule uma professora responsável."
-            action={
-              <Button size="sm" onClick={openCreate}>
-                <Plus size={16} />
-                Adicionar
-              </Button>
-            }
-          />
-        ) : (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Turma</th>
-                  <th>Faixa etária</th>
-                  <th>Professor(as)</th>
-                  <th>Crianças</th>
-                  <th aria-label="Ações" />
-                </tr>
-              </thead>
-              <tbody>
-                {data.map((t) => (
-                  <tr key={t._id}>
-                    <td>
-                      <div className={styles.cellName}>{t.nome}</div>
-                      {t.descricao && (
-                        <div className={styles.cellSub}>{t.descricao}</div>
-                      )}
-                    </td>
-                    <td>{formatFaixa(t.faixaEtaria)}</td>
-                    <td>
-                      {t.professores && t.professores.length > 0
-                        ? t.professores.map((p) => p.nome).join(", ")
-                        : "—"}
-                    </td>
-                    <td>{t.totalCriancas ?? 0}</td>
-                    <td>
-                      <div className={styles.rowActions}>
-                        <Tooltip label="Editar">
-                          <button
-                            className={styles.iconBtn}
-                            onClick={() => openEdit(t)}
-                            aria-label={`Editar ${t.nome}`}
-                          >
-                            <Pencil size={16} />
-                          </button>
-                        </Tooltip>
-                        <Tooltip label="Remover">
-                          <button
-                            className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
-                            onClick={() => {
-                              setDeleteError(null);
-                              setDeleting(t);
-                            }}
-                            aria-label={`Remover ${t.nome}`}
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </Tooltip>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      <Listagem
+        consulta={turmas}
+        itens={turmas.data ?? []}
+        colunas={["Turma", "Faixa etária", "Professor(as)", "Crianças"]}
+        vazia={{
+          icon: <School size={24} />,
+          title: "Nenhuma turma ainda",
+          text: "Crie a primeira turma e vincule uma professora responsável.",
+          onAdicionar: crud.adicionar,
+        }}
+        linha={(t) => (
+          <tr key={t._id}>
+            <td>
+              <div className={styles.cellName}>{t.nome}</div>
+              {t.descricao && (
+                <div className={styles.cellSub}>{t.descricao}</div>
+              )}
+            </td>
+            <td>{formatFaixa(t.faixaEtaria)}</td>
+            <td>{t.professores?.map((p) => p.nome).join(", ") || "—"}</td>
+            <td>{t.totalCriancas ?? 0}</td>
+            <td>
+              <AcoesDaLinha
+                nome={t.nome}
+                onEditar={() => crud.editar(t)}
+                onRemover={() => crud.pedirRemocao(t)}
+              />
+            </td>
+          </tr>
         )}
-      </div>
+      />
 
       <Modal
-        open={formOpen}
-        onClose={() => setFormOpen(false)}
-        title={editing ? "Editar turma" : "Nova turma"}
+        open={crud.formAberto}
+        onClose={crud.fecharForm}
+        title={crud.editando ? "Editar turma" : "Nova turma"}
       >
         <TurmaForm
-          key={editing?._id ?? "new"}
-          editing={editing}
-          onCancel={() => setFormOpen(false)}
+          editing={crud.editando}
+          onCancel={crud.fecharForm}
           onSaved={() => {
-            setFormOpen(false);
-            reload();
+            crud.fecharForm();
+            turmas.reload();
           }}
         />
       </Modal>
 
-      <Modal
-        open={!!deleting}
-        onClose={() => setDeleting(null)}
-        title="Remover"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setDeleting(null)}>
-              Cancelar
-            </Button>
-            <Button
-              variant="primary"
-              onClick={confirmDelete}
-              disabled={deleteBusy}
-            >
-              {deleteBusy ? "Removendo…" : "Remover"}
-            </Button>
-          </>
-        }
+      <ConfirmarAcao
+        open={!!crud.removendo}
+        onClose={crud.fecharRemocao}
+        onConfirm={async () => {
+          if (!crud.removendo) return;
+          await TurmasService.remove(crud.removendo._id);
+          turmas.reload();
+        }}
       >
-        <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--text-soft)" }}>
-          Remover <b>{deleting?.nome}</b>? Se houver crianças vinculadas,
-          realoque-as antes (o backend bloqueia a remoção). Os avisos da turma
-          são apagados junto.
-        </p>
-        {deleteError && (
-          <div
-            style={{
-              display: "flex",
-              gap: 8,
-              alignItems: "flex-start",
-              marginTop: 14,
-              color: "var(--color-danger-strong)",
-              fontSize: 13,
-            }}
-          >
-            <AlertCircle size={17} /> <span>{deleteError}</span>
-          </div>
-        )}
-      </Modal>
+        Remover <b>{crud.removendo?.nome}</b>? Se houver crianças vinculadas,
+        realoque-as antes (o backend bloqueia a remoção). Os avisos da turma são
+        apagados junto.
+      </ConfirmarAcao>
     </div>
   );
 }
@@ -252,11 +149,9 @@ function TurmaForm({
       professorIds: values.professorIds,
     };
     try {
-      if (editing) {
-        await TurmasService.update(editing._id, payload);
-      } else {
-        await TurmasService.create(payload);
-      }
+      await (editing
+        ? TurmasService.update(editing._id, payload)
+        : TurmasService.create(payload));
       onSaved();
     } catch (err) {
       setSubmitError(getApiErrorMessage(err));
@@ -265,20 +160,7 @@ function TurmaForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-      {submitError && (
-        <div
-          style={{
-            display: "flex",
-            gap: 8,
-            alignItems: "flex-start",
-            color: "var(--color-danger-strong)",
-            fontSize: 13,
-          }}
-          role="alert"
-        >
-          <AlertCircle size={17} /> <span>{submitError}</span>
-        </div>
-      )}
+      <MensagemErro mensagem={submitError} />
       <Input
         label="Nome da turma"
         placeholder="Ex.: Girassóis"
@@ -291,8 +173,8 @@ function TurmaForm({
         error={errors.descricao?.message}
         {...register("descricao")}
       />
-      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-        <div style={{ flex: "1 1 140px", minWidth: 0 }}>
+      <div className={styles.formRow}>
+        <div>
           <Input
             label="Idade mínima (anos)"
             type="number"
@@ -303,7 +185,7 @@ function TurmaForm({
             {...register("idadeMin", { valueAsNumber: true })}
           />
         </div>
-        <div style={{ flex: "1 1 140px", minWidth: 0 }}>
+        <div>
           <Input
             label="Idade máxima (anos)"
             type="number"
@@ -351,21 +233,12 @@ function TurmaForm({
           Cadastre um professor antes de criar a turma.
         </p>
       )}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "flex-end",
-          gap: 10,
-          marginTop: 6,
-        }}
-      >
-        <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancelar
-        </Button>
-        <Button type="submit" disabled={isSubmitting || noProfessores}>
-          {isSubmitting ? "Salvando…" : editing ? "Salvar" : "Criar"}
-        </Button>
-      </div>
+      <FormAcoes
+        rotulo={editing ? "Salvar" : "Criar"}
+        enviando={isSubmitting}
+        disabled={noProfessores}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

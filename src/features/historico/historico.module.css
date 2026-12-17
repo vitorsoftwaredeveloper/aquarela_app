@@ -1,0 +1,163 @@
+.histAnexoLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--r-sun-edge);
+  text-decoration-thickness: 3px;
+}
+.histAnexoLink:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+.histList {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.histCard {
+  padding: 16px;
+  border-radius: 20px;
+  border: 2.5px solid var(--r-line);
+  background: var(--r-board);
+  box-shadow: var(--r-drop);
+}
+.histHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.histDate {
+  font-family: var(--r-display);
+  font-weight: 600;
+  font-size: 19px;
+}
+.histMood {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+.histChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.histChip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--border-10);
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+.histAlert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--r-care);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.histObs {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 2px dashed var(--r-sun-edge);
+  background: var(--color-accent-soft);
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.histObs svg {
+  flex: none;
+  margin-top: 3px;
+}
+.histAnexos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+.freqResumo {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  gap: 12px;
+  padding: 20px 16px 6px;
+}
+.freqItem {
+  --eva: var(--r-grass);
+  --eva-edge: var(--r-grass-edge);
+  flex: 1;
+  padding: 14px 8px 12px;
+  border-radius: 16px;
+  border: 2.5px solid var(--r-ink);
+  background: var(--eva);
+  color: var(--r-ink);
+  text-align: center;
+  box-shadow:
+    0 4px 0 -1px var(--eva-edge),
+    0 4px 0 1.5px var(--r-ink);
+}
+.freqItem:nth-child(2) {
+  --eva: var(--r-sky);
+  --eva-edge: var(--r-sky-edge);
+}
+.freqItem:nth-child(3) {
+  --eva: var(--r-sun);
+  --eva-edge: var(--r-sun-edge);
+}
+.freqValue {
+  display: block;
+  font-family: var(--r-display);
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.freqLabel {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.freqItemAlerta:nth-child(n) {
+  --eva-edge: var(--r-care);
+  border-color: var(--r-care);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+@media (min-width: 901px) {
+  .histList,
+  .freqResumo {
+    max-width: 100%;
+  }
+  .histList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    align-items: start;
+  }
+}

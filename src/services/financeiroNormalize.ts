@@ -1,86 +1,29 @@
+import { anoAtual, MESES_CURTO } from "@/utils/data";
+import { unwrapItem, unwrapList } from "./unwrap";
 import type {
-  Balanco,
+  BalancoMes,
   Inadimplente,
   RelatorioAnual,
   RelatorioAnualCrianca,
   RelatorioAnualMes,
 } from "@/types/financeiroAdmin";
 
-const MESES_CURTO = [
-  "Jan",
-  "Fev",
-  "Mar",
-  "Abr",
-  "Mai",
-  "Jun",
-  "Jul",
-  "Ago",
-  "Set",
-  "Out",
-  "Nov",
-  "Dez",
-];
-
 const num = (v: unknown): number => {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
 };
 
-/**
- * Normaliza a resposta do balanço para um `Balanco` sempre válido.
- *
- * O contrato do backend ainda está se firmando: aceita `{ resumo, meses }`,
- * campos no nível raiz e nomes alternativos. Sem isto, um payload em formato
- * diferente derrubava a tela inteira (`data.resumo` undefined).
- */
-export function normalizarBalanco(bruto: unknown): Balanco {
-  const raiz = (bruto ?? {}) as Record<string, unknown>;
-  const corpoBruto = (raiz.data ?? raiz) as unknown;
-  // A API pode devolver o array de meses direto em `data`, sem envelope
-  // `{ resumo, meses }` — nesse caso não existe objeto `resumo` nenhum.
-  const arrayDireto = Array.isArray(corpoBruto) ? corpoBruto : undefined;
-  const corpo = (arrayDireto ? {} : corpoBruto) as Record<string, unknown>;
-  const resumoBruto = (corpo.resumo ?? corpo) as Record<string, unknown>;
-
-  const mesesBrutos = (arrayDireto ??
-    corpo.meses ??
-    corpo.balanco ??
-    corpo.mensal ??
-    []) as unknown[];
-
-  const meses = (Array.isArray(mesesBrutos) ? mesesBrutos : []).map((m, i) => {
-    const item = (m ?? {}) as Record<string, unknown>;
-    const mes = num(item.mes) || i + 1;
+export const normalizarBalanco = (bruto: unknown): BalancoMes[] =>
+  unwrapList<Partial<BalancoMes>>(bruto).map((item, indice) => {
+    const mes = num(item.mes) || indice + 1;
     return {
-      ano: num(item.ano) || new Date().getFullYear(),
+      ano: num(item.ano) || anoAtual(),
       mes,
-      mesLabel:
-        (item.mesLabel as string) ?? MESES_CURTO[(mes - 1) % 12] ?? String(mes),
-      entradas: num(item.entradas ?? item.receitas ?? item.total),
-      despesas: num(item.despesas ?? item.saidas),
+      mesLabel: MESES_CURTO[mes - 1] ?? String(mes),
+      entradas: num(item.entradas),
+      despesas: num(item.despesas),
     };
   });
-
-  const hoje = new Date();
-  const mesAtual = meses.find(
-    (m) => m.ano === hoje.getFullYear() && m.mes === hoje.getMonth() + 1,
-  );
-
-  return {
-    resumo: {
-      entradasMes:
-        num(resumoBruto.entradasMes ?? resumoBruto.entradas) ||
-        (mesAtual?.entradas ?? 0),
-      despesasMes:
-        num(resumoBruto.despesasMes ?? resumoBruto.despesas) ||
-        (mesAtual?.despesas ?? 0),
-      inadimplentes: num(resumoBruto.inadimplentes),
-      criancasAtivas: num(resumoBruto.criancasAtivas),
-      turmas: num(resumoBruto.turmas),
-    },
-    meses,
-  };
-}
 
 /**
  * Normaliza a resposta de `/financeiro/inadimplentes` para `Inadimplente[]`.
@@ -94,9 +37,7 @@ export function normalizarBalanco(bruto: unknown): Balanco {
  * 'toLocaleString')`.
  */
 export function normalizarInadimplentes(bruto: unknown): Inadimplente[] {
-  const raiz = (bruto ?? {}) as Record<string, unknown>;
-  const corpo = (Array.isArray(raiz) ? raiz : (raiz.data ?? raiz)) as unknown;
-  const linhas = Array.isArray(corpo) ? corpo : [];
+  const linhas = unwrapList<unknown>(bruto);
 
   const porCrianca = new Map<string, Inadimplente>();
 
@@ -113,8 +54,7 @@ export function normalizarInadimplentes(bruto: unknown): Inadimplente[] {
     const responsavel = responsaveis[0] ?? {};
     const valor = num(mensalidade.valor);
     const inadimplenteDesde = mensalidade.inadimplenteDesde as
-      | string
-      | undefined;
+      string | undefined;
 
     const atual = porCrianca.get(criancaId);
     if (atual) {
@@ -122,7 +62,8 @@ export function normalizarInadimplentes(bruto: unknown): Inadimplente[] {
       atual.valorTotal += valor;
       if (
         inadimplenteDesde &&
-        (!atual.inadimplenteDesde || inadimplenteDesde < atual.inadimplenteDesde)
+        (!atual.inadimplenteDesde ||
+          inadimplenteDesde < atual.inadimplenteDesde)
       ) {
         atual.inadimplenteDesde = inadimplenteDesde;
       }
@@ -153,8 +94,7 @@ export function normalizarRelatorioAnual(
   bruto: unknown,
   anoFallback: number,
 ): RelatorioAnual {
-  const raiz = (bruto ?? {}) as Record<string, unknown>;
-  const corpo = (raiz.data ?? raiz) as Record<string, unknown>;
+  const corpo = unwrapItem<Record<string, unknown>>(bruto) ?? {};
   const totaisBrutos = (corpo.totais ?? {}) as Record<string, unknown>;
 
   const mesesBrutos = Array.isArray(corpo.meses) ? corpo.meses : [];

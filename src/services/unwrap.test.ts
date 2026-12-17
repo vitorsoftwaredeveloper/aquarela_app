@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { unwrapItem, unwrapList } from "./unwrap";
+import { exigirItem, unwrapItem, unwrapList } from "./unwrap";
 
 describe("unwrapList", () => {
   it("desembrulha { data: [...] }", () => {
@@ -28,5 +28,16 @@ describe("unwrapItem", () => {
   it("retorna null quando não há objeto", () => {
     expect(unwrapItem(undefined)).toBeNull();
     expect(unwrapItem("texto")).toBeNull();
+  });
+});
+
+describe("exigirItem", () => {
+  it("falha dizendo qual operação ficou sem resposta", () => {
+    expect(exigirItem<{ a: number }>({ data: { a: 1 } }, "salvar")).toEqual({
+      a: 1,
+    });
+    expect(() => exigirItem({ data: null }, "salvar a agenda")).toThrow(
+      "salvar a agenda",
+    );
   });
 });

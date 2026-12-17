@@ -5,19 +5,18 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AlertCircle } from "lucide-react";
-import { BackButton } from "@/components";
-import { useHideTopbar, useWideContent } from "@/contexts/PageTitleContext";
+import { CabecalhoInterno } from "@/components";
+import { useTelaInterna } from "@/contexts/PageTitleContext";
 import { EventosService } from "@/services/eventos";
 import { getApiErrorMessage } from "@/services/apiError";
 import { eventoSchema, type EventoFormData } from "@/schemas/evento";
-import { dataBrParaIso, maskDataBr } from "@/utils/dataBr";
+import { maskDataBr, dataBrParaIso } from "@/utils/data";
 import styles from "./professor.module.css";
 
 const VAZIO: EventoFormData = { titulo: "", descricao: "", data: "" };
 
 export function NovoEventoScreen({ turmaId }: { turmaId: string }) {
-  useHideTopbar();
-  useWideContent();
+  useTelaInterna();
   const router = useRouter();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const {
@@ -51,10 +50,7 @@ export function NovoEventoScreen({ turmaId }: { turmaId: string }) {
 
   return (
     <div>
-      <div className={styles.topRow}>
-        <BackButton onClick={voltar} />
-        <span className={styles.pushTitle}>Novo evento</span>
-      </div>
+      <CabecalhoInterno titulo="Novo evento" onVoltar={voltar} />
 
       <form
         className={`${styles.form} ${styles.formDesk} ${styles.formNarrow}`}

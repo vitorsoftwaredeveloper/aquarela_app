@@ -1,28 +1,21 @@
 import * as yup from "yup";
+import { ROLES, type Role } from "@/types/user";
+import { email, nome, senha, textoOpcional } from "./campos";
 
 export const usuarioSchema = yup.object({
-  nome: yup.string().required("Informe o nome").min(2, "Nome muito curto"),
-  email: yup.string().required("Informe o e-mail").email("E-mail inválido"),
-  telefone: yup
-    .string()
-    .optional()
-    .transform((v) => (v === "" ? undefined : v)),
+  nome: nome(2),
+  email: email(),
+  telefone: textoOpcional(),
   papel: yup
-    .mixed<"admin" | "coordenacao" | "professor" | "responsavel">()
-    .oneOf(
-      ["admin", "coordenacao", "professor", "responsavel"],
-      "Selecione um papel",
-    )
+    .mixed<Role>()
+    .oneOf(ROLES, "Selecione um papel")
     .required("Selecione um papel"),
 });
 
 export type UsuarioFormData = yup.InferType<typeof usuarioSchema>;
 
 export const redefinirSenhaSchema = yup.object({
-  novaSenha: yup
-    .string()
-    .required("Informe a nova senha")
-    .min(8, "Mínimo de 8 caracteres"),
+  novaSenha: senha("Informe a nova senha"),
   confirmarSenha: yup
     .string()
     .required("Confirme a nova senha")

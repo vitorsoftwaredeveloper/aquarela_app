@@ -1,32 +1,20 @@
-/** Criança acompanhada (visão do responsável/professor). */
+import {
+  idadeEmAnos,
+  type MedicacaoContinua,
+  type SaudeCrianca,
+} from "./criancaCadastro";
+
 export interface Crianca {
   _id: string;
   nome: string;
+  dataNascimento?: string;
   cpf?: string;
-  /** Iniciais para o avatar (fallback quando não há foto). */
-  iniciais: string;
-  avatarBg: string;
   fotoUrl?: string;
   turmaId?: string;
   turmaNome?: string;
-  idadeLabel?: string;
-  /** "Turma Girassol · 3 anos" — linha de apoio. */
-  sub?: string;
-  /** Cuidados contínuos exibidos em destaque na agenda. */
-  cuidados?: {
-    alergias?: string[];
-    medicacoes?: string[];
-  };
+  saude?: Partial<SaudeCrianca>;
   /** Separado do consentimento LGPD — controla se a criança pode aparecer no mural de fotos. */
   consentimentoImagem?: { aceito: boolean; aceitoEm: string };
-}
-
-/** Iniciais para o avatar: 1ª letra do nome + 1ª do sobrenome, ou 2 primeiras se não houver sobrenome. */
-export function iniciaisNome(nome: string): string {
-  const partes = nome.trim().split(/\s+/).filter(Boolean);
-  if (partes.length === 0) return "";
-  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
-  return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
 }
 
 const AVATAR_PALETTE = [
@@ -52,22 +40,45 @@ export function sortearCoresAvatar(ids: string[]): Record<string, string> {
   return mapa;
 }
 
-/** Há alergias/medicações contínuas a destacar? */
-export function temCuidados(c: Crianca): boolean {
-  return !!(
-    (c.cuidados?.alergias && c.cuidados.alergias.length) ||
-    (c.cuidados?.medicacoes && c.cuidados.medicacoes.length)
-  );
+const descreverMedicacao = ({
+  nome,
+  dose,
+  horario,
+  observacao,
+}: MedicacaoContinua): string =>
+  [horario, nome, dose, observacao && `(${observacao})`]
+    .filter(Boolean)
+    .join(" ");
+
+export interface Cuidados {
+  alergias: string[];
+  medicacoes: string[];
 }
 
-/** Linha única de cuidados ("Alergia: amendoim · 09h Dipirona"). */
-export function linhaCuidados(c: Crianca): string {
-  const partes: string[] = [];
-  if (c.cuidados?.alergias?.length) {
-    partes.push(`Alergia: ${c.cuidados.alergias.join(", ")}`);
-  }
-  if (c.cuidados?.medicacoes?.length) {
-    partes.push(c.cuidados.medicacoes.join(" · "));
-  }
-  return partes.join(" · ");
+export function cuidadosDe(c?: Crianca | null): Cuidados | null {
+  const alergias = c?.saude?.alergias ?? [];
+  const medicacoes = (c?.saude?.medicacoesContinuas ?? []).map(
+    descreverMedicacao,
+  );
+  return alergias.length || medicacoes.length ? { alergias, medicacoes } : null;
+}
+
+export function linhaCuidados({ alergias, medicacoes }: Cuidados): string {
+  return [
+    alergias.length && `Alergia: ${alergias.join(", ")}`,
+    medicacoes.join(" · "),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+export function idadeLabel(c: Crianca): string | null {
+  const idade = idadeEmAnos(c.dataNascimento ?? "");
+  return idade === null ? null : `${idade} ${idade === 1 ? "ano" : "anos"}`;
+}
+
+export function turmaEIdade(c: Crianca): string {
+  return [c.turmaNome && `Turma ${c.turmaNome}`, idadeLabel(c)]
+    .filter(Boolean)
+    .join(" · ");
 }

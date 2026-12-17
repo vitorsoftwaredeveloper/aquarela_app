@@ -1,21 +1,14 @@
 import { Paperclip } from "lucide-react";
-import type {
-  AgendaEntry,
-  AgendaProfessor,
-  AgendaTipo,
-  AnexoAgenda,
-} from "@/types/agenda";
+import type { AgendaEntry, AgendaProfessor, AgendaTipo } from "@/types/agenda";
 import { Avatar } from "@/components";
 import { HUMOR_ICON } from "@/types/professorAgenda";
+import { primeiroNome } from "@/utils/nome";
+import type { AnexoComUrl } from "@/types/anexo";
 import { AGENDA_VISUAL } from "./agendaVisual";
 import styles from "./responsavel.module.css";
 
 function decapitalizeFirst(s: string): string {
   return s.length ? s.charAt(0).toLowerCase() + s.slice(1) : s;
-}
-
-function primeiroNome(nome?: string): string {
-  return nome?.trim().split(/\s+/)[0] ?? "";
 }
 
 function nomeSemTitulo(nome: string): string {
@@ -128,12 +121,10 @@ function StoryBilhetinho({ entry }: { entry: AgendaEntry }) {
 
 interface AgendaStoryProps {
   entries: AgendaEntry[];
-  /** Nome da criança, para a saudação ("Oi, família da Ana!"). */
   criancaNome?: string;
-  /** Quem registrou o dia — também assina a carta ao final. */
   professor?: AgendaProfessor;
   dataLabel?: string;
-  anexos?: AnexoAgenda[];
+  anexos?: AnexoComUrl[];
 }
 
 export function AgendaStory({

@@ -2,18 +2,25 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, MessageCircle, Minus, PiggyBank, Plus } from "lucide-react";
+import {
+  ArrowRight,
+  MessageCircle,
+  Minus,
+  PiggyBank,
+  Plus,
+} from "lucide-react";
 import { ConfigPrecosService } from "@/services/configPrecosService";
 import { PLANOS_PADRAO, type PlanoConfig } from "@/types/configPrecos";
 import { TopBar } from "@/features/landing/TopBar";
 import { WHATSAPP_VISITA } from "@/features/landing/landing.data";
 import { evaClass } from "@/features/rotina/EvaCard";
 import type { CorEva } from "@/features/rotina/momentos";
+import { formatBRLCompacto } from "@/utils/moeda";
+import { MESES_CURTO } from "@/utils/data";
 import {
   PRESETS,
   SUBTITULO_TIPO,
   calcularSimulacao,
-  formatBRLCompacto,
   inferirModo,
   type Modo,
   type ResultadoSimulacao,
@@ -26,21 +33,6 @@ const LIMITES: Record<Modo, { min: number; max: number }> = {
 };
 
 const CORES: CorEva[] = ["sun", "sky", "grass", "lilac"];
-
-const MESES_CURTOS = [
-  "jan",
-  "fev",
-  "mar",
-  "abr",
-  "mai",
-  "jun",
-  "jul",
-  "ago",
-  "set",
-  "out",
-  "nov",
-  "dez",
-];
 
 export function SimuladorScreen() {
   const [planos, setPlanos] = useState<PlanoConfig[]>(PLANOS_PADRAO);
@@ -103,7 +95,7 @@ export function SimuladorScreen() {
 
   function rotuloFicha(i: number): string {
     if (modo === "dias" || mesInicial === null) return String(i + 1);
-    return MESES_CURTOS[(mesInicial + i) % 12];
+    return MESES_CURTO[(mesInicial + i) % 12].toLowerCase();
   }
 
   return (
@@ -215,11 +207,7 @@ export function SimuladorScreen() {
                   </button>
                 ))}
               </div>
-              <ol
-                className={styles.fichas}
-                data-cor={corPlano}
-                aria-hidden
-              >
+              <ol className={styles.fichas} data-cor={corPlano} aria-hidden>
                 {Array.from({ length: qtd }, (_, i) => (
                   <li key={i} className={styles.ficha}>
                     {rotuloFicha(i)}

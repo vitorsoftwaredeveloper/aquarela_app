@@ -1,14 +1,8 @@
-import {
-  Apple,
-  BellRing,
-  Moon,
-  Utensils,
-  type LucideIcon,
-} from "lucide-react";
+import { Apple, BellRing, Moon, Utensils, type LucideIcon } from "lucide-react";
 import type { PlanoTipo } from "@/types/configPrecos";
 import type { CorEva } from "@/features/rotina/momentos";
 
-export const WHATSAPP_NUMERO = "5583987498532";
+const WHATSAPP_NUMERO = "5583987498532";
 
 export const WHATSAPP_VISITA = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(
   "Olá! Quero agendar uma visita à Aquarela Kids.",
@@ -21,7 +15,7 @@ export const NAV_LINKS = [
   { label: "Visita", href: "/#visita" },
 ];
 
-export interface Recurso {
+interface Recurso {
   titulo: string;
   texto: string;
 }
@@ -49,7 +43,7 @@ export const RECURSOS: Recurso[] = [
   },
 ];
 
-export interface LinhaAgenda {
+interface LinhaAgenda {
   icon: LucideIcon;
   hora: string;
   titulo: string;

@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitle } from "@/contexts/PageTitleContext";
 import { useResponsavel } from "@/contexts/ResponsavelContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import { turmaEIdade } from "@/types/crianca";
 import styles from "./responsavel.module.css";
 
 export function PerfilScreen() {
@@ -53,7 +54,9 @@ export function PerfilScreen() {
                     />
                     <span className={styles.childRowText}>
                       <span className={styles.childRowName}>{c.nome}</span>
-                      <span className={styles.childRowSub}>{c.sub}</span>
+                      <span className={styles.childRowSub}>
+                        {turmaEIdade(c)}
+                      </span>
                     </span>
                     {isActive ? (
                       <span className={styles.emptyBadge}>Ativo</span>

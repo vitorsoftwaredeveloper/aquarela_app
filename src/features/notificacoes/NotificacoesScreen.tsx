@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Bell, BellOff, Share } from "lucide-react";
-import { BackButton, Badge } from "@/components";
-import { useHideTopbar, useWideContent } from "@/contexts/PageTitleContext";
+import { Badge, CabecalhoInterno } from "@/components";
+import { useTelaInterna } from "@/contexts/PageTitleContext";
 import { useNotifications } from "@/contexts/NotificationsContext";
 import {
   instrucaoReativarNotificacoes,
@@ -23,10 +23,8 @@ const STATUS: Record<
   indisponivel: { label: "Não suportado neste navegador", tone: "neutral" },
 };
 
-/** Tela de preferências de notificação (NOT-16) — reutilizada por responsável e professor. */
 export function NotificacoesScreen() {
-  useHideTopbar();
-  useWideContent();
+  useTelaInterna();
   const router = useRouter();
   const { permission, active, enabling, error, requestPermission, disable } =
     useNotifications();
@@ -49,16 +47,13 @@ export function NotificacoesScreen() {
 
   return (
     <div>
-      <div className={styles.topRow}>
-        <BackButton onClick={() => router.back()} />
-        <span className={styles.pushTitle}>Notificações</span>
-      </div>
+      <CabecalhoInterno titulo="Notificações" onVoltar={() => router.back()} />
 
       <div className={styles.form}>
         <p className={styles.intro}>
-          As notificações avisam na hora sobre recados novos, agenda do dia
-          e outras novidades da turma — assim você fica por dentro sem
-          precisar abrir o app o tempo todo pra conferir.
+          As notificações avisam na hora sobre recados novos, agenda do dia e
+          outras novidades da turma — assim você fica por dentro sem precisar
+          abrir o app o tempo todo pra conferir.
         </p>
 
         <section className={styles.card}>
@@ -78,7 +73,11 @@ export function NotificacoesScreen() {
           </div>
 
           {permission === "denied" && (
-            <div className={styles.saveError} role="alert" style={{ marginTop: 4 }}>
+            <div
+              className={styles.saveError}
+              role="alert"
+              style={{ marginTop: 4 }}
+            >
               <AlertCircle size={16} />
               <span>
                 Você bloqueou as notificações no navegador. Pra reverter,{" "}
@@ -88,11 +87,15 @@ export function NotificacoesScreen() {
           )}
 
           {permission !== "denied" && bloqueadoNestaAba && (
-            <div className={styles.saveError} role="alert" style={{ marginTop: 4 }}>
+            <div
+              className={styles.saveError}
+              role="alert"
+              style={{ marginTop: 4 }}
+            >
               <Share size={16} />
               <span>
-                No iPhone as notificações só funcionam pelo app instalado.
-                Toque em Compartilhar e depois em &ldquo;Adicionar à Tela de
+                No iPhone as notificações só funcionam pelo app instalado. Toque
+                em Compartilhar e depois em &ldquo;Adicionar à Tela de
                 Início&rdquo;.
               </span>
             </div>
@@ -101,30 +104,30 @@ export function NotificacoesScreen() {
           {permission !== "unsupported" &&
             permission !== "denied" &&
             !bloqueadoNestaAba && (
-            <button
-              type="button"
-              className={styles.saveBtn}
-              style={
-                active
-                  ? {
-                      background: "none",
-                      color: "var(--color-danger-strong)",
-                      boxShadow: "none",
-                      border:
-                        "1px solid color-mix(in srgb, var(--color-danger) 35%, transparent)",
-                    }
-                  : undefined
-              }
-              onClick={active ? disable : requestPermission}
-              disabled={enabling}
-            >
-              {enabling
-                ? "Ativando…"
-                : active
-                  ? "Desativar notificações"
-                  : "Ativar notificações"}
-            </button>
-          )}
+              <button
+                type="button"
+                className={styles.saveBtn}
+                style={
+                  active
+                    ? {
+                        background: "none",
+                        color: "var(--color-danger-strong)",
+                        boxShadow: "none",
+                        border:
+                          "1px solid color-mix(in srgb, var(--color-danger) 35%, transparent)",
+                      }
+                    : undefined
+                }
+                onClick={active ? disable : requestPermission}
+                disabled={enabling}
+              >
+                {enabling
+                  ? "Ativando…"
+                  : active
+                    ? "Desativar notificações"
+                    : "Ativar notificações"}
+              </button>
+            )}
 
           {error && (
             <div className={styles.saveError} role="alert">

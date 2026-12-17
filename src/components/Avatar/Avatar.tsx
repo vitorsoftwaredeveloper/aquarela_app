@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { iniciaisNome } from "@/types/crianca";
+import { iniciaisNome } from "@/utils/nome";
 import styles from "./Avatar.module.css";
 
 interface AvatarProps {

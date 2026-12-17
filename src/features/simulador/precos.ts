@@ -29,6 +29,9 @@ export function inferirModo(nome: string): Modo {
   return /di[áa]ria/i.test(nome) ? "dias" : "meses";
 }
 
+export const valorDoDia = (plano: PlanoConfig): number =>
+  plano.valorDiario ?? Math.round(plano.valorMensal / 30);
+
 export const PRESETS: Record<Modo, number[]> = {
   meses: [1, 3, 6, 12],
   dias: [5, 10, 15, 20],
@@ -37,7 +40,6 @@ export const PRESETS: Record<Modo, number[]> = {
 export interface ResultadoSimulacao {
   /** Valor por mês (modo meses) ou por dia (modo dias), já com desconto. */
   porUnidade: number;
-  /** Total do período. */
   total: number;
   /** Total sem desconto — para mostrar a economia. */
   totalCheio: number;
@@ -53,7 +55,6 @@ function rotuloDesconto(meses: number): string {
   return `plano de ${meses} meses`;
 }
 
-/** Maior desconto aplicável (meses de corte mais alto que a quantidade cobre). */
 function melhorDesconto(
   descontos: DescontoConfig[] | null | undefined,
   qtd: number,
@@ -69,10 +70,7 @@ export function calcularSimulacao(
   quantidade: number,
 ): ResultadoSimulacao {
   const qtd = Math.max(1, Math.floor(quantidade || 1));
-  const base =
-    modo === "meses"
-      ? plano.valorMensal
-      : (plano.valorDiario ?? Math.round(plano.valorMensal / 30));
+  const base = modo === "meses" ? plano.valorMensal : valorDoDia(plano);
 
   // Desconto só existe para "meses" — é o que o admin configura
   // (`plano.descontos`). "Dias" avulsos não tem desconto na API: não inventa
@@ -99,13 +97,4 @@ export function calcularSimulacao(
     descontoPct,
     descontoRotulo,
   };
-}
-
-export function formatBRLCompacto(valor: number): string {
-  return valor.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  });
 }

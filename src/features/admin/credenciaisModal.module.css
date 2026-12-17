@@ -1,0 +1,68 @@
+.texto {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+.lista {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+}
+.cartao {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-primary-soft-border);
+}
+.nome {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.rotulo {
+  font-size: 12px;
+  color: var(--text-mute);
+}
+.valor {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.linhaDaSenha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.senha {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--text);
+}
+.copiar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-primary-soft-border);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-primary-link);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--color-danger-strong);
+  font-size: 13px;
+}
+.aviso svg {
+  flex-shrink: 0;
+}

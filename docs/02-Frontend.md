@@ -52,10 +52,10 @@ src/
 │  │  └─ financeiro/…             # balanço, despesas, relatórios
 │  └─ layout.tsx                  # providers globais
 ├─ components/                    # design system (Button, Input, Card, QRCode…)
-├─ features/                      # componentes por domínio (agenda, financeiro…)
+├─ features/                      # telas por área + peças comuns (shell, historico, cadastroCrianca)
 ├─ contexts/                      # Auth, Theme, Notifications, Responsavel
-├─ services/                      # api.ts (axios), criancas.ts, agenda.ts, financeiro.ts…
-├─ hooks/                         # useAuth, useCriancas, useAgenda…
+├─ services/                      # api.ts (axios), um arquivo por recurso (criancas, avisos, despesas…)
+├─ hooks/                         # useFetch (leitura), useAcao (escrita)…
 ├─ schemas/                       # yup schemas
 ├─ storage/localStorage.ts
 ├─ types/                         # tipos de domínio
@@ -158,7 +158,7 @@ Regra: Context para estado compartilhado entre telas; estado local (`useState`) 
 > carrega `pageHeadActions` (botões "Adicionar", "Imprimir ficha") e nem é
 > renderizado quando não há ação. Título vazio (`usePageTitle("")`) volta a
 > mostrar a logo na topbar — é o que a tela de chat faz no papel professor, que
-> já tem `pushHeader` próprio. O `.gradHeader` sobreviveu só no comprovante de
+> já tem `CabecalhoInterno` próprio. O `.gradHeader` sobreviveu só no comprovante de
 > pagamento (`reciboHeader`); `.pageSub` continua no CSS do admin porque a aba
 > Planos usa a classe como texto auxiliar.
 >
@@ -166,7 +166,7 @@ Regra: Context para estado compartilhado entre telas; estado local (`useState`) 
 > versões antigas deste guia listavam `Dashboard`, `Charge`, `Topbar`,
 > `Birthday` e `Coach` como planejados — nenhum foi criado, e as telas
 > correspondentes resolveram sem eles: dashboard e financeiro carregam direto
-> pelos `services/*`, o título da barra vem de `pushHeader`, e o card de
+> pelos `services/*`, o título da barra vem de `usePageTitle`, e o card de
 > aniversariante lê o `GET /criancas` que a tela já carregou. Não escreva
 > código novo assumindo que existem.
 
@@ -195,7 +195,7 @@ export const criancaSchema = yup.object({
 
 ## 6. Telas técnicas por domínio
 
-- **Agenda diária (professor):** formulário otimista — salva rápido, chips para valores comuns, faixa fixa de alergias/medicações vinda do cadastro da criança.
+- **Agenda diária (professor):** formulário otimista — salva rápido, chips para valores comuns, faixa fixa de alergias/medicações vinda do cadastro da criança (`cuidadosDe` em `types/crianca.ts`, que lê `saude.alergias` e `saude.medicacoesContinuas`; a API não manda um campo pronto).
 - **Portal do pai:** somente leitura da agenda + histórico paginado por data. **Exceção:** o responsável edita o cadastro do próprio filho em `/crianca/{id}/editar` (`EditarCriancaScreen`) — nome, nascimento, responsáveis, saúde e foto. Sem `financeiro`, `turma` e `cpf`: o backend responde `403`/rejeita o `PUT`, e a tela nem oferece os campos (faixa explicativa apontando a secretaria). **E-mail de responsável com `usuarioId` é `readOnly`** — o `PUT` não propaga para o Cognito nem para `usuarios`, então editar ali só criaria divergência entre o e-mail exibido e o de login (ver aviso em docs/03-Backend §5).
 - **Foto da criança:** `components/FotoField` (admin no passo "Identificação" do stepper, responsável na tela de edição). O upload vai em **base64 no corpo** do `POST`/`PUT /criancas` e o front **sempre** redimensiona antes (`utils/imagem.ts` — 800px de lado maior, JPEG 0.8, teto de 2MB decodificados; a API corta em `422` acima disso). O preview é **controlado pelo pai** (`previewUrl`), para que um salvamento bem-sucedido volte a exibir a imagem gravada em vez do rascunho local. Exibição via `components/Avatar` (foto com fallback de iniciais + cor).
 - **Financeiro (pai):** grade de meses (`services/financeiroService.ts`, estado local da tela); botão "Pagar via PIX" abre modal com `qrcode.react` (QR) e copia-e-cola; faz polling do status até "pago".
@@ -269,8 +269,8 @@ Regras:
 ### Mural de fotos (Épico M)
 
 - **Professor** — entrada pela tab **Mural** do `ProfessorShell` →
-  `/professor/mural` (`MuralTurmasScreen`, seletor de turma no mesmo padrão da
-  tab "Planos"), que leva a `/professor/turmas/[turmaId]/mural`. O atalho por
+  `/professor/mural` (`MuralTurmasScreen`, que usa o mesmo `EscolherTurma` das tabs
+  "Turmas" e "Planos"), que leva a `/professor/turmas/[turmaId]/mural`. O atalho por
   ícone na tela de Alunos da turma saiu junto com o header duplicado dela.
 - **Professor** — `/professor/turmas/[turmaId]/mural`: criar evento, seleção
   múltipla de fotos com resize + progresso, reordenar, legenda, alternar
@@ -359,14 +359,14 @@ admin esperava ver.
 `/admin/criancas/[criancaId]/ficha`. Botão "Imprimir ficha" na lista
 (`CriancasScreen`, ícone `Printer` ao lado de editar/mover/remover) **e** no
 detalhe (header do `CriancaStepper` em modo edição). **Sem endpoint novo**
-(`CriancasAdminService.getById` já traz tudo) e **sem lib de PDF** — impressão
+(`CriancasService.getCadastro` já traz tudo) e **sem lib de PDF** — impressão
 nativa do browser (`window.print()`), que já oferece "Salvar como PDF".
 
 CSS dedicado (`ficha.module.css`): `@page { size: A4; margin: 12mm }` + a
 "folha" (`.paper`) sempre em cores fixas de papel (fundo branco, texto escuro),
 independente do tema claro/escuro ativo no admin — é um documento, não uma
-tela do app. `@media print` global em `admin.module.css` esconde `.sidebar`/
-`.topbar`/`.mobileNav*` do `AdminShell` (aplica em qualquer página impressa,
+tela do app. `@media print` em `features/shell/AppShell.module.css` esconde `.sidebar`/
+`.topbar`/`.mobileNav*` do `AppShell` (aplica em qualquer página impressa,
 não só na ficha — inofensivo, ninguém quer o menu no papel). A toolbar
 ("Voltar"/"Imprimir ficha") também some no print via `.toolbar { display:none }`
 escopado ao próprio `ficha.module.css`.
@@ -400,7 +400,7 @@ O push (responsáveis + professores) é disparado pelo cron do backend (08:00
 GMT-3, `notificarAniversariantes`) — o front não participa desse envio. O que
 o admin vê (`DashboardScreen.tsx`) é um card próprio: `ehAniversarioHoje`
 (`types/criancaCadastro.ts`, compara `"MM-DD"` por string — evita fuso na
-conversão de `Date`) filtra a lista de `CriancasAdminService.list()` **já
+conversão de `Date`) filtra a lista de `CriancasService.listCadastros()` **já
 carregada** pelo dashboard (sem chamada nova) e mostra "Hoje é aniversário de
 {nome}! 🎉" (ou a lista, se mais de uma criança fizer aniversário no mesmo
 dia). Só aparece quando há aniversariante — não ocupa espaço à toa.

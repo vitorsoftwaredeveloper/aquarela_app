@@ -8,7 +8,6 @@ interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   error?: string;
 }
 
-/** Campo de texto multi-linha do design system (mesmo visual do Input). */
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   function Textarea({ label, error, id, className, ...rest }, ref) {
     const generatedId = useId();

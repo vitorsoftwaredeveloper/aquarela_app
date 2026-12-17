@@ -1,15 +1,10 @@
 import * as yup from "yup";
+import { texto, textoOpcional, titulo } from "./campos";
 
 export const avisoSchema = yup.object({
-  titulo: yup
-    .string()
-    .required("Informe o título")
-    .min(3, "Título muito curto"),
-  corpo: yup.string().required("Informe o texto").min(5, "Texto muito curto"),
-  turmaId: yup
-    .string()
-    .optional()
-    .transform((v) => (v === "" ? undefined : v)),
+  titulo: titulo(),
+  corpo: texto("Informe o texto", 5, "Texto muito curto"),
+  turmaId: textoOpcional(),
 });
 
 export type AvisoFormData = yup.InferType<typeof avisoSchema>;

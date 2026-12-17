@@ -116,7 +116,10 @@ describe("EditarCriancaScreen", () => {
   it("mantém o podeRetirar carregado mesmo com o toggle travado", async () => {
     const user = userEvent.setup();
     vi.mocked(CriancasService.getCadastro).mockResolvedValue(crianca);
-    vi.mocked(CriancasService.update).mockResolvedValue(crianca);
+    vi.mocked(CriancasService.update).mockResolvedValue({
+      crianca,
+      acessosResponsaveis: [],
+    });
 
     render(<EditarCriancaScreen criancaId="c1" />);
 
@@ -147,7 +150,10 @@ describe("EditarCriancaScreen", () => {
   it("salva sem financeiro, turmaId nem cpf da criança", async () => {
     const user = userEvent.setup();
     vi.mocked(CriancasService.getCadastro).mockResolvedValue(crianca);
-    vi.mocked(CriancasService.update).mockResolvedValue(crianca);
+    vi.mocked(CriancasService.update).mockResolvedValue({
+      crianca,
+      acessosResponsaveis: [],
+    });
 
     render(<EditarCriancaScreen criancaId="c1" />);
 

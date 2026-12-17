@@ -1,8 +1,4 @@
-import type { AnexoReferencia } from "./anexo";
-
-export interface AnexoMensagem extends AnexoReferencia {
-  url?: string;
-}
+import type { AnexoComUrl } from "@/types/anexo";
 
 export interface Mensagem {
   id: string;
@@ -11,7 +7,7 @@ export interface Mensagem {
   autorNome: string;
   autorPapel: "professor" | "responsavel";
   corpo: string;
-  anexos: AnexoMensagem[];
+  anexos: AnexoComUrl[];
   createdAt: string;
   status: "enviando" | "enviada";
 }

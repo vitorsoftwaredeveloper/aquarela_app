@@ -1,5 +1,13 @@
-/** Papéis do sistema (grupos do Cognito). A criança NÃO é usuária. */
-export type Role = "admin" | "coordenacao" | "professor" | "responsavel";
+export const ROLE_LABEL = {
+  admin: "Administração",
+  coordenacao: "Coordenação",
+  professor: "Professor(a)",
+  responsavel: "Responsável",
+} as const;
+
+export type Role = keyof typeof ROLE_LABEL;
+
+export const ROLES = Object.keys(ROLE_LABEL) as Role[];
 
 export const PAPEIS_GESTAO: Role[] = ["admin", "coordenacao"];
 

@@ -1,11 +1,13 @@
 "use client";
 
 import { forwardRef, type InputHTMLAttributes } from "react";
+import { maskDataBr } from "@/utils/data";
 import { Input } from "../Input/Input";
-import { maskDataBr } from "@/utils/dataBr";
 
-interface DateBRInputProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
+interface DateBRInputProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "type"
+> {
   label?: string;
   error?: string;
 }

@@ -30,18 +30,4 @@ export interface ProfessorCriado extends Professor {
 }
 
 /** Campos editáveis. Backend (updateProfessor) NÃO aceita usuarioId nem cpf. */
-export interface EditProfessor {
-  nome: string;
-  telefone: string;
-  email: string;
-  formacao?: string;
-  foto?: FotoUpload;
-}
-
-/** Edição pelo próprio professor (tela Perfil). Backend bloqueia `email` — nem manda o campo. */
-export interface EditMeuCadastroProfessor {
-  nome: string;
-  telefone: string;
-  formacao?: string;
-  foto?: FotoUpload;
-}
+export type EditProfessor = Partial<Omit<NovoProfessor, "cpf">>;

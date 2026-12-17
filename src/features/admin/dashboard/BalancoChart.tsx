@@ -5,6 +5,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components";
 import { useFetch } from "@/hooks/useFetch";
 import { FinanceiroAdminService } from "@/services/financeiroAdminService";
+import { anoAtual } from "@/utils/data";
+import { formatBRLCompacto } from "@/utils/moeda";
 import { ErrorState } from "../ListState";
 import styles from "./dashboard.module.css";
 
@@ -22,15 +24,6 @@ function formatCompacto(v: number): string {
   return String(v);
 }
 
-function formatBRL(v: number): string {
-  return v.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    maximumFractionDigits: 0,
-  });
-}
-
-/** Arredonda o topo do eixo para um número limpo. */
 function escalaMaxima(valores: number[]): number {
   const max = Math.max(...valores, 0);
   if (max <= 0) return 1000;
@@ -45,18 +38,14 @@ const ANO_MINIMO = 2020;
 
 export function BalancoChart() {
   const [ativo, setAtivo] = useState<number | null>(null);
-  const [ano, setAno] = useState(() => new Date().getFullYear());
-  const anoAtual = new Date().getFullYear();
+  const [ano, setAno] = useState(anoAtual);
 
   const {
     data: meses,
     loading,
     error,
     reload,
-  } = useFetch(
-    () => FinanceiroAdminService.getBalanco(String(ano)).then((b) => b.meses),
-    [ano],
-  );
+  } = useFetch(() => FinanceiroAdminService.getBalanco(ano), [ano]);
 
   const max = escalaMaxima(
     (meses ?? []).flatMap((m) => [m.entradas, m.despesas]),
@@ -89,8 +78,8 @@ export function BalancoChart() {
             <button
               type="button"
               className={styles.anoBtn}
-              onClick={() => setAno((a) => Math.min(anoAtual, a + 1))}
-              disabled={ano >= anoAtual}
+              onClick={() => setAno((a) => Math.min(anoAtual(), a + 1))}
+              disabled={ano >= anoAtual()}
               aria-label="Próximo ano"
             >
               <ChevronRight size={16} />
@@ -150,7 +139,7 @@ export function BalancoChart() {
                       onFocus={() => setAtivo(i)}
                       onBlur={() => setAtivo(null)}
                       tabIndex={0}
-                      aria-label={`${m.mesLabel}: entradas ${formatBRL(m.entradas)}, despesas ${formatBRL(m.despesas)}`}
+                      aria-label={`${m.mesLabel}: entradas ${formatBRLCompacto(m.entradas)}, despesas ${formatBRLCompacto(m.despesas)}`}
                     >
                       {ativo === i && (
                         <div className={styles.tooltip} role="tooltip">
@@ -164,7 +153,7 @@ export function BalancoChart() {
                               aria-hidden
                             />
                             Entradas
-                            <b>{formatBRL(m.entradas)}</b>
+                            <b>{formatBRLCompacto(m.entradas)}</b>
                           </div>
                           <div className={styles.tooltipRow}>
                             <span
@@ -173,10 +162,10 @@ export function BalancoChart() {
                               aria-hidden
                             />
                             Despesas
-                            <b>{formatBRL(m.despesas)}</b>
+                            <b>{formatBRLCompacto(m.despesas)}</b>
                           </div>
                           <div className={styles.tooltipSaldo}>
-                            Saldo <b>{formatBRL(saldo)}</b>
+                            Saldo <b>{formatBRLCompacto(saldo)}</b>
                           </div>
                         </div>
                       )}

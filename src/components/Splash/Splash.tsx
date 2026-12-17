@@ -4,7 +4,6 @@ import styles from "./Splash.module.css";
 interface SplashProps {
   /** Texto abaixo do spinner (lido por leitores de tela). */
   label?: string;
-  /** Aplica a saída suave (opacidade 0) antes de desmontar. */
   fadingOut?: boolean;
   /**
    * Splash de boot (restauração da sessão). Só ele obedece ao `data-session`

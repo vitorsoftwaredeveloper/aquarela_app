@@ -12,7 +12,6 @@ import { InstallPrompt, SessionSplash } from "@/components";
 // a sessão restaurada falhava no reload e o usuário era deslogado.
 configureAmplify();
 
-/** Providers globais do cliente. */
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider>

@@ -7,7 +7,6 @@ interface LogoProps {
   size?: number;
 }
 
-/** Marca Aquarela Kids: arte oficial (splash + wordmark), sem fundo. */
 export function Logo({ size = 38 }: LogoProps) {
   return (
     <Image

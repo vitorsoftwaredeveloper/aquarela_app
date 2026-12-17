@@ -1,4 +1,4 @@
-import { HistoricoScreen } from "@/features/responsavel/HistoricoScreen";
+import { HistoricoScreen } from "@/features/historico/HistoricoScreen";
 
 /** T-06 · Histórico da criança (responsável) — PAI-03. */
 export default async function HistoricoPage({

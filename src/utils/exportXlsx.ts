@@ -14,11 +14,3 @@ export function exportToXlsx(
   XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
   XLSX.writeFile(workbook, filename);
 }
-
-/** Sufixo de data para o nome do arquivo: 2026-07-19. */
-export function hojeSufixo(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-    d.getDate(),
-  ).padStart(2, "0")}`;
-}

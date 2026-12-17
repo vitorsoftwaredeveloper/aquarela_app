@@ -1,5 +1,7 @@
+import { IS_DEV_DATA } from "@/config/env";
+import { urlDaFoto } from "@/utils/imagem";
 import { api } from "./api";
-import { unwrapList } from "./unwrap";
+import { exigirItem, unwrapList } from "./unwrap";
 import type {
   EditProfessor,
   NovoProfessor,
@@ -7,7 +9,15 @@ import type {
   ProfessorCriado,
 } from "@/types/professor";
 
-/** CRUD de professores (admin). Contrato: docs/03-Backend.md §5. */
+let devMeuCadastro: Professor = {
+  _id: "dev-professor",
+  usuarioId: "dev-professor-usuario",
+  nome: "Demo Professor",
+  email: "professor@aquarela.dev",
+  telefone: "11999999999",
+  formacao: "Pedagogia",
+};
+
 export const ProfessoresService = {
   async list(): Promise<Professor[]> {
     const { data } = await api.get("/professores");
@@ -15,22 +25,29 @@ export const ProfessoresService = {
   },
 
   async getById(id: string): Promise<Professor> {
+    if (IS_DEV_DATA) return { ...devMeuCadastro };
     const { data } = await api.get(`/professores/${id}`);
-    return data.data;
+    return exigirItem<Professor>(data, "carregar o professor");
   },
 
   /** Cria o usuário (papel=professor) e o professor juntos. Retorna `senhaTemporaria` (mostrar UMA vez). */
   async create(payload: NovoProfessor): Promise<ProfessorCriado> {
     const { data } = await api.post("/professores", payload);
-    return data.data;
+    return exigirItem<ProfessorCriado>(data, "criar o professor");
   },
 
-  async update(
-    id: string,
-    payload: Partial<EditProfessor>,
-  ): Promise<Professor> {
+  async update(id: string, payload: EditProfessor): Promise<Professor> {
+    if (IS_DEV_DATA) {
+      const { foto, ...campos } = payload;
+      devMeuCadastro = {
+        ...devMeuCadastro,
+        ...campos,
+        ...(foto && { fotoUrl: urlDaFoto(foto) }),
+      };
+      return { ...devMeuCadastro };
+    }
     const { data } = await api.put(`/professores/${id}`, payload);
-    return data.data;
+    return exigirItem<Professor>(data, "salvar o professor");
   },
 
   /** Soft delete. Backend bloqueia (409) se houver turma vinculada. */
@@ -38,7 +55,6 @@ export const ProfessoresService = {
     await api.delete(`/professores/${id}`);
   },
 
-  /** Apaga só a foto (mesmo padrão de `DELETE /criancas/{id}/foto`), admin-only. */
   async removerFoto(id: string): Promise<void> {
     await api.delete(`/professores/${id}/foto`);
   },

@@ -4,7 +4,6 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import styles from "./ThemeToggle.module.css";
 
-/** Alterna tema claro/escuro. Ícone + rótulo acessível. */
 export function ThemeToggle({
   variant,
 }: {

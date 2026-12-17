@@ -2,18 +2,15 @@ import { Frown, Laugh, Meh, Smile, type LucideIcon } from "lucide-react";
 import type { Crianca } from "./crianca";
 import type { AnexoReferencia } from "./anexo";
 
-/** Turma na visão do professor (com progresso do dia). */
 export interface TurmaProfessor {
   _id: string;
   nome: string;
   descricao?: string;
   periodo?: string;
   totalCriancas: number;
-  /** Quantas agendas ainda faltam registrar hoje. */
   agendasPendentes: number;
 }
 
-/** Criança dentro da turma, com o status da agenda de hoje. */
 export interface AlunoTurma extends Crianca {
   agendaRegistrada: boolean;
   /** Agenda de hoje já enviada aos pais (`POST /agenda/{id}/enviar`). */
@@ -52,6 +49,10 @@ export const REFEICAO_CODIGO: Record<(typeof REFEICOES)[number], string> = {
   Lanche: "lanche",
   Jantar: "janta",
 };
+
+export const REFEICAO_LABEL: Record<string, string> = Object.fromEntries(
+  Object.entries(REFEICAO_CODIGO).map(([label, code]) => [code, label]),
+);
 
 export const ACEITACAO_OPTS: { value: Aceitacao; label: string }[] = [
   { value: "tudo", label: "Comeu tudo" },

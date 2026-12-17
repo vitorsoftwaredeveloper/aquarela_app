@@ -1,0 +1,26 @@
+.previa {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.notificados,
+.semToken {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.notificados {
+  color: var(--color-primary-link);
+}
+.semToken {
+  color: var(--color-danger-strong);
+}
+.resultado {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--color-secondary-strong);
+  font-size: 14px;
+}

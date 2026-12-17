@@ -18,7 +18,7 @@ import { detectPlataforma, isIOS, isStandalonePwa } from "@/utils/device";
 import { ToastStack, type ToastItem } from "@/components";
 import { useAuth } from "./AuthContext";
 
-export type PushPermission = "default" | "granted" | "denied" | "unsupported";
+type PushPermission = "default" | "granted" | "denied" | "unsupported";
 
 interface NotificationsContextData {
   permission: PushPermission;
@@ -26,7 +26,6 @@ interface NotificationsContextData {
   active: boolean;
   enabling: boolean;
   error: string | null;
-  /** Pede a permissão do browser e, se concedida, registra o dispositivo. */
   requestPermission: () => Promise<void>;
   /** Remove o dispositivo do backend (não dá pra revogar a permissão do browser via JS). */
   disable: () => Promise<void>;
@@ -38,6 +37,13 @@ const NotificationsContext = createContext<NotificationsContextData>(
 
 const TOKEN_KEY = "fcmToken";
 const DISABLED_KEY = "fcmDesativadoManualmente";
+
+async function esquecerDispositivo(): Promise<void> {
+  const token = storage.get<string>(TOKEN_KEY);
+  if (!token) return;
+  storage.remove(TOKEN_KEY);
+  await DispositivosService.remover(token).catch(() => {});
+}
 
 function pushBloqueadoNestaAba(): boolean {
   return isIOS() && !isStandalonePwa();
@@ -74,12 +80,8 @@ export function NotificationsProvider({
     /* eslint-enable react-hooks/set-state-in-effect */
 
     if (pushBloqueadoNestaAba()) {
-      const token = storage.get<string>(TOKEN_KEY);
-      if (token) {
-        DispositivosService.remover(token).catch(() => {});
-        storage.remove(TOKEN_KEY);
-        setActive(false);
-      }
+      void esquecerDispositivo();
+      setActive(false);
     }
   }, []);
 
@@ -104,15 +106,15 @@ export function NotificationsProvider({
   // Reenvia o token no login (equivalente ao antigo `onTokenRefresh`, removido
   // do SDK modular) — idempotente no back, então repetir é seguro.
   useEffect(() => {
-    if (isAuthenticated && !wasAuthenticated.current && permission === "granted") {
+    if (
+      isAuthenticated &&
+      !wasAuthenticated.current &&
+      permission === "granted"
+    ) {
       syncToken();
     }
     if (!isAuthenticated && wasAuthenticated.current) {
-      const token = storage.get<string>(TOKEN_KEY);
-      if (token) {
-        DispositivosService.remover(token).catch(() => {});
-        storage.remove(TOKEN_KEY);
-      }
+      void esquecerDispositivo();
       setActive(false);
     }
     wasAuthenticated.current = isAuthenticated;
@@ -132,11 +134,12 @@ export function NotificationsProvider({
         registrarNovoRecadoRecebido(criancaId);
       }
 
-      const urlRecado = ehRecado && criancaId
-        ? role === "professor"
-          ? `/professor/recados/${criancaId}`
-          : `/recados/${criancaId}`
-        : undefined;
+      const urlRecado =
+        ehRecado && criancaId
+          ? role === "professor"
+            ? `/professor/recados/${criancaId}`
+            : `/recados/${criancaId}`
+          : undefined;
 
       const id = `${Date.now()}-${Math.random()}`;
       setToasts((prev) => [
@@ -144,7 +147,9 @@ export function NotificationsProvider({
         {
           id,
           title:
-            payload.data?.title ?? payload.notification?.title ?? "Aquarela Kids",
+            payload.data?.title ??
+            payload.notification?.title ??
+            "Aquarela Kids",
           message: payload.data?.body ?? payload.notification?.body ?? "",
           url: payload.data?.url ?? urlRecado,
         },
@@ -212,18 +217,21 @@ export function NotificationsProvider({
   }, [syncToken]);
 
   const disable = useCallback(async () => {
-    const token = storage.get<string>(TOKEN_KEY);
-    if (token) {
-      await DispositivosService.remover(token).catch(() => {});
-      storage.remove(TOKEN_KEY);
-    }
+    await esquecerDispositivo();
     storage.set(DISABLED_KEY, true);
     setActive(false);
   }, []);
 
   return (
     <NotificationsContext.Provider
-      value={{ permission, active, enabling, error, requestPermission, disable }}
+      value={{
+        permission,
+        active,
+        enabling,
+        error,
+        requestPermission,
+        disable,
+      }}
     >
       {children}
       <ToastStack

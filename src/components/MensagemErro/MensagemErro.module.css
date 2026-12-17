@@ -1,0 +1,10 @@
+.erro {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--color-danger-strong);
+  font-size: 13px;
+}
+.erro svg {
+  flex-shrink: 0;
+}

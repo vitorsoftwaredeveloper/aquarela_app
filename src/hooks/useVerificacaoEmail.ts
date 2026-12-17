@@ -5,7 +5,7 @@ import { UsuariosService } from "@/services/usuarios";
 import type { ContextoEmail, VerificacaoEmail } from "@/types/usuario";
 import type { Role } from "@/types/user";
 
-export type EstadoEmail = VerificacaoEmail | { status: "VERIFICANDO" | "ERRO" };
+type EstadoEmail = VerificacaoEmail | { status: "VERIFICANDO" | "ERRO" };
 
 type EmailInformado = string | undefined | null;
 
@@ -14,7 +14,8 @@ const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const normalizarEmail = (email: EmailInformado): string =>
   (email ?? "").trim().toLowerCase();
 
-export const pareceEmail = (email: string): boolean => FORMATO_EMAIL.test(email);
+export const pareceEmail = (email: string): boolean =>
+  FORMATO_EMAIL.test(email);
 
 export const emailBloqueado = (estado: EstadoEmail | undefined): boolean =>
   estado?.status === "EM_USO";
@@ -58,7 +59,8 @@ export function mensagemEmail(
     case "ERRO":
       return {
         tom: "neutro",
-        texto: "Não foi possível verificar o e-mail agora. Ele será validado ao salvar.",
+        texto:
+          "Não foi possível verificar o e-mail agora. Ele será validado ao salvar.",
       };
   }
 }

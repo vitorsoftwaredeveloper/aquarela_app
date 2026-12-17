@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HistoricoScreen } from "@/features/professor/HistoricoScreen";
+import { HistoricoScreen } from "@/features/historico/HistoricoScreen";
 
 export const metadata: Metadata = { title: "Histórico" };
 
@@ -10,5 +10,5 @@ export default async function HistoricoPage({
   params: Promise<{ criancaId: string }>;
 }) {
   const { criancaId } = await params;
-  return <HistoricoScreen criancaId={criancaId} />;
+  return <HistoricoScreen criancaId={criancaId} destacarFaltas />;
 }

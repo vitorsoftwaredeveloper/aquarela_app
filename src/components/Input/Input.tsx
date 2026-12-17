@@ -16,11 +16,6 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   leftIcon?: ReactNode;
 }
 
-/**
- * Campo de formulário do design system. Rótulo, ícone à esquerda, mensagem de
- * erro e — para `type="password"` — botão de mostrar/ocultar. Encaminha `ref`
- * para integrar com o `register` do react-hook-form.
- */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   { label, error, leftIcon, type = "text", id, className, ...rest },
   ref,

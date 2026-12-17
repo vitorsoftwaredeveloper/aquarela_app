@@ -3,10 +3,11 @@ import { ArrowRight, Check } from "lucide-react";
 import { ConfigPrecosService } from "@/services/configPrecosService";
 import {
   SUBTITULO_TIPO,
-  formatBRLCompacto,
   inferirModo,
+  valorDoDia,
 } from "@/features/simulador/precos";
 import type { CorEva } from "@/features/rotina/momentos";
+import { formatBRLCompacto } from "@/utils/moeda";
 import { FEATURE_ITEMS } from "./landing.data";
 import styles from "./landing.module.css";
 
@@ -16,7 +17,11 @@ export async function Pricing() {
   const planos = await ConfigPrecosService.listPlanos();
 
   return (
-    <section id="planos" className={styles.section} aria-labelledby="planos-title">
+    <section
+      id="planos"
+      className={styles.section}
+      aria-labelledby="planos-title"
+    >
       <div className={styles.sectionHead}>
         <h2 id="planos-title" className={styles.h2}>
           Quanto custa
@@ -30,10 +35,7 @@ export async function Pricing() {
       <div className={styles.plans}>
         {planos.map((p, i) => {
           const modo = inferirModo(p.nome);
-          const valor =
-            modo === "dias"
-              ? (p.valorDiario ?? Math.round(p.valorMensal / 30))
-              : p.valorMensal;
+          const valor = modo === "dias" ? valorDoDia(p) : p.valorMensal;
           return (
             <article
               key={p.nome}
@@ -44,7 +46,9 @@ export async function Pricing() {
                 <p className={styles.planTagline}>{SUBTITULO_TIPO[p.tipo]}</p>
               </header>
               <div className={styles.planPrice}>
-                <span className={styles.planValue}>{formatBRLCompacto(valor)}</span>
+                <span className={styles.planValue}>
+                  {formatBRLCompacto(valor)}
+                </span>
                 <span className={styles.planPer}>
                   por {modo === "dias" ? "dia" : "mês"}
                 </span>

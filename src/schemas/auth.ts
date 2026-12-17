@@ -1,20 +1,17 @@
 import * as yup from "yup";
+import { email, senha } from "./campos";
+
+const emailDeAcesso = email("Informe seu e-mail");
 
 export const loginSchema = yup.object({
-  email: yup.string().required("Informe seu e-mail").email("E-mail inválido"),
+  email: emailDeAcesso,
   password: yup.string().required("Informe sua senha"),
 });
 
 export type LoginFormData = yup.InferType<typeof loginSchema>;
 
-/** Regra de senha nova (challenge de primeiro acesso / redefinição). */
-const strongPassword = yup
-  .string()
-  .required("Crie uma senha")
-  .min(8, "Mínimo de 8 caracteres");
-
 export const newPasswordSchema = yup.object({
-  password: strongPassword,
+  password: senha("Crie uma senha"),
   confirm: yup
     .string()
     .required("Confirme a senha")
@@ -23,8 +20,6 @@ export const newPasswordSchema = yup.object({
 
 export type NewPasswordFormData = yup.InferType<typeof newPasswordSchema>;
 
-export const forgotRequestSchema = yup.object({
-  email: yup.string().required("Informe seu e-mail").email("E-mail inválido"),
-});
+export const forgotRequestSchema = loginSchema.pick(["email"]);
 
 export type ForgotRequestFormData = yup.InferType<typeof forgotRequestSchema>;

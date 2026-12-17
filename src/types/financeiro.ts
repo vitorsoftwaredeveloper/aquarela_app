@@ -1,3 +1,5 @@
+import { anoAtual } from "@/utils/data";
+
 export type StatusMensalidade = "pago" | "aberto" | "atrasado";
 
 export interface Mensalidade {
@@ -22,9 +24,8 @@ export interface Pagamento {
   status: "pendente" | "pago" | "expirado";
 }
 
-export function formatBRL(valor: number): string {
-  return valor.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
-}
+export const nomeDaCompetencia = ({
+  mesLabel,
+  ano,
+}: Pick<Mensalidade, "mesLabel" | "ano">): string =>
+  ano === anoAtual() ? mesLabel : `${mesLabel}/${ano}`;

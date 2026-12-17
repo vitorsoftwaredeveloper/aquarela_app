@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { RefreshCw, X } from "lucide-react";
 import { Avatar } from "@/components";
 import { useResponsavel } from "@/contexts/ResponsavelContext";
+import { turmaEIdade } from "@/types/crianca";
 import styles from "./responsavel.module.css";
 
 /** Telas cujo conteúdo é o filho da URL — trocar de filho tem que levar a rota
@@ -122,7 +123,9 @@ export function ChildSwitcher() {
                       />
                       <span className={styles.childRowText}>
                         <span className={styles.childRowName}>{c.nome}</span>
-                        <span className={styles.childRowSub}>{c.sub}</span>
+                        <span className={styles.childRowSub}>
+                          {turmaEIdade(c)}
+                        </span>
                       </span>
                       {isActive && (
                         <span className={styles.emptyBadge}>Ativo</span>

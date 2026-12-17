@@ -3,24 +3,20 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, ImagePlus, Send, Trash2 } from "lucide-react";
-import { BackButton, Skeleton, UploadAnexo } from "@/components";
-import { useHideTopbar, useWideContent } from "@/contexts/PageTitleContext";
+import {
+  CabecalhoInterno,
+  EstadoDaTela,
+  Skeleton,
+  UploadAnexo,
+} from "@/components";
+import { useTelaInterna } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
 import { EventosService } from "@/services/eventos";
 import { getApiErrorMessage } from "@/services/apiError";
 import type { AnexoReferencia } from "@/types/anexo";
 import type { FotoEvento } from "@/types/evento";
+import { formatarDiaMesAno } from "@/utils/data";
 import styles from "./professor.module.css";
-
-function formatData(iso: string): string {
-  const d = new Date(`${iso.slice(0, 10)}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("pt-BR", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
 
 export function EventoMuralDetalheScreen({
   turmaId,
@@ -29,8 +25,7 @@ export function EventoMuralDetalheScreen({
   turmaId: string;
   eventoId: string;
 }) {
-  useHideTopbar();
-  useWideContent();
+  useTelaInterna();
   const router = useRouter();
   const evento = useFetch(
     () => EventosService.getById(eventoId, turmaId),
@@ -152,14 +147,10 @@ export function EventoMuralDetalheScreen({
   if (evento.error || !evento.data) {
     return (
       <div>
-        <div className={styles.topRow}>
-          <BackButton onClick={voltar} />
-          <span className={styles.pushTitle}>Evento</span>
-        </div>
-        <div className={styles.state}>
-          <span className={styles.emptyBadge}>Erro</span>
-          <p>{evento.error ?? "Evento não encontrado."}</p>
-        </div>
+        <CabecalhoInterno titulo="Evento" onVoltar={voltar} />
+        <EstadoDaTela selo="Erro">
+          {evento.error ?? "Evento não encontrado."}
+        </EstadoDaTela>
       </div>
     );
   }
@@ -169,22 +160,19 @@ export function EventoMuralDetalheScreen({
 
   return (
     <div className={styles.tela}>
-      <div className={styles.topRow}>
-        <BackButton onClick={voltar} />
-        <div className={styles.pushTitleWrap}>
-          <span className={styles.pushTitle}>{e.titulo}</span>
-          <span className={styles.pushSub}>
-            {formatData(e.data)} · {fotos.length} foto
-            {fotos.length === 1 ? "" : "s"}
-          </span>
-        </div>
+      <CabecalhoInterno
+        titulo={e.titulo}
+        sub={`${formatarDiaMesAno(e.data)} · ${fotos.length} foto${fotos.length === 1 ? "" : "s"}`}
+        onVoltar={voltar}
+      >
+        {" "}
         <span
           className={e.publicado ? styles.badgePublished : styles.badgeDraft}
           style={{ marginLeft: "auto" }}
         >
           {e.publicado ? "Publicado" : "Rascunho"}
         </span>
-      </div>
+      </CabecalhoInterno>
 
       <div className={styles.form}>
         <div className={styles.card}>
@@ -224,10 +212,9 @@ export function EventoMuralDetalheScreen({
         )}
 
         {fotos.length === 0 ? (
-          <div className={styles.state}>
-            <ImagePlus size={24} />
-            <p>Nenhuma foto adicionada ainda.</p>
-          </div>
+          <EstadoDaTela icone={<ImagePlus size={24} />}>
+            Nenhuma foto adicionada ainda.
+          </EstadoDaTela>
         ) : (
           <div className={styles.fotoGrid}>
             {fotos.map((foto, i) => (
@@ -285,7 +272,7 @@ export function EventoMuralDetalheScreen({
       <div className={styles.publicarBar}>
         <span className={styles.publicarStatus}>
           {e.publicado
-            ? `Publicado em ${e.publicadoEm ? formatData(e.publicadoEm) : ""}`
+            ? `Publicado em ${e.publicadoEm ? formatarDiaMesAno(e.publicadoEm) : ""}`
             : notificouAgora
               ? "Publicado agora — responsáveis notificados."
               : "Os responsáveis só veem depois de publicar."}

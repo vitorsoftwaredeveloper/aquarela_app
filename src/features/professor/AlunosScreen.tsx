@@ -3,16 +3,15 @@
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Check, CheckCheck, Clock, ShieldAlert } from "lucide-react";
-import { Avatar, BackButton, Skeleton } from "@/components";
-import { useHideTopbar, useWideContent } from "@/contexts/PageTitleContext";
+import { Avatar, CabecalhoInterno, EstadoDaTela, Skeleton } from "@/components";
+import { useTelaInterna } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
 import { ProfessorService } from "@/services/professorService";
-import { sortearCoresAvatar, temCuidados } from "@/types/crianca";
+import { cuidadosDe, idadeLabel, sortearCoresAvatar } from "@/types/crianca";
 import styles from "./professor.module.css";
 
 export function AlunosScreen({ turmaId }: { turmaId: string }) {
-  useHideTopbar();
-  useWideContent();
+  useTelaInterna();
   const router = useRouter();
   const { data, loading, error } = useFetch(
     () => ProfessorService.listAlunos(turmaId),
@@ -21,23 +20,21 @@ export function AlunosScreen({ turmaId }: { turmaId: string }) {
   const alunos = data ?? [];
   const registradas = alunos.filter((a) => a.agendaRegistrada).length;
   const avatarColors = useMemo(
-    () => sortearCoresAvatar(alunos.map((a) => a._id)),
-    [alunos],
+    () => sortearCoresAvatar((data ?? []).map((a) => a._id)),
+    [data],
   );
 
   return (
     <div>
-      <div className={styles.topRow}>
-        <BackButton onClick={() => router.push("/professor/turmas")} />
-        <div className={styles.pushTitleWrap}>
-          <span className={styles.pushTitle}>Alunos da turma</span>
-          <span className={styles.pushSub}>
-            {loading
-              ? "Carregando…"
-              : `${registradas} de ${alunos.length} agendas registradas hoje`}
-          </span>
-        </div>
-      </div>
+      <CabecalhoInterno
+        titulo="Alunos da turma"
+        sub={
+          loading
+            ? "Carregando…"
+            : `${registradas} de ${alunos.length} agendas registradas hoje`
+        }
+        onVoltar={() => router.push("/professor/turmas")}
+      />
 
       {loading ? (
         <div
@@ -57,19 +54,15 @@ export function AlunosScreen({ turmaId }: { turmaId: string }) {
           ))}
         </div>
       ) : error ? (
-        <div className={styles.state}>
-          <span className={styles.emptyBadge}>Erro</span>
-          <p>{error}</p>
-        </div>
+        <EstadoDaTela selo="Erro">{error}</EstadoDaTela>
       ) : alunos.length === 0 ? (
-        <div className={styles.state}>
-          <span className={styles.emptyBadge}>Turma vazia</span>
-          <p>Nenhuma criança vinculada a esta turma.</p>
-        </div>
+        <EstadoDaTela selo="Turma vazia">
+          Nenhuma criança vinculada a esta turma.
+        </EstadoDaTela>
       ) : (
         <div className={styles.alunoList}>
           {alunos.map((a) => {
-            const alerta = temCuidados(a);
+            const alerta = cuidadosDe(a);
             return (
               <button
                 key={a._id}
@@ -103,7 +96,7 @@ export function AlunosScreen({ turmaId }: { turmaId: string }) {
                     className={styles.alunoSub}
                     style={{ display: "block" }}
                   >
-                    {a.idadeLabel ?? a.sub}
+                    {idadeLabel(a)}
                   </span>
                 </span>
                 <span

@@ -59,7 +59,7 @@ const PLANO_VAZIO = {
   descontos: [] as { meses: number; percentual: number }[],
 };
 
-export function Planos() {
+export function PlanosTab() {
   const { data, loading, error, reload } = useFetch(() =>
     ConfigPrecosService.get(),
   );

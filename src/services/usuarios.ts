@@ -1,5 +1,5 @@
 import { api } from "./api";
-import { unwrapList } from "./unwrap";
+import { exigirItem, unwrapList } from "./unwrap";
 import type {
   ContextoEmail,
   EditUsuario,
@@ -16,20 +16,15 @@ export const UsuariosService = {
     return unwrapList<Usuario>(data);
   },
 
-  async getById(id: string): Promise<Usuario> {
-    const { data } = await api.get(`/usuarios/${id}`);
-    return data.data;
-  },
-
   /** Retorna o usuário + `senhaTemporaria` (mostrar UMA vez ao admin). */
   async create(payload: NovoUsuario): Promise<UsuarioCriado> {
     const { data } = await api.post("/usuarios", payload);
-    return data.data;
+    return exigirItem<UsuarioCriado>(data, "criar o usuário");
   },
 
   async update(id: string, payload: Partial<EditUsuario>): Promise<Usuario> {
     const { data } = await api.put(`/usuarios/${id}`, payload);
-    return data.data;
+    return exigirItem<Usuario>(data, "salvar o usuário");
   },
 
   async redefinirSenha(id: string, novaSenha: string): Promise<void> {
@@ -49,6 +44,6 @@ export const UsuariosService = {
       email,
       contexto,
     });
-    return data.data;
+    return exigirItem<VerificacaoEmail>(data, "verificar o e-mail");
   },
 };

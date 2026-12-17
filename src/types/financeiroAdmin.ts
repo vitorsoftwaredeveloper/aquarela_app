@@ -1,24 +1,9 @@
-/** Balanço de um mês (entradas × despesas) — base do gráfico de 12 meses. */
 export interface BalancoMes {
   ano: number;
   mes: number; // 1-12
   mesLabel: string; // "Jan"
   entradas: number;
   despesas: number;
-}
-
-/** KPIs do topo do dashboard. */
-export interface ResumoFinanceiro {
-  entradasMes: number;
-  despesasMes: number;
-  inadimplentes: number;
-  criancasAtivas: number;
-  turmas: number;
-}
-
-export interface Balanco {
-  resumo: ResumoFinanceiro;
-  meses: BalancoMes[];
 }
 
 export interface Inadimplente {
@@ -41,7 +26,7 @@ export interface RelatorioAnualMes {
   quantidadePagamentos: number;
 }
 
-export interface RelatorioAnualCriancaMes {
+interface RelatorioAnualCriancaMes {
   mes: number;
   valor: number;
   quantidadePagamentos: number;
@@ -55,7 +40,7 @@ export interface RelatorioAnualCrianca {
   meses: RelatorioAnualCriancaMes[];
 }
 
-export interface RelatorioAnualTotais {
+interface RelatorioAnualTotais {
   pagamentos: number;
   despesas: number;
   saldo: number;

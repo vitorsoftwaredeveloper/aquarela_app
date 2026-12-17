@@ -1,8 +1,9 @@
-export const FOTO_LADO_MAX = 800;
-export const FOTO_MAX_BYTES = 2 * 1024 * 1024;
+import { ANEXO_TAMANHO_MAXIMO_BYTES } from "@/types/anexo";
 
-export const ANEXO_IMAGEM_LADO_MAX = 1600;
-export const ANEXO_IMAGEM_MAX_BYTES = 10 * 1024 * 1024;
+const FOTO_LADO_MAX = 800;
+const FOTO_MAX_BYTES = 2 * 1024 * 1024;
+
+const ANEXO_IMAGEM_LADO_MAX = 1600;
 
 const QUALIDADES = [0.8, 0.65, 0.5, 0.35];
 
@@ -11,12 +12,12 @@ export interface FotoUpload {
   base64: string;
 }
 
-export interface FotoPreparada {
+interface FotoPreparada {
   foto: FotoUpload;
   previewUrl: string;
 }
 
-export interface ImagemAnexoPreparada {
+interface ImagemAnexoPreparada {
   blob: Blob;
   previewUrl: string;
 }
@@ -84,39 +85,39 @@ function canvasParaBlob(
   );
 }
 
-export async function prepararFoto(file: File): Promise<FotoPreparada> {
-  if (!file.type.startsWith("image/")) {
-    throw new Error("Selecione um arquivo de imagem (JPEG, PNG ou WEBP).");
-  }
-
-  const canvas = await redimensionarParaCanvas(file, FOTO_LADO_MAX);
-
-  for (const qualidade of QUALIDADES) {
-    const previewUrl = canvas.toDataURL("image/jpeg", qualidade);
-    const base64 = previewUrl.split(",")[1] ?? "";
-    if (base64 && tamanhoBase64(base64) <= FOTO_MAX_BYTES) {
-      return { foto: { contentType: "image/jpeg", base64 }, previewUrl };
-    }
-  }
-
-  throw new Error("Imagem muito pesada. Escolha outra foto.");
-}
-
-export async function prepararImagemAnexo(
+async function comprimir<T>(
   file: File,
-): Promise<ImagemAnexoPreparada> {
+  ladoMax: number,
+  tentar: (canvas: HTMLCanvasElement, qualidade: number) => Promise<T | null>,
+): Promise<T> {
   if (!file.type.startsWith("image/")) {
     throw new Error("Selecione um arquivo de imagem (JPEG, PNG ou WEBP).");
   }
 
-  const canvas = await redimensionarParaCanvas(file, ANEXO_IMAGEM_LADO_MAX);
-
+  const canvas = await redimensionarParaCanvas(file, ladoMax);
   for (const qualidade of QUALIDADES) {
-    const blob = await canvasParaBlob(canvas, qualidade);
-    if (blob && blob.size <= ANEXO_IMAGEM_MAX_BYTES) {
-      return { blob, previewUrl: canvas.toDataURL("image/jpeg", qualidade) };
-    }
+    const resultado = await tentar(canvas, qualidade);
+    if (resultado) return resultado;
   }
-
   throw new Error("Imagem muito pesada. Escolha outra imagem.");
 }
+
+export const prepararFoto = (file: File): Promise<FotoPreparada> =>
+  comprimir(file, FOTO_LADO_MAX, async (canvas, qualidade) => {
+    const previewUrl = canvas.toDataURL("image/jpeg", qualidade);
+    const base64 = previewUrl.split(",")[1] ?? "";
+    if (!base64 || tamanhoBase64(base64) > FOTO_MAX_BYTES) return null;
+    return { foto: { contentType: "image/jpeg", base64 }, previewUrl };
+  });
+
+export const prepararImagemAnexo = (
+  file: File,
+): Promise<ImagemAnexoPreparada> =>
+  comprimir(file, ANEXO_IMAGEM_LADO_MAX, async (canvas, qualidade) => {
+    const blob = await canvasParaBlob(canvas, qualidade);
+    if (!blob || blob.size > ANEXO_TAMANHO_MAXIMO_BYTES) return null;
+    return { blob, previewUrl: canvas.toDataURL("image/jpeg", qualidade) };
+  });
+
+export const urlDaFoto = ({ contentType, base64 }: FotoUpload): string =>
+  `data:${contentType};base64,${base64}`;

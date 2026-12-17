@@ -1,6 +1,5 @@
 import { IS_AUTH_CONFIGURED } from "@/config/env";
 
-/** Traduz erros do Amplify/Cognito para mensagens amigáveis (sem jargão). */
 export function authErrorMessage(error: unknown): string {
   if (!IS_AUTH_CONFIGURED) {
     return "Login indisponível: o Cognito ainda não foi configurado (INF-02). Defina os IDs em .env.local.";

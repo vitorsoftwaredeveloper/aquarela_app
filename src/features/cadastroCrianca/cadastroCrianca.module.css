@@ -1,0 +1,90 @@
+.linha {
+  display: grid;
+  grid-template-columns: var(--colunas-do-cadastro, 1fr);
+  gap: 14px;
+}
+.campos {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 2px solid var(--border-12);
+  background: var(--surface-2);
+}
+.blocoTopo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.blocoTitulo {
+  font-family: var(--r-display);
+  font-weight: 600;
+  font-size: 18px;
+}
+.remover {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--color-danger-strong);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.adicionar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 2.5px dashed var(--r-line);
+  background: none;
+  color: var(--text);
+  font-family: var(--r-display);
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.adicionar:hover {
+  background: var(--r-board);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--r-grass-edge);
+  cursor: pointer;
+}
+.rotulo {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+.check input:disabled {
+  accent-color: var(--text-dim);
+  cursor: not-allowed;
+}
+.check:has(input:disabled) {
+  cursor: not-allowed;
+  color: var(--text-dim);
+}

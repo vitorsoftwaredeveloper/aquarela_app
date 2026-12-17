@@ -2,26 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Images, Plus } from "lucide-react";
-import { BackButton, Skeleton } from "@/components";
-import { useHideTopbar, useWideContent } from "@/contexts/PageTitleContext";
+import { CabecalhoInterno, EstadoDaTela, Skeleton } from "@/components";
+import { useTelaInterna } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
 import { EventosService } from "@/services/eventos";
 import { ProfessorService } from "@/services/professorService";
+import { formatarDiaMesAno } from "@/utils/data";
 import styles from "./professor.module.css";
 
-function formatData(iso: string): string {
-  const d = new Date(`${iso.slice(0, 10)}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("pt-BR", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 export function MuralTurmaScreen({ turmaId }: { turmaId: string }) {
-  useHideTopbar();
-  useWideContent();
+  useTelaInterna();
   const router = useRouter();
   const eventos = useFetch(() => EventosService.list({ turmaId }), [turmaId]);
   const alunos = useFetch(
@@ -36,17 +26,13 @@ export function MuralTurmaScreen({ turmaId }: { turmaId: string }) {
 
   return (
     <div>
-      <div className={styles.topRow}>
-        <BackButton onClick={() => router.push("/professor/mural")} />
-        <div className={styles.pushTitleWrap}>
-          <span className={styles.pushTitle}>Mural de fotos</span>
-          <span className={styles.pushSub}>
-            {alunos.loading
-              ? "Carregando…"
-              : `${alunos.data?.length ?? 0} alunos`}
-          </span>
-        </div>
-      </div>
+      <CabecalhoInterno
+        titulo="Mural de fotos"
+        sub={
+          alunos.loading ? "Carregando…" : `${alunos.data?.length ?? 0} alunos`
+        }
+        onVoltar={() => router.push("/professor/mural")}
+      />
 
       {!alunos.loading && semConsentimento.length > 0 && (
         <div className={styles.consentBanner}>
@@ -88,15 +74,11 @@ export function MuralTurmaScreen({ turmaId }: { turmaId: string }) {
           ))}
         </div>
       ) : eventos.error ? (
-        <div className={styles.state}>
-          <span className={styles.emptyBadge}>Erro</span>
-          <p>{eventos.error}</p>
-        </div>
+        <EstadoDaTela selo="Erro">{eventos.error}</EstadoDaTela>
       ) : lista.length === 0 ? (
-        <div className={styles.state}>
-          <Images size={26} />
-          <p>Nenhum evento criado ainda para esta turma.</p>
-        </div>
+        <EstadoDaTela icone={<Images size={26} />}>
+          Nenhum evento criado ainda para esta turma.
+        </EstadoDaTela>
       ) : (
         <div className={styles.eventoList}>
           {lista.map((e) => (
@@ -128,7 +110,7 @@ export function MuralTurmaScreen({ turmaId }: { turmaId: string }) {
                   {e.titulo}
                 </span>
                 <span className={styles.eventoMeta}>
-                  {formatData(e.data)} · {e.fotos.length} foto
+                  {formatarDiaMesAno(e.data)} · {e.fotos.length} foto
                   {e.fotos.length === 1 ? "" : "s"}
                   <span
                     className={

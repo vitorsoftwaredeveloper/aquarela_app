@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, Banknote } from "lucide-react";
-import { Badge, Button, Input, Modal } from "@/components";
+import { Banknote } from "lucide-react";
+import { Badge, Button, Input, Modal, MensagemErro } from "@/components";
 import { useFetch } from "@/hooks/useFetch";
-import { FinanceiroAdminService } from "@/services/financeiroAdminService";
+import { FinanceiroService } from "@/services/financeiroService";
 import { getApiErrorCode, getApiErrorMessage } from "@/services/apiError";
-import { formatBRL, type Mensalidade } from "@/types/financeiro";
+import { nomeDaCompetencia, type Mensalidade } from "@/types/financeiro";
+import { formatBRL } from "@/utils/moeda";
 import { ErrorState, TableSkeleton } from "../ListState";
+import styles from "../admin.module.css";
 
 const STATUS_TONE: Record<
   Mensalidade["status"],
@@ -24,7 +26,6 @@ const STATUS_LABEL: Record<Mensalidade["status"], string> = {
   atrasado: "Atrasado",
 };
 
-/** FIN-16 · admin registra pagamento em dinheiro físico no mês em aberto/atrasado. */
 export function FinanceiroCriancaModal({
   crianca,
   onClose,
@@ -37,7 +38,7 @@ export function FinanceiroCriancaModal({
   const { data, loading, error, reload } = useFetch(
     () =>
       crianca
-        ? FinanceiroAdminService.listMensalidades(crianca._id)
+        ? FinanceiroService.listMensalidades(crianca._id)
         : Promise.resolve([]),
     [crianca?._id],
   );
@@ -85,7 +86,7 @@ export function FinanceiroCriancaModal({
               }}
             >
               <span style={{ width: 84, fontSize: 14, fontWeight: 600 }}>
-                {m.mesLabel}
+                {nomeDaCompetencia(m)}
               </span>
               <Badge tone={STATUS_TONE[m.status]}>
                 {STATUS_LABEL[m.status]}
@@ -132,10 +133,7 @@ function RegistrarPagamento({
     setBusy(true);
     setErro(null);
     try {
-      await FinanceiroAdminService.registrarPagamentoManual(
-        mensalidade._id,
-        numero,
-      );
+      await FinanceiroService.registrarPagamentoManual(mensalidade._id, numero);
       onSaved();
     } catch (err) {
       // Mensalidade já baixada (ex.: PIX confirmado enquanto o modal estava
@@ -152,10 +150,10 @@ function RegistrarPagamento({
 
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--text-soft)" }}>
+      <p className={styles.formHint}>
         Dinheiro recebido pela secretaria referente a{" "}
-        <b>{mensalidade.mesLabel}</b>. A mensalidade é baixada como paga e fica
-        registrado que foi você quem recebeu.
+        <b>{nomeDaCompetencia(mensalidade)}</b>. A mensalidade é baixada como
+        paga e fica registrado que foi você quem recebeu.
       </p>
       <Input
         label="Valor recebido (R$)"
@@ -165,20 +163,7 @@ function RegistrarPagamento({
         value={valor}
         onChange={(e) => setValor(e.target.value)}
       />
-      {erro && (
-        <div
-          style={{
-            display: "flex",
-            gap: 8,
-            alignItems: "flex-start",
-            color: "var(--color-danger-strong)",
-            fontSize: 13,
-          }}
-          role="alert"
-        >
-          <AlertCircle size={16} /> <span>{erro}</span>
-        </div>
-      )}
+      <MensagemErro mensagem={erro} />
       <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
         <Button
           type="button"

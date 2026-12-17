@@ -24,14 +24,6 @@ export interface ConfigPrecos {
   inadimplencia?: InadimplenciaConfig;
 }
 
-/** Payload do PUT (igual ao IUpdateConfigPrecosPayload do serverless). */
-export type UpdateConfigPrecos = ConfigPrecos;
-
-export const TIPO_LABEL: Record<PlanoTipo, string> = {
-  integral: "Integral",
-  meioPeriodo: "Meio período",
-};
-
 /** Carência sugerida quando o `configPrecos` ainda não foi populado. */
 export const INADIMPLENCIA_PADRAO: InadimplenciaConfig = {
   diasCarencia: 10,

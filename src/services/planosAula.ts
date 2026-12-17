@@ -1,7 +1,7 @@
 import { api } from "./api";
 import { IS_DEV_DATA } from "@/config/env";
 import { devPlanosAula } from "./devData";
-import { unwrapList } from "./unwrap";
+import { exigirItem, unwrapList } from "./unwrap";
 import type { NovoPlanoAula, PlanoAula } from "@/types/planoAula";
 
 /**
@@ -19,11 +19,7 @@ export const PlanosAulaService = {
   },
 
   async getById(turmaId: string, id: string): Promise<PlanoAula> {
-    if (IS_DEV_DATA) {
-      const found = devPlanosAula.find((p) => p._id === id);
-      if (found) return found;
-    }
-    const planos = await this.list(turmaId);
+    const planos = await PlanosAulaService.list(turmaId);
     const found = planos.find((p) => p._id === id);
     if (!found) throw new Error("Plano de aula não encontrado.");
     return found;
@@ -39,7 +35,7 @@ export const PlanosAulaService = {
       };
     }
     const { data } = await api.post("/planosAula", { ...payload, turmaId });
-    return data.data;
+    return exigirItem<PlanoAula>(data, "criar o plano de aula");
   },
 
   async update(
@@ -54,10 +50,10 @@ export const PlanosAulaService = {
       ...payload,
       turmaId,
     });
-    return data.data;
+    return exigirItem<PlanoAula>(data, "salvar o plano de aula");
   },
 
-  async remove(turmaId: string, id: string): Promise<void> {
+  async remove(id: string): Promise<void> {
     if (IS_DEV_DATA) return;
     await api.delete(`/planosAula/${id}`);
   },

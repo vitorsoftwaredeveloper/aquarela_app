@@ -231,8 +231,6 @@ export function LoginScreen({
   );
 }
 
-/* ---------------- Sub-formulários (cada um com seu useForm) ---------------- */
-
 function LoginForm({
   onSubmit,
 }: {

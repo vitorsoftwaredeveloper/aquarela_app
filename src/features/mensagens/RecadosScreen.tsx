@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, CheckCheck, Paperclip, Send, Trash2 } from "lucide-react";
-import { Avatar, BackButton, Skeleton, UploadAnexo } from "@/components";
+import { Avatar, CabecalhoInterno, Skeleton, UploadAnexo } from "@/components";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import {
@@ -23,6 +23,7 @@ import {
 import { sortearCoresAvatar } from "@/types/crianca";
 import type { AnexoReferencia } from "@/types/anexo";
 import type { Mensagem } from "@/types/mensagem";
+import { primeiroNome } from "@/utils/nome";
 import styles from "./mensagens.module.css";
 
 function formatarHora(iso: string): string {
@@ -42,18 +43,10 @@ const ROTULO_PAPEL: Record<Mensagem["autorPapel"], string> = {
   responsavel: "Responsável",
 };
 
-function primeiroNome(nome: string): string {
-  const primeiraPalavra = nome
-    .replace(/^prof\.?\s*/i, "")
-    .trim()
-    .split(/\s+/)[0];
-  return primeiraPalavra ?? nome;
-}
-
 function nomeRemetente(mensagem: Mensagem): string {
   const nome = mensagem.autorNome || ROTULO_PAPEL[mensagem.autorPapel];
   return mensagem.autorPapel === "professor"
-    ? `Tia(o) ${primeiroNome(nome)}`
+    ? `Tia(o) ${primeiroNome(nome.replace(/^prof\.?\s*/i, ""))}`
     : primeiroNome(nome);
 }
 
@@ -279,18 +272,21 @@ export function RecadosScreen({ criancaId }: { criancaId: string }) {
     <div className={styles.tela}>
       <div className={styles.watermark} aria-hidden />
       {user?.role === "professor" ? (
-        <div className={styles.pushHeader}>
-          <BackButton onClick={() => router.back()} />
-          {c && (
-            <Avatar nome={c.nome} fotoUrl={c.fotoUrl} bg={avatarBg} size={34} />
-          )}
-          <div style={{ flex: 1 }}>
-            <div className={styles.pushTitle}>Recados</div>
-            <div className={styles.pushSub}>
-              {c?.nome ? `Sobre ${c.nome}` : carregandoCrianca}
-            </div>
-          </div>
-        </div>
+        <CabecalhoInterno
+          titulo="Recados"
+          sub={c?.nome ? `Sobre ${c.nome}` : carregandoCrianca}
+          figura={
+            c && (
+              <Avatar
+                nome={c.nome}
+                fotoUrl={c.fotoUrl}
+                bg={avatarBg}
+                size={34}
+              />
+            )
+          }
+          onVoltar={() => router.back()}
+        />
       ) : null}
 
       <div className={styles.lista} ref={listaRef}>

@@ -15,13 +15,17 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitle } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
 import { NotificationOnboarding } from "@/features/notificacoes/NotificationOnboarding";
-import { CriancasAdminService } from "@/services/criancasAdmin";
 import { FinanceiroAdminService } from "@/services/financeiroAdminService";
 import { ProfessoresService } from "@/services/professores";
 import { TurmasService } from "@/services/turmas";
-import { formatBRL } from "@/types/financeiro";
-import { ehAniversarioHoje } from "@/types/criancaCadastro";
+import {
+  ehAniversarioHoje,
+  type CriancaCadastro,
+} from "@/types/criancaCadastro";
+import { anoAtual, hojeISO } from "@/utils/data";
 import { podeVerFinanceiro } from "@/types/user";
+import { formatBRL } from "@/utils/moeda";
+import { CriancasService } from "@/services/criancas";
 import { ErrorState } from "../ListState";
 import { BalancoChart } from "./BalancoChart";
 import adminStyles from "../admin.module.css";
@@ -36,18 +40,22 @@ export function DashboardScreen() {
   );
 }
 
-function ehAniversarioNoMes(dataNascimento: string): boolean {
-  if (!dataNascimento) return false;
-  const mesAtual = String(new Date().getMonth() + 1).padStart(2, "0");
-  return dataNascimento.slice(5, 7) === mesAtual;
-}
+const mesAtualISO = () => hojeISO().slice(5, 7);
+
+const ehAniversarioNoMes = (dataNascimento?: string): boolean =>
+  dataNascimento?.slice(5, 7) === mesAtualISO();
+
+const nomesDosAniversariantes = (criancas: CriancaCadastro[]): string[] =>
+  criancas
+    .filter((c) => ehAniversarioHoje(c.dataNascimento))
+    .map((c) => c.nome);
 
 function DashboardEscola() {
   usePageTitle("Dashboard", "Visão geral da escola.");
 
   const { data, loading, error, reload } = useFetch(async () => {
     const [criancas, turmas, professores] = await Promise.all([
-      CriancasAdminService.list(),
+      CriancasService.listCadastros(),
       TurmasService.list(),
       ProfessoresService.list(),
     ]);
@@ -60,9 +68,7 @@ function DashboardEscola() {
       aniversariantesMes: criancas.filter((c) =>
         ehAniversarioNoMes(c.dataNascimento),
       ).length,
-      aniversariantes: criancas
-        .filter((c) => ehAniversarioHoje(c.dataNascimento))
-        .map((c) => c.nome),
+      aniversariantes: nomesDosAniversariantes(criancas),
     };
   });
 
@@ -147,26 +153,21 @@ function AniversarioCard({ nomes }: { nomes: string[] }) {
 function DashboardFinanceiro() {
   usePageTitle("Dashboard", "Visão geral do mês e dos últimos 12 meses.");
 
-  // `/financeiro/balanco` não devolve inadimplentes/crianças ativas/turmas —
-  // esses contadores vêm de endpoints dedicados, não do resumo do balanço.
   const { data, loading, error, reload } = useFetch(async () => {
-    const [balanco, inadimplentes, criancas, turmas] = await Promise.all([
-      FinanceiroAdminService.getBalanco(),
+    const [meses, inadimplentes, criancas, turmas] = await Promise.all([
+      FinanceiroAdminService.getBalanco(anoAtual()),
       FinanceiroAdminService.getInadimplentes(),
-      CriancasAdminService.list(),
+      CriancasService.listCadastros(),
       TurmasService.list(),
     ]);
+    const mesAtual = meses.find((m) => m.mes === Number(mesAtualISO()));
     return {
-      ...balanco,
-      resumo: {
-        ...balanco.resumo,
-        inadimplentes: inadimplentes.length,
-        criancasAtivas: criancas.length,
-        turmas: turmas.length,
-      },
-      aniversariantes: criancas
-        .filter((c) => ehAniversarioHoje(c.dataNascimento))
-        .map((c) => c.nome),
+      entradas: mesAtual?.entradas ?? 0,
+      despesas: mesAtual?.despesas ?? 0,
+      inadimplentes: inadimplentes.length,
+      criancasAtivas: criancas.length,
+      turmas: turmas.length,
+      aniversariantes: nomesDosAniversariantes(criancas),
     };
   });
 
@@ -187,7 +188,7 @@ function DashboardFinanceiro() {
           <div className={styles.kpiRow}>
             <Kpi
               label="Entradas do mês"
-              value={formatBRL(data.resumo.entradasMes)}
+              value={formatBRL(data.entradas)}
               icon={<TrendingUp size={16} />}
               bg="var(--r-grass)"
               fg="var(--r-ink)"
@@ -195,7 +196,7 @@ function DashboardFinanceiro() {
             />
             <Kpi
               label="Despesas do mês"
-              value={formatBRL(data.resumo.despesasMes)}
+              value={formatBRL(data.despesas)}
               icon={<TrendingDown size={16} />}
               bg="var(--r-sun)"
               fg="var(--r-ink)"
@@ -203,9 +204,7 @@ function DashboardFinanceiro() {
             />
             <Kpi
               label="Saldo do mês"
-              value={formatBRL(
-                data.resumo.entradasMes - data.resumo.despesasMes,
-              )}
+              value={formatBRL(data.entradas - data.despesas)}
               icon={<Wallet size={16} />}
               bg="var(--r-sky)"
               fg="var(--r-ink)"
@@ -213,11 +212,11 @@ function DashboardFinanceiro() {
             />
             <Kpi
               label="Inadimplentes"
-              value={String(data.resumo.inadimplentes)}
+              value={String(data.inadimplentes)}
               icon={<TriangleAlert size={16} />}
               bg="var(--r-care)"
               fg="var(--r-board)"
-              foot={`${data.resumo.criancasAtivas} crianças ativas · ${data.resumo.turmas} turmas`}
+              foot={`${data.criancasAtivas} crianças ativas · ${data.turmas} turmas`}
             />
           </div>
 

@@ -15,7 +15,7 @@ import { storage } from "@/storage/localStorage";
 import { sortearCoresAvatar, type Crianca } from "@/types/crianca";
 
 /** Resumo de inadimplência entre todos os filhos — Épico J (COB-09). */
-export interface InadimplenciaResumo {
+interface InadimplenciaResumo {
   inadimplente: boolean;
   desde?: string;
   valorTotal: number;
@@ -44,7 +44,6 @@ const ResponsavelContext = createContext<ResponsavelContextValue>(
 
 const ACTIVE_KEY = "responsavel:activeChild";
 
-/** Carrega os filhos do responsável e mantém o filho selecionado (troca de criança). */
 export function ResponsavelProvider({
   children,
 }: {
@@ -89,7 +88,9 @@ export function ResponsavelProvider({
     // Um filho por chamada, em paralelo — família pequena, cabe numa tab bar
     // que envolve toda navegação e não pode reconsultar a cada troca de tela.
     Promise.all(
-      criancas.map((crianca) => FinanceiroService.listMensalidades(crianca._id)),
+      criancas.map((crianca) =>
+        FinanceiroService.listMensalidades(crianca._id),
+      ),
     )
       .then((listas) => {
         if (cancelled) return;

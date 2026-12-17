@@ -9,14 +9,16 @@ import {
   History,
   TriangleAlert,
 } from "lucide-react";
-import { Skeleton } from "@/components";
+import { EstadoDaTela, Skeleton } from "@/components";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitle } from "@/contexts/PageTitleContext";
 import { useResponsavel } from "@/contexts/ResponsavelContext";
 import { useFetch } from "@/hooks/useFetch";
 import { AgendaService } from "@/services/agendaService";
-import { formatBRL } from "@/types/financeiro";
 import { NotificationOnboarding } from "@/features/notificacoes/NotificationOnboarding";
+import { formatarDiaDoInstante } from "@/utils/data";
+import { formatBRL } from "@/utils/moeda";
+import { AvisosService } from "@/services/avisos";
 import { AGENDA_VISUAL } from "./agendaVisual";
 import styles from "./responsavel.module.css";
 
@@ -61,10 +63,9 @@ export function InicioScreen() {
 
   if (!active) {
     return (
-      <div className={styles.state}>
-        <span className={styles.emptyBadge}>Sem filhos vinculados</span>
-        <p>Nenhuma criança vinculada a esta conta ainda.</p>
-      </div>
+      <EstadoDaTela selo="Sem filhos vinculados">
+        Nenhuma criança vinculada a esta conta ainda.
+      </EstadoDaTela>
     );
   }
 
@@ -82,7 +83,7 @@ export function InicioScreen() {
             </div>
             <div className={styles.inadimplenteText}>
               {inadimplencia.desde &&
-                `Desde ${new Date(inadimplencia.desde).toLocaleDateString("pt-BR")} · `}
+                `Desde ${formatarDiaDoInstante(inadimplencia.desde)} · `}
               Total: {formatBRL(inadimplencia.valorTotal)}
             </div>
           </div>
@@ -97,7 +98,7 @@ export function InicioScreen() {
 }
 
 function Avisos() {
-  const { data, loading } = useFetch(() => AgendaService.getAvisos());
+  const { data, loading } = useFetch(() => AvisosService.list());
   const avisos = data ?? [];
 
   if (loading) {

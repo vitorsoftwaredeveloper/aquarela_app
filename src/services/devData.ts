@@ -3,42 +3,23 @@
  * (sem Cognito nem API). Permitem navegar as telas antes do backend existir.
  * Nada aqui vai para produção assim que a API for configurada.
  */
+import { anoAtual, MESES, MESES_CURTO } from "@/utils/data";
 import type { Crianca } from "@/types/crianca";
-import type {
-  AgendaDia,
-  Aviso,
-  FrequenciaResumo,
-  HistoricoDia,
-} from "@/types/agenda";
+import type { AgendaDia, FrequenciaResumo, HistoricoDia } from "@/types/agenda";
+import type { Aviso } from "@/types/aviso";
 import type { Mensalidade } from "@/types/financeiro";
 import type { Turma } from "@/types/turma";
 import type { CriancaCadastro } from "@/types/criancaCadastro";
 import type { PlanoAula } from "@/types/planoAula";
 import type { Evento } from "@/types/evento";
 import type {
-  Balanco,
+  BalancoMes,
   Despesa,
   Inadimplente,
   RelatorioAnual,
 } from "@/types/financeiroAdmin";
 
-const MESES_CURTO = [
-  "Jan",
-  "Fev",
-  "Mar",
-  "Abr",
-  "Mai",
-  "Jun",
-  "Jul",
-  "Ago",
-  "Set",
-  "Out",
-  "Nov",
-  "Dez",
-];
-
-/** 12 meses de entradas × despesas para o gráfico do dashboard. */
-export function devBalanco(): Balanco {
+export function devBalanco(): BalancoMes[] {
   const entradasBase = [
     38200, 39800, 41100, 40500, 42800, 43600, 42300, 44100, 45200, 44800, 46300,
     47100,
@@ -47,23 +28,13 @@ export function devBalanco(): Balanco {
     17400, 18100, 17900, 19200, 18600, 19800, 18900, 20100, 19400, 21000, 20300,
     21600,
   ];
-  const meses = MESES_CURTO.map((mesLabel, i) => ({
-    ano: 2026,
+  return MESES_CURTO.map((mesLabel, i) => ({
+    ano: anoAtual(),
     mes: i + 1,
     mesLabel,
     entradas: entradasBase[i],
     despesas: despesasBase[i],
   }));
-  return {
-    resumo: {
-      entradasMes: 42300,
-      despesasMes: 18900,
-      inadimplentes: 4,
-      criancasAtivas: 58,
-      turmas: 6,
-    },
-    meses,
-  };
 }
 
 export const devInadimplentes: Inadimplente[] = [
@@ -178,7 +149,7 @@ export function devRelatorioAnual(ano: number): RelatorioAnual {
   return {
     ano,
     consolidadoEm: `${ano}-12-31T23:59:00.000Z`,
-    origem: ano < new Date().getFullYear() ? "consolidado" : "calculado",
+    origem: ano < anoAtual() ? "consolidado" : "calculado",
     anosDisponiveis: [ano + 1, ano, ano - 1].sort((a, b) => b - a),
     totais: {
       pagamentos: totalPagamentos,
@@ -320,34 +291,7 @@ export const devCriancasCadastro: CriancaCadastro[] = [
   },
 ];
 
-export const devCriancas: Crianca[] = [
-  {
-    _id: "c-lorena",
-    nome: "Lorena Souza",
-    cpf: "39053344705",
-    iniciais: "LS",
-    avatarBg: "#F6D9C0",
-    turmaId: "t-girassol",
-    turmaNome: "Girassol",
-    idadeLabel: "3 anos",
-    sub: "Turma Girassol · 3 anos",
-    cuidados: {
-      alergias: ["amendoim"],
-      medicacoes: ["09h Dipirona (se febre)"],
-    },
-    consentimentoImagem: { aceito: true, aceitoEm: "2026-03-10T13:00:00Z" },
-  },
-  {
-    _id: "c-theo",
-    nome: "Theo Souza",
-    iniciais: "TS",
-    avatarBg: "#CDE7F5",
-    turmaId: "t-sol",
-    turmaNome: "Sol",
-    idadeLabel: "5 anos",
-    sub: "Turma Sol · 5 anos",
-  },
-];
+export const devCriancas: Crianca[] = devCriancasCadastro;
 
 export const devEventos: Evento[] = [
   {
@@ -550,19 +494,10 @@ export const devFrequenciaByChild: Record<string, FrequenciaResumo> = {
   "c-theo": { presente: 15, falta: 0, atrasado: 1, total: 16 },
 };
 
-const MESES = [
-  ["Janeiro", "Jan"],
-  ["Fevereiro", "Fev"],
-  ["Março", "Mar"],
-  ["Abril", "Abr"],
-  ["Maio", "Mai"],
-  ["Junho", "Jun"],
-  ["Julho", "Jul"],
-];
-
 export function devMensalidades(criancaId: string): Mensalidade[] {
   const valor = criancaId === "c-lorena" ? 1490 : 890;
-  return MESES.map(([mesLabel, mesShort], i) => {
+  return MESES.slice(0, 7).map((mesLabel, i) => {
+    const mesShort = MESES_CURTO[i];
     const mes = i + 1;
     let status: Mensalidade["status"] = "pago";
     if (mes === 6) status = "atrasado";

@@ -16,10 +16,9 @@ import {
 import { IS_AUTH_CONFIGURED, IS_DEV_DATA } from "@/config/env";
 import { api } from "@/services/api";
 import { storage } from "@/storage/localStorage";
-import type { AppUser, Role } from "@/types/user";
+import { ROLES, type AppUser, type Role } from "@/types/user";
 
-/** Resultado normalizado de um passo de autenticação. */
-export type AuthStep =
+type AuthStep =
   { done: true } | { done: false; challenge: "NEW_PASSWORD" | "UNSUPPORTED" };
 
 interface AuthContextData {
@@ -42,8 +41,6 @@ interface AuthContextData {
 
 const AuthContext = createContext<AuthContextData>({} as AuthContextData);
 
-const VALID_ROLES: Role[] = ["admin", "coordenacao", "professor", "responsavel"];
-
 const DEV_SESSION_KEY = "devSession";
 
 /** Usuário fictício para preview local por papel (só em isDevMode). */
@@ -60,7 +57,7 @@ function devUser(role: Role): AppUser {
 /** Extrai o papel a partir do claim `cognito:groups` do idToken. */
 function roleFromSession(groups: unknown): Role | null {
   if (!Array.isArray(groups)) return null;
-  return (groups.find((g) => VALID_ROLES.includes(g as Role)) as Role) ?? null;
+  return (groups.find((g) => ROLES.includes(g as Role)) as Role) ?? null;
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {

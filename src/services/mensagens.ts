@@ -1,33 +1,20 @@
 import { api } from "./api";
 import { IS_DEV_DATA } from "@/config/env";
-import { unwrapItem, unwrapList } from "./unwrap";
-import type { AnexoReferencia } from "@/types/anexo";
-import type { AnexoMensagem, Mensagem } from "@/types/mensagem";
+import { exigirItem, unwrapList } from "./unwrap";
+import type { AnexoComUrl, AnexoReferencia } from "@/types/anexo";
+import type { Mensagem } from "@/types/mensagem";
 
-interface MensagemRaw {
+type MensagemRaw = Omit<Mensagem, "id" | "status" | "anexos"> & {
   _id: string;
-  criancaId: string;
-  autorId: string;
-  autorNome: string;
-  autorPapel: "professor" | "responsavel";
-  corpo: string;
-  anexos?: AnexoMensagem[];
-  createdAt: string;
-}
+  anexos?: AnexoComUrl[];
+};
 
-function normalize(raw: MensagemRaw): Mensagem {
-  return {
-    id: raw._id,
-    criancaId: raw.criancaId,
-    autorId: raw.autorId,
-    autorNome: raw.autorNome,
-    autorPapel: raw.autorPapel,
-    corpo: raw.corpo,
-    anexos: raw.anexos ?? [],
-    createdAt: raw.createdAt,
-    status: "enviada",
-  };
-}
+const toMensagem = ({ _id, anexos, ...campos }: MensagemRaw): Mensagem => ({
+  ...campos,
+  id: _id,
+  anexos: anexos ?? [],
+  status: "enviada",
+});
 
 export const MensagensService = {
   async listar(
@@ -39,7 +26,7 @@ export const MensagensService = {
     const { data } = await api.get("/mensagens", {
       params: { criancaId, antesDe, desde },
     });
-    return unwrapList<MensagemRaw>(data).map(normalize);
+    return unwrapList<MensagemRaw>(data).map(toMensagem);
   },
 
   async enviar(
@@ -48,9 +35,7 @@ export const MensagensService = {
     anexos?: AnexoReferencia[],
   ): Promise<Mensagem> {
     const { data } = await api.post("/mensagens", { criancaId, corpo, anexos });
-    const raw = unwrapItem<MensagemRaw>(data);
-    if (!raw) throw new Error("Resposta inválida ao enviar o recado.");
-    return normalize(raw);
+    return toMensagem(exigirItem<MensagemRaw>(data, "enviar o recado"));
   },
 
   async remover(id: string): Promise<void> {

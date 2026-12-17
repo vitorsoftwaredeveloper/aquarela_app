@@ -3,24 +3,28 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { AlertCircle, Megaphone, Pencil, Plus, Trash2 } from "lucide-react";
+import { Megaphone } from "lucide-react";
 import {
   Badge,
-  Button,
+  ConfirmarAcao,
   Input,
+  MensagemErro,
   Modal,
   Select,
   Textarea,
-  Tooltip,
 } from "@/components";
 import { usePageTitle } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
-import { AvisosAdminService } from "@/services/avisosAdminService";
-import { TurmasService } from "@/services/turmas";
-import { getApiErrorMessage } from "@/services/apiError";
 import { avisoSchema, type AvisoFormData } from "@/schemas/aviso";
-import type { Aviso } from "@/types/agenda";
-import { EmptyState, ErrorState, TableSkeleton } from "../ListState";
+import { getApiErrorMessage } from "@/services/apiError";
+import { AvisosService } from "@/services/avisos";
+import { TurmasService } from "@/services/turmas";
+import type { Aviso } from "@/types/aviso";
+import type { Turma } from "@/types/turma";
+import { AcoesDaLinha } from "../AcoesDaLinha";
+import { FormAcoes } from "../FormAcoes";
+import { AcoesDaPagina, BotaoAdicionar, Listagem } from "../ListState";
+import { useCrud } from "../useCrud";
 import styles from "../admin.module.css";
 
 export function AvisosScreen() {
@@ -29,182 +33,82 @@ export function AvisosScreen() {
     "Mural de recados para os responsáveis — geral ou por turma.",
   );
 
-  const { data, loading, error, reload } = useFetch(() =>
-    AvisosAdminService.list(),
-  );
-  const { data: turmasData } = useFetch(() => TurmasService.list());
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<Aviso | null>(null);
-  const [deleting, setDeleting] = useState<Aviso | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const avisos = useFetch(() => AvisosService.list());
+  const turmas = useFetch(() => TurmasService.list()).data ?? [];
+  const crud = useCrud<Aviso>();
 
-  const avisos = data ?? [];
-  const turmas = turmasData ?? [];
-  const turmaNome = (turmaId?: string) =>
+  const destino = (turmaId?: string) =>
     turmaId
       ? (turmas.find((t) => t._id === turmaId)?.nome ?? "Turma removida")
-      : null;
-
-  function openCreate() {
-    setEditing(null);
-    setFormOpen(true);
-  }
-  function openEdit(a: Aviso) {
-    setEditing(a);
-    setFormOpen(true);
-  }
-
-  async function confirmDelete() {
-    if (!deleting) return;
-    setBusy(true);
-    setActionError(null);
-    try {
-      await AvisosAdminService.remove(deleting.id);
-      setDeleting(null);
-      reload();
-    } catch (err) {
-      setActionError(getApiErrorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  }
+      : "Todas as turmas";
 
   return (
     <div className={styles.page}>
-      <div className={styles.pageHead}>
-        <div className={styles.pageHeadActions}>
-          <Button onClick={openCreate}>
-            <Plus size={18} />
-            Adicionar
-          </Button>
-        </div>
-      </div>
+      <AcoesDaPagina>
+        <BotaoAdicionar onClick={crud.adicionar} />
+      </AcoesDaPagina>
 
-      <div className={styles.card}>
-        {loading ? (
-          <TableSkeleton columns={4} />
-        ) : error ? (
-          <ErrorState message={error} onRetry={reload} />
-        ) : avisos.length === 0 ? (
-          <EmptyState
-            icon={<Megaphone size={24} />}
-            title="Nenhum aviso publicado"
-            text="Publique recados ou eventos para os responsáveis."
-            action={
-              <Button size="sm" onClick={openCreate}>
-                <Plus size={16} />
-                Adicionar
-              </Button>
-            }
-          />
-        ) : (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Título</th>
-                  <th>Turma</th>
-                  <th>Publicado</th>
-                  <th aria-label="Ações" />
-                </tr>
-              </thead>
-              <tbody>
-                {avisos.map((a) => (
-                  <tr key={a.id}>
-                    <td>
-                      <div className={styles.cellName}>{a.titulo}</div>
-                      <div className={styles.cellSub}>{a.corpo}</div>
-                    </td>
-                    <td>
-                      <Badge tone={a.turmaId ? "info" : "neutral"}>
-                        {turmaNome(a.turmaId) ?? "Todas as turmas"}
-                      </Badge>
-                    </td>
-                    <td>{a.dataLabel}</td>
-                    <td>
-                      <div className={styles.rowActions}>
-                        <Tooltip label="Editar">
-                          <button
-                            className={styles.iconBtn}
-                            onClick={() => openEdit(a)}
-                            aria-label={`Editar ${a.titulo}`}
-                          >
-                            <Pencil size={16} />
-                          </button>
-                        </Tooltip>
-                        <Tooltip label="Remover">
-                          <button
-                            className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
-                            onClick={() => {
-                              setActionError(null);
-                              setDeleting(a);
-                            }}
-                            aria-label={`Remover ${a.titulo}`}
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </Tooltip>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      <Listagem
+        consulta={avisos}
+        itens={avisos.data ?? []}
+        colunas={["Título", "Turma", "Publicado"]}
+        vazia={{
+          icon: <Megaphone size={24} />,
+          title: "Nenhum aviso publicado",
+          text: "Publique recados ou eventos para os responsáveis.",
+          onAdicionar: crud.adicionar,
+        }}
+        linha={(a) => (
+          <tr key={a.id}>
+            <td>
+              <div className={styles.cellName}>{a.titulo}</div>
+              <div className={styles.cellSub}>{a.corpo}</div>
+            </td>
+            <td>
+              <Badge tone={a.turmaId ? "info" : "neutral"}>
+                {destino(a.turmaId)}
+              </Badge>
+            </td>
+            <td>{a.dataLabel}</td>
+            <td>
+              <AcoesDaLinha
+                nome={a.titulo}
+                onEditar={() => crud.editar(a)}
+                onRemover={() => crud.pedirRemocao(a)}
+              />
+            </td>
+          </tr>
         )}
-      </div>
+      />
 
       <Modal
-        open={formOpen}
-        onClose={() => setFormOpen(false)}
-        title={editing ? "Editar aviso" : "Novo aviso"}
+        open={crud.formAberto}
+        onClose={crud.fecharForm}
+        title={crud.editando ? "Editar aviso" : "Novo aviso"}
       >
         <AvisoForm
-          key={editing?.id ?? "new"}
-          editing={editing}
+          editing={crud.editando}
           turmas={turmas}
-          onCancel={() => setFormOpen(false)}
+          onCancel={crud.fecharForm}
           onSaved={() => {
-            setFormOpen(false);
-            reload();
+            crud.fecharForm();
+            avisos.reload();
           }}
         />
       </Modal>
 
-      <Modal
-        open={!!deleting}
-        onClose={() => setDeleting(null)}
-        title="Remover"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setDeleting(null)}>
-              Cancelar
-            </Button>
-            <Button onClick={confirmDelete} disabled={busy}>
-              {busy ? "Removendo…" : "Remover"}
-            </Button>
-          </>
-        }
+      <ConfirmarAcao
+        open={!!crud.removendo}
+        onClose={crud.fecharRemocao}
+        onConfirm={async () => {
+          if (!crud.removendo) return;
+          await AvisosService.remove(crud.removendo.id);
+          avisos.reload();
+        }}
       >
-        <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--text-soft)" }}>
-          Remover <b>{deleting?.titulo}</b>? Deixa de aparecer para os
-          responsáveis.
-        </p>
-        {actionError && (
-          <div
-            style={{
-              display: "flex",
-              gap: 8,
-              marginTop: 14,
-              color: "var(--color-danger-strong)",
-              fontSize: 13,
-            }}
-          >
-            <AlertCircle size={17} /> <span>{actionError}</span>
-          </div>
-        )}
-      </Modal>
+        Remover <b>{crud.removendo?.titulo}</b>? Deixa de aparecer para os
+        responsáveis.
+      </ConfirmarAcao>
     </div>
   );
 }
@@ -216,7 +120,7 @@ function AvisoForm({
   onSaved,
 }: {
   editing: Aviso | null;
-  turmas: { _id: string; nome: string }[];
+  turmas: Turma[];
   onCancel: () => void;
   onSaved: () => void;
 }) {
@@ -237,11 +141,9 @@ function AvisoForm({
   async function onSubmit(values: AvisoFormData) {
     setSubmitError(null);
     try {
-      if (editing) {
-        await AvisosAdminService.update(editing.id, values);
-      } else {
-        await AvisosAdminService.create(values);
-      }
+      await (editing
+        ? AvisosService.update(editing.id, values)
+        : AvisosService.create(values));
       onSaved();
     } catch (err) {
       setSubmitError(getApiErrorMessage(err));
@@ -250,19 +152,7 @@ function AvisoForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-      {submitError && (
-        <div
-          style={{
-            display: "flex",
-            gap: 8,
-            color: "var(--color-danger-strong)",
-            fontSize: 13,
-          }}
-          role="alert"
-        >
-          <AlertCircle size={17} /> <span>{submitError}</span>
-        </div>
-      )}
+      <MensagemErro mensagem={submitError} />
       <Input
         label="Título"
         placeholder="Ex.: Reunião de pais"
@@ -282,21 +172,11 @@ function AvisoForm({
         error={errors.turmaId?.message}
         {...register("turmaId")}
       />
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "flex-end",
-          gap: 10,
-          marginTop: 6,
-        }}
-      >
-        <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancelar
-        </Button>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Salvando…" : editing ? "Salvar" : "Publicar"}
-        </Button>
-      </div>
+      <FormAcoes
+        rotulo={editing ? "Salvar" : "Publicar"}
+        enviando={isSubmitting}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

@@ -1,16 +1,10 @@
 import * as yup from "yup";
-import { dataBrParaIso } from "@/utils/dataBr";
+import { dataBr, titulo } from "./campos";
 
 export const eventoSchema = yup.object({
-  titulo: yup
-    .string()
-    .required("Informe o título")
-    .min(3, "Título muito curto"),
+  titulo: titulo(),
   descricao: yup.string().optional(),
-  data: yup
-    .string()
-    .required("Informe a data")
-    .test("formato", "Data inválida (dd/mm/aaaa)", (v) => !!dataBrParaIso(v ?? "")),
+  data: dataBr(),
 });
 
 export type EventoFormData = yup.InferType<typeof eventoSchema>;

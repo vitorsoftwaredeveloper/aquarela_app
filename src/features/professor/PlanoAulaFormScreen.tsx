@@ -5,13 +5,17 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AlertCircle } from "lucide-react";
-import { BackButton, Skeleton } from "@/components";
-import { useHideTopbar, useWideContent } from "@/contexts/PageTitleContext";
-import { TagInput } from "@/features/admin/criancas/TagInput";
+import {
+  CabecalhoInterno,
+  EstadoDaTela,
+  Skeleton,
+  TagInput,
+} from "@/components";
+import { useTelaInterna } from "@/contexts/PageTitleContext";
 import { PlanosAulaService } from "@/services/planosAula";
 import { getApiErrorMessage } from "@/services/apiError";
 import { planoAulaSchema, type PlanoAulaFormData } from "@/schemas/planoAula";
-import { dataBrParaIso, isoParaDataBr, maskDataBr } from "@/utils/dataBr";
+import { maskDataBr, dataBrParaIso, isoParaDataBr } from "@/utils/data";
 import styles from "./professor.module.css";
 
 const VAZIO: PlanoAulaFormData = {
@@ -29,8 +33,7 @@ export function PlanoAulaFormScreen({
   turmaId: string;
   planoId?: string;
 }) {
-  useHideTopbar();
-  useWideContent();
+  useTelaInterna();
   const router = useRouter();
   const isEdit = !!planoId;
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -95,12 +98,10 @@ export function PlanoAulaFormScreen({
 
   return (
     <div>
-      <div className={styles.topRow}>
-        <BackButton onClick={voltar} />
-        <span className={styles.pushTitle}>
-          {isEdit ? "Editar plano de aula" : "Novo plano de aula"}
-        </span>
-      </div>
+      <CabecalhoInterno
+        titulo={isEdit ? "Editar plano de aula" : "Novo plano de aula"}
+        onVoltar={voltar}
+      />
 
       {loading ? (
         <div className={styles.form} role="status" aria-label="Carregando…">
@@ -115,10 +116,7 @@ export function PlanoAulaFormScreen({
           </div>
         </div>
       ) : loadError ? (
-        <div className={styles.state}>
-          <span className={styles.emptyBadge}>Erro</span>
-          <p>{loadError}</p>
-        </div>
+        <EstadoDaTela selo="Erro">{loadError}</EstadoDaTela>
       ) : (
         <form
           className={`${styles.form} ${styles.formDesk}`}

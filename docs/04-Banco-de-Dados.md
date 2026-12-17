@@ -67,7 +67,7 @@ Perfil de app espelhando o Cognito.
     cuidadosEspeciais?: string,
     observacoes?: string
   },
-  financeiro: { planoId?: ObjectId, valorMensalidade: number, diaVencimento: number },
+  financeiro: { planoId?: string, valorMensalidade: number, diaVencimento: number },
   consentimentoLgpd: { aceito: boolean, aceitoEm: Date },  // QA-03
   auditoria: [{ usuarioId: ObjectId, alteradoEm: Date, campos: [string] }],  // CAD-09
   createdAt, updatedAt

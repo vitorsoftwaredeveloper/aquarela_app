@@ -14,7 +14,6 @@ interface PageTitleValue {
   title: string;
   subtitle?: string;
   hideTopbar?: boolean;
-  hideTopbarDesktop?: boolean;
   wide?: boolean;
   fixedHeight?: boolean;
 }
@@ -54,67 +53,37 @@ export function PageTitleProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function usePageTitleValue(): PageTitleValue {
-  const ctx = useContext(PageTitleContext);
-  return {
-    title: ctx?.title ?? "",
-    subtitle: ctx?.subtitle,
-    hideTopbar: ctx?.hideTopbar,
-    hideTopbarDesktop: ctx?.hideTopbarDesktop,
-    wide: ctx?.wide,
-    fixedHeight: ctx?.fixedHeight,
-  };
+  return useContext(PageTitleContext) ?? { title: "" };
 }
 
 export function usePageTitle(title: string, subtitle?: string) {
-  const ctx = useContext(PageTitleContext);
-  const patchPageTitle = ctx?.patchPageTitle;
+  const patchPageTitle = useContext(PageTitleContext)?.patchPageTitle;
 
   useEffect(() => {
     patchPageTitle?.({ title, subtitle });
   }, [patchPageTitle, title, subtitle]);
 }
 
-/** Telas de drill-down (fora do menu lateral) chamam isso pra esconder o
- * header do shell (hamburguer/logo/tema) e usar só o próprio pushHeader.
- * `enabled` permite telas compartilhadas decidirem em tempo de render
- * (ex.: mesma tela é root para um papel e drill-down para outro). */
-export function useHideTopbar(enabled = true) {
-  const ctx = useContext(PageTitleContext);
-  const patchPageTitle = ctx?.patchPageTitle;
+function useOpcaoDaPagina(
+  opcao: "hideTopbar" | "wide" | "fixedHeight",
+  enabled = true,
+) {
+  const patchPageTitle = useContext(PageTitleContext)?.patchPageTitle;
 
   useEffect(() => {
-    if (!enabled) return;
-    patchPageTitle?.({ hideTopbar: true });
-    return () => patchPageTitle?.({ hideTopbar: false });
-  }, [patchPageTitle, enabled]);
+    patchPageTitle?.({ [opcao]: enabled });
+    return () => patchPageTitle?.({ [opcao]: false });
+  }, [patchPageTitle, opcao, enabled]);
 }
 
-export function useHideTopbarOnDesktop(enabled = true) {
-  const ctx = useContext(PageTitleContext);
-  const patchPageTitle = ctx?.patchPageTitle;
+export const useHideTopbar = (enabled?: boolean) =>
+  useOpcaoDaPagina("hideTopbar", enabled);
 
-  useEffect(() => {
-    patchPageTitle?.({ hideTopbarDesktop: enabled });
-    return () => patchPageTitle?.({ hideTopbarDesktop: false });
-  }, [patchPageTitle, enabled]);
-}
+export const useWideContent = () => useOpcaoDaPagina("wide");
 
-export function useFixedHeightContent(enabled = true) {
-  const ctx = useContext(PageTitleContext);
-  const patchPageTitle = ctx?.patchPageTitle;
+export const useFixedHeightContent = () => useOpcaoDaPagina("fixedHeight");
 
-  useEffect(() => {
-    patchPageTitle?.({ fixedHeight: enabled });
-    return () => patchPageTitle?.({ fixedHeight: false });
-  }, [patchPageTitle, enabled]);
-}
-
-export function useWideContent(enabled = true) {
-  const ctx = useContext(PageTitleContext);
-  const patchPageTitle = ctx?.patchPageTitle;
-
-  useEffect(() => {
-    patchPageTitle?.({ wide: enabled });
-    return () => patchPageTitle?.({ wide: false });
-  }, [patchPageTitle, enabled]);
+export function useTelaInterna() {
+  useHideTopbar();
+  useWideContent();
 }

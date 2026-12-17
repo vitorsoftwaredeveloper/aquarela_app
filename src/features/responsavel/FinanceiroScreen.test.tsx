@@ -33,9 +33,6 @@ vi.mock("@/config/env", () => ({
 const active: Crianca = {
   _id: "c1",
   nome: "Ana",
-  iniciais: "A",
-  avatarBg: "#fff",
-  sub: "Turma Girassol · 3 anos",
 };
 
 const mensalidadeAberta: Mensalidade = {

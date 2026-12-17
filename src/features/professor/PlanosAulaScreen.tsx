@@ -11,27 +11,33 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { BackButton, Modal, Select, Skeleton } from "@/components";
-import { useHideTopbar, useWideContent } from "@/contexts/PageTitleContext";
+import {
+  CabecalhoInterno,
+  EstadoDaTela,
+  Modal,
+  Select,
+  Skeleton,
+  MensagemErro,
+} from "@/components";
+import { useTelaInterna } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
 import { PlanosAulaService } from "@/services/planosAula";
 import { ProfessorService } from "@/services/professorService";
-import { getApiErrorMessage } from "@/services/apiError";
+import { useAcao } from "@/hooks/useAcao";
 import type { PlanoAula } from "@/types/planoAula";
+import { formatarDia } from "@/utils/data";
 import styles from "./professor.module.css";
 
-function formatData(iso: string): string {
-  const d = new Date(`${iso.slice(0, 10)}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return iso;
-  const dia = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
-  const semana = d.toLocaleDateString("pt-BR", { weekday: "short" });
-  return `${dia.replace(".", "")} · ${semana.replace(".", "").replace(/^\w/, (c) => c.toUpperCase())}`;
+const semPonto = (texto: string): string => texto.replace(".", "");
+
+function rotuloDaData(iso: string): string {
+  const dia = semPonto(formatarDia(iso, { day: "2-digit", month: "short" }));
+  const semana = semPonto(formatarDia(iso, { weekday: "short" }));
+  return `${dia} · ${semana.replace(/^\w/, (c) => c.toUpperCase())}`;
 }
 
-/** PED-02 · Planos de aula (professor) — CRUD por turma. */
 export function PlanosAulaScreen({ turmaId }: { turmaId: string }) {
-  useHideTopbar();
-  useWideContent();
+  useTelaInterna();
   const router = useRouter();
   const { data, loading, error, reload } = useFetch(
     () => PlanosAulaService.list(turmaId),
@@ -40,13 +46,11 @@ export function PlanosAulaScreen({ turmaId }: { turmaId: string }) {
   const planos = data ?? [];
 
   const [deleting, setDeleting] = useState<PlanoAula | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const remocao = useAcao();
 
   const [duplicating, setDuplicating] = useState<PlanoAula | null>(null);
   const [destinoTurmaId, setDestinoTurmaId] = useState("");
-  const [duplicateBusy, setDuplicateBusy] = useState(false);
-  const [duplicateError, setDuplicateError] = useState<string | null>(null);
+  const duplicacao = useAcao();
   const { data: turmasData } = useFetch(() =>
     ProfessorService.listMinhasTurmas(),
   );
@@ -56,59 +60,37 @@ export function PlanosAulaScreen({ turmaId }: { turmaId: string }) {
   );
   const turmaAtual = turmasData?.find((t) => t._id === turmaId);
 
-  async function confirmDelete() {
-    if (!deleting) return;
-    setBusy(true);
-    setDeleteError(null);
-    try {
-      await PlanosAulaService.remove(turmaId, deleting._id);
-      setDeleting(null);
-      reload();
-    } catch (err) {
-      setDeleteError(getApiErrorMessage(err));
-    } finally {
-      setBusy(false);
-    }
+  async function confirmDelete(plano: PlanoAula) {
+    await PlanosAulaService.remove(plano._id);
+    setDeleting(null);
+    reload();
   }
 
   function abrirDuplicar(plano: PlanoAula) {
-    setDuplicateError(null);
+    duplicacao.limparErro();
     setDestinoTurmaId("");
     setDuplicating(plano);
   }
 
-  async function confirmDuplicate() {
-    if (!duplicating || !destinoTurmaId) return;
-    setDuplicateBusy(true);
-    setDuplicateError(null);
-    try {
-      await PlanosAulaService.create(destinoTurmaId, {
-        titulo: duplicating.titulo,
-        descricao: duplicating.descricao,
-        data: duplicating.data.slice(0, 10),
-        objetivos: duplicating.objetivos,
-        materiais: duplicating.materiais,
-      });
-      setDuplicating(null);
-      router.push(`/professor/turmas/${destinoTurmaId}/planos-aula`);
-    } catch (err) {
-      setDuplicateError(getApiErrorMessage(err));
-    } finally {
-      setDuplicateBusy(false);
-    }
+  async function confirmDuplicate(plano: PlanoAula) {
+    await PlanosAulaService.create(destinoTurmaId, {
+      titulo: plano.titulo,
+      descricao: plano.descricao,
+      data: plano.data.slice(0, 10),
+      objetivos: plano.objetivos,
+      materiais: plano.materiais,
+    });
+    setDuplicating(null);
+    router.push(`/professor/turmas/${destinoTurmaId}/planos-aula`);
   }
 
   return (
     <div>
-      <div className={styles.topRow}>
-        <BackButton onClick={() => router.push("/professor/planos-aula")} />
-        <div className={styles.pushTitleWrap}>
-          <span className={styles.pushTitle}>Planos de aula</span>
-          <span className={styles.pushSub}>
-            {turmaAtual?.nome ?? "Turma"}
-          </span>
-        </div>
-      </div>
+      <CabecalhoInterno
+        titulo="Planos de aula"
+        sub={turmaAtual?.nome ?? "Turma"}
+        onVoltar={() => router.push("/professor/planos-aula")}
+      />
 
       <button
         className={styles.novoPlanoBtn}
@@ -144,20 +126,16 @@ export function PlanosAulaScreen({ turmaId }: { turmaId: string }) {
           ))}
         </div>
       ) : error ? (
-        <div className={styles.state}>
-          <span className={styles.emptyBadge}>Erro</span>
-          <p>{error}</p>
-        </div>
+        <EstadoDaTela selo="Erro">{error}</EstadoDaTela>
       ) : planos.length === 0 ? (
-        <div className={styles.state}>
-          <BookOpen size={26} />
-          <p>Nenhum plano de aula cadastrado para esta turma.</p>
-        </div>
+        <EstadoDaTela icone={<BookOpen size={26} />}>
+          Nenhum plano de aula cadastrado para esta turma.
+        </EstadoDaTela>
       ) : (
         <div className={styles.planoList}>
           {planos.map((p) => (
             <div key={p._id} className={styles.planoCard}>
-              <span className={styles.planoDate}>{formatData(p.data)}</span>
+              <span className={styles.planoDate}>{rotuloDaData(p.data)}</span>
               <span className={styles.planoTitle}>{p.titulo}</span>
               <p className={styles.planoDesc}>{p.descricao}</p>
               {!!p.objetivos?.length && (
@@ -199,7 +177,7 @@ export function PlanosAulaScreen({ turmaId }: { turmaId: string }) {
                   <button
                     className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
                     onClick={() => {
-                      setDeleteError(null);
+                      remocao.limparErro();
                       setDeleting(p);
                     }}
                     aria-label={`Remover ${p.titulo}`}
@@ -229,10 +207,12 @@ export function PlanosAulaScreen({ turmaId }: { turmaId: string }) {
             <button
               type="button"
               className={styles.modalConfirmBtn}
-              onClick={confirmDelete}
-              disabled={busy}
+              onClick={() =>
+                deleting && remocao.executar(() => confirmDelete(deleting))
+              }
+              disabled={remocao.ocupado}
             >
-              {busy ? "Removendo…" : "Remover"}
+              {remocao.ocupado ? "Removendo…" : "Remover"}
             </button>
           </>
         }
@@ -240,17 +220,7 @@ export function PlanosAulaScreen({ turmaId }: { turmaId: string }) {
         <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--text-soft)" }}>
           Remover <b>{deleting?.titulo}</b>?
         </p>
-        {deleteError && (
-          <p
-            style={{
-              color: "var(--color-danger-strong)",
-              fontSize: 13,
-              marginTop: 10,
-            }}
-          >
-            {deleteError}
-          </p>
-        )}
+        <MensagemErro mensagem={remocao.erro} style={{ marginTop: 10 }} />
       </Modal>
 
       <Modal
@@ -269,10 +239,13 @@ export function PlanosAulaScreen({ turmaId }: { turmaId: string }) {
             <button
               type="button"
               className={styles.modalConfirmBtn}
-              onClick={confirmDuplicate}
-              disabled={duplicateBusy || !destinoTurmaId}
+              onClick={() =>
+                duplicating &&
+                duplicacao.executar(() => confirmDuplicate(duplicating))
+              }
+              disabled={duplicacao.ocupado || !destinoTurmaId}
             >
-              {duplicateBusy ? "Duplicando…" : "Duplicar"}
+              {duplicacao.ocupado ? "Duplicando…" : "Duplicar"}
             </button>
           </>
         }
@@ -303,17 +276,7 @@ export function PlanosAulaScreen({ turmaId }: { turmaId: string }) {
             }))}
           />
         )}
-        {duplicateError && (
-          <p
-            style={{
-              color: "var(--color-danger-strong)",
-              fontSize: 13,
-              marginTop: 10,
-            }}
-          >
-            {duplicateError}
-          </p>
-        )}
+        <MensagemErro mensagem={duplicacao.erro} style={{ marginTop: 10 }} />
       </Modal>
     </div>
   );

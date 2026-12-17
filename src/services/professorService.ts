@@ -1,18 +1,17 @@
 import { api } from "./api";
 import { IS_DEV_DATA } from "@/config/env";
 import { devCriancas } from "./devData";
-import { unwrapItem, unwrapList } from "./unwrap";
-import { getApiErrorStatus } from "./apiError";
-import { hojeISO } from "@/utils/date";
+import { buscarAgenda } from "./agendaApi";
+import { exigirItem, unwrapList } from "./unwrap";
+import { hojeISO } from "@/utils/data";
 import type {
   AgendaRegistroPayload,
   AlunoTurma,
   TurmaProfessor,
 } from "@/types/professorAgenda";
-import type { EditMeuCadastroProfessor, Professor } from "@/types/professor";
 
 /** Documento devolvido por `GET /agenda` — mesma forma do POST/PUT + `_id` (docs §"Agenda diária"). */
-export interface AgendaDoDia extends AgendaRegistroPayload {
+interface AgendaDoDia extends AgendaRegistroPayload {
   _id: string;
   /** Preenchido por `POST /agenda/{id}/enviar` (docs §"Notificações push"). */
   enviadaEm?: string;
@@ -34,16 +33,6 @@ const devAgendaPorCrianca = new Map<string, AgendaRegistroPayload>();
 const devEnviadaEmPorAgenda = new Map<string, string>();
 /** Guarda quais crianças já tiveram a agenda de hoje enviada, pra `listAlunos` refletir. */
 const devAgendasEnviadasHoje = new Set<string>();
-
-/** Cadastro do professor demo — mutável em dev pra refletir edições da tela Perfil. */
-let devMeuCadastro: Professor = {
-  _id: "dev-professor",
-  usuarioId: "dev-professor-usuario",
-  nome: "Demo Professor",
-  email: "professor@aquarela.dev",
-  telefone: "11999999999",
-  formacao: "Pedagogia",
-};
 
 /** Turmas/alunos do professor logado + registro da agenda diária. */
 export const ProfessorService = {
@@ -85,7 +74,10 @@ export const ProfessorService = {
     // remapeamento o card fica preso em "Pendente" mesmo com a agenda salva
     // e enviada (campos sempre undefined).
     const raw = unwrapList<
-      AlunoTurma & { agendaRegistradaHoje?: boolean; agendaEnviadaHoje?: boolean }
+      AlunoTurma & {
+        agendaRegistradaHoje?: boolean;
+        agendaEnviadaHoje?: boolean;
+      }
     >(data);
     return raw.map(({ agendaRegistradaHoje, agendaEnviadaHoje, ...c }) => ({
       ...c,
@@ -99,10 +91,7 @@ export const ProfessorService = {
    * edição). Sem registro no dia a API responde `404` — não é erro de
    * verdade, só significa "ainda não registrada".
    */
-  async getAgendaDoDia(
-    criancaId: string,
-    data: string = hojeISO(),
-  ): Promise<AgendaDoDia | null> {
+  async getAgendaDoDia(criancaId: string): Promise<AgendaDoDia | null> {
     if (IS_DEV_DATA) {
       const payload = devAgendaPorCrianca.get(criancaId);
       const agendaId = `dev-${criancaId}`;
@@ -114,18 +103,9 @@ export const ProfessorService = {
           }
         : null;
     }
-    try {
-      const { data: res } = await api.get("/agenda", {
-        params: { criancaId, data },
-      });
-      return unwrapItem<AgendaDoDia>(res);
-    } catch (err) {
-      if (getApiErrorStatus(err) === 404) return null;
-      throw err;
-    }
+    return buscarAgenda<AgendaDoDia>(criancaId, hojeISO());
   },
 
-  /** Cria o registro do dia (ainda não existe). */
   async salvarAgenda(payload: AgendaRegistroPayload): Promise<AgendaDoDia> {
     if (IS_DEV_DATA) {
       devAgendasRegistradasHoje.add(payload.criancaId);
@@ -133,12 +113,9 @@ export const ProfessorService = {
       return { ...payload, _id: `dev-${payload.criancaId}` };
     }
     const { data } = await api.post("/agenda", payload);
-    const item = unwrapItem<AgendaDoDia>(data);
-    if (!item) throw new Error("Resposta inesperada de POST /agenda");
-    return item;
+    return exigirItem<AgendaDoDia>(data, "salvar a agenda");
   },
 
-  /** Edita o registro do dia já existente. */
   async atualizarAgenda(
     id: string,
     payload: AgendaRegistroPayload,
@@ -181,35 +158,6 @@ export const ProfessorService = {
       };
     }
     const { data } = await api.post(`/agenda/${id}/enviar`);
-    const item = unwrapItem<AgendaDoDia>(data);
-    if (!item) throw new Error("Resposta inesperada de POST /agenda/{id}/enviar");
-    return item;
-  },
-
-  /** Próprio cadastro (tela Perfil). `GET /professores/{id}` — professor só lê o próprio. */
-  async getMeuCadastro(professorId: string): Promise<Professor> {
-    if (IS_DEV_DATA) return { ...devMeuCadastro };
-    const { data } = await api.get(`/professores/${professorId}`);
-    return data.data;
-  },
-
-  /** Edita o próprio cadastro. Nunca manda `email` — backend bloqueia (403) mesmo que igual ao atual. */
-  async atualizarMeuCadastro(
-    professorId: string,
-    payload: EditMeuCadastroProfessor,
-  ): Promise<Professor> {
-    if (IS_DEV_DATA) {
-      const { foto, ...resto } = payload;
-      devMeuCadastro = {
-        ...devMeuCadastro,
-        ...resto,
-        fotoUrl: foto
-          ? `data:${foto.contentType};base64,${foto.base64}`
-          : devMeuCadastro.fotoUrl,
-      };
-      return { ...devMeuCadastro };
-    }
-    const { data } = await api.put(`/professores/${professorId}`, payload);
-    return data.data;
+    return exigirItem<AgendaDoDia>(data, "enviar a agenda");
   },
 };

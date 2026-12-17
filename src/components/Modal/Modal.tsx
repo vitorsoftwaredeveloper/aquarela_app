@@ -9,11 +9,9 @@ interface ModalProps {
   onClose: () => void;
   title: string;
   children: ReactNode;
-  /** Rodapé (ações). Fica fixo abaixo do corpo rolável. */
   footer?: ReactNode;
 }
 
-/** Modal do design system: overlay, título, botão fechar, Esc e clique-fora. */
 export function Modal({ open, onClose, title, children, footer }: ModalProps) {
   useEffect(() => {
     if (!open) return;

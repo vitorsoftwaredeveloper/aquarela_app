@@ -5,11 +5,9 @@ interface StepperProps {
   steps: string[];
   /** Índice da etapa atual (0-based). */
   current: number;
-  /** Permite voltar clicando numa etapa já concluída. */
   onStepClick?: (index: number) => void;
 }
 
-/** Indicador de progresso de formulário em etapas. */
 export function Stepper({ steps, current, onStepClick }: StepperProps) {
   return (
     <ol className={styles.stepper}>

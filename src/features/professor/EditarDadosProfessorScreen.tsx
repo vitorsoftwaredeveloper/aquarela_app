@@ -5,24 +5,28 @@ import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AlertCircle, Check, Lock } from "lucide-react";
-import { BackButton, FotoField, Skeleton } from "@/components";
+import {
+  CabecalhoInterno,
+  EstadoDaTela,
+  FotoField,
+  Skeleton,
+} from "@/components";
 import { useAuth } from "@/contexts/AuthContext";
-import { useHideTopbar, useWideContent } from "@/contexts/PageTitleContext";
+import { useTelaInterna } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
-import { ProfessorService } from "@/services/professorService";
+import { ProfessoresService } from "@/services/professores";
 import { getApiErrorMessage } from "@/services/apiError";
 import {
   meuCadastroProfessorSchema,
   type MeuCadastroProfessorFormData,
 } from "@/schemas/professor";
-import { maskPhone, onlyDigits } from "@/utils/cpf";
 import type { FotoUpload } from "@/utils/imagem";
+import { onlyDigits, maskPhone } from "@/utils/mascaras";
 import styles from "./professor.module.css";
 
 /** T-12: professor edita o próprio cadastro (nome, telefone, formação) — nunca o e-mail. */
 export function EditarDadosProfessorScreen() {
-  useHideTopbar();
-  useWideContent();
+  useTelaInterna();
   const router = useRouter();
   const { user } = useAuth();
   const professorId = user?.professorId;
@@ -39,7 +43,7 @@ export function EditarDadosProfessorScreen() {
   } = useFetch(
     () =>
       professorId
-        ? ProfessorService.getMeuCadastro(professorId)
+        ? ProfessoresService.getById(professorId)
         : Promise.resolve(null),
     [professorId],
   );
@@ -71,7 +75,7 @@ export function EditarDadosProfessorScreen() {
     setSubmitError(null);
     setSaved(false);
     try {
-      await ProfessorService.atualizarMeuCadastro(professorId, {
+      await ProfessoresService.update(professorId, {
         nome: values.nome,
         telefone: onlyDigits(values.telefone),
         formacao: values.formacao,
@@ -93,15 +97,11 @@ export function EditarDadosProfessorScreen() {
 
   return (
     <div>
-      <div className={styles.topRow}>
-        <BackButton onClick={voltar} />
-        <div className={styles.pushTitleWrap}>
-          <span className={styles.pushTitle}>Editar dados</span>
-          <span className={styles.pushSub}>
-            {loading ? "Carregando…" : (professor?.nome ?? "Professor")}
-          </span>
-        </div>
-      </div>
+      <CabecalhoInterno
+        titulo="Editar dados"
+        sub={loading ? "Carregando…" : (professor?.nome ?? "Professor")}
+        onVoltar={voltar}
+      />
 
       {loading || !professorId ? (
         <div className={styles.form}>
@@ -116,10 +116,7 @@ export function EditarDadosProfessorScreen() {
           </div>
         </div>
       ) : loadError ? (
-        <div className={styles.state}>
-          <span className={styles.emptyBadge}>Erro</span>
-          <p>{loadError}</p>
-        </div>
+        <EstadoDaTela selo="Erro">{loadError}</EstadoDaTela>
       ) : (
         <form
           className={`${styles.form} ${styles.formDesk} ${styles.formNarrow}`}

@@ -2,14 +2,14 @@
 
 import { useRef, useState, type ChangeEvent } from "react";
 import { FileText, Loader2, Paperclip, RotateCcw, X } from "lucide-react";
-import {
-  ANEXO_TAMANHO_MAXIMO_BYTES,
-  ANEXO_TIPOS_PERMITIDOS,
-  AnexosService,
-} from "@/services/anexos";
+import { AnexosService } from "@/services/anexos";
 import { getApiErrorMessage } from "@/services/apiError";
 import { prepararImagemAnexo } from "@/utils/imagem";
 import type { AnexoReferencia, EscopoAnexo } from "@/types/anexo";
+import {
+  ANEXO_TIPOS_PERMITIDOS,
+  ANEXO_TAMANHO_MAXIMO_BYTES,
+} from "@/types/anexo";
 import styles from "./UploadAnexo.module.css";
 
 interface ItemAnexo {

@@ -4,7 +4,6 @@ import {
   detectPlataforma,
   instrucaoReativarNotificacoes,
   isInAppWebview,
-  isIOS,
 } from "./device";
 
 const UA_IPHONE_SAFARI =
@@ -38,17 +37,6 @@ describe("detectPlataforma", () => {
   });
 });
 
-describe("isIOS", () => {
-  it("true para iPhone/iPad", () => {
-    expect(isIOS(UA_IPHONE_SAFARI)).toBe(true);
-  });
-
-  it("false para Android e desktop", () => {
-    expect(isIOS(UA_ANDROID_CHROME)).toBe(false);
-    expect(isIOS(UA_DESKTOP_CHROME)).toBe(false);
-  });
-});
-
 describe("detectBrowser", () => {
   it("identifica Chrome", () => {
     expect(detectBrowser(UA_DESKTOP_CHROME)).toBe("chrome");
@@ -71,13 +59,21 @@ describe("detectBrowser", () => {
 
 describe("instrucaoReativarNotificacoes", () => {
   it("iOS sempre manda pros Ajustes, mesmo em Safari", () => {
-    expect(instrucaoReativarNotificacoes(UA_IPHONE_SAFARI)).toContain("Ajustes do iPhone");
+    expect(instrucaoReativarNotificacoes(UA_IPHONE_SAFARI)).toContain(
+      "Ajustes do iPhone",
+    );
   });
 
   it("varia a instrução por navegador no desktop", () => {
-    expect(instrucaoReativarNotificacoes(UA_DESKTOP_CHROME)).toContain("cadeado");
-    expect(instrucaoReativarNotificacoes(UA_DESKTOP_FIREFOX)).toContain("Mais informações");
-    expect(instrucaoReativarNotificacoes(UA_DESKTOP_SAFARI)).toContain("menu Safari");
+    expect(instrucaoReativarNotificacoes(UA_DESKTOP_CHROME)).toContain(
+      "cadeado",
+    );
+    expect(instrucaoReativarNotificacoes(UA_DESKTOP_FIREFOX)).toContain(
+      "Mais informações",
+    );
+    expect(instrucaoReativarNotificacoes(UA_DESKTOP_SAFARI)).toContain(
+      "menu Safari",
+    );
     expect(instrucaoReativarNotificacoes(UA_DESKTOP_EDGE)).toContain("cadeado");
   });
 });

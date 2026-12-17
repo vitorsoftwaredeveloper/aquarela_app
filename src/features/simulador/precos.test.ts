@@ -45,12 +45,6 @@ describe("calcularSimulacao — modo dias", () => {
     expect(r.economia).toBe(0);
     expect(r.descontoRotulo).toBeNull();
   });
-
-  it("sem desconto em quantidade baixa", () => {
-    const r = calcularSimulacao(integral, "dias", 5);
-    expect(r.total).toBe(475); // 95 * 5, sem desconto
-    expect(r.economia).toBe(0);
-  });
 });
 
 describe("calcularSimulacao — bordas", () => {

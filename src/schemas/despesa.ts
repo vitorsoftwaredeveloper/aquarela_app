@@ -1,21 +1,11 @@
 import * as yup from "yup";
-import { dataBrParaIso } from "@/utils/dataBr";
+import { dataBr, numero, texto } from "./campos";
 
 export const despesaSchema = yup.object({
-  descricao: yup
-    .string()
-    .required("Informe a descrição")
-    .min(3, "Descrição muito curta"),
+  descricao: texto("Informe a descrição", 3, "Descrição muito curta"),
   categoria: yup.string().required("Selecione a categoria"),
-  valor: yup
-    .number()
-    .typeError("Informe o valor")
-    .required("Informe o valor")
-    .moreThan(0, "Valor deve ser maior que zero"),
-  data: yup
-    .string()
-    .required("Informe a data")
-    .test("formato", "Data inválida (dd/mm/aaaa)", (v) => !!dataBrParaIso(v ?? "")),
+  valor: numero("Informe o valor").moreThan(0, "Valor deve ser maior que zero"),
+  data: dataBr(),
 });
 
 export type DespesaFormData = yup.InferType<typeof despesaSchema>;

@@ -9,7 +9,6 @@ interface SkeletonProps {
   style?: CSSProperties;
 }
 
-/** Placeholder de carregamento (shimmer). Componha com width/height/radius para imitar o conteúdo real. */
 export function Skeleton({
   width,
   height,

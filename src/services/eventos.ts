@@ -1,8 +1,13 @@
 import { api } from "./api";
 import { IS_DEV_DATA } from "@/config/env";
 import { devEventos } from "./devData";
-import { unwrapItem, unwrapList } from "./unwrap";
-import type { Evento, FotoDeclarada, FotoOrdem, NovoEvento } from "@/types/evento";
+import { exigirItem, unwrapList } from "./unwrap";
+import type {
+  Evento,
+  FotoDeclarada,
+  FotoOrdem,
+  NovoEvento,
+} from "@/types/evento";
 
 interface ListarEventosFiltros {
   turmaId?: string;
@@ -65,9 +70,7 @@ export const EventosService = {
       return clonarEvento(novo);
     }
     const { data } = await api.post("/eventos", payload);
-    const evento = unwrapItem<Evento>(data);
-    if (!evento) throw new Error("Resposta inesperada ao criar o evento.");
-    return evento;
+    return exigirItem<Evento>(data, "criar o evento");
   },
 
   async update(id: string, payload: Partial<NovoEvento>): Promise<Evento> {
@@ -78,9 +81,7 @@ export const EventosService = {
       return encontrarDev(id);
     }
     const { data } = await api.put(`/eventos/${id}`, payload);
-    const evento = unwrapItem<Evento>(data);
-    if (!evento) throw new Error("Resposta inesperada ao editar o evento.");
-    return evento;
+    return exigirItem<Evento>(data, "editar o evento");
   },
 
   /** Vincula fotos recém-subidas via `UploadAnexo` (escopo "mural"). */
@@ -100,12 +101,9 @@ export const EventosService = {
       return encontrarDev(id);
     }
     const { data } = await api.post(`/eventos/${id}/fotos`, { fotos });
-    const evento = unwrapItem<Evento>(data);
-    if (!evento) throw new Error("Resposta inesperada ao anexar as fotos.");
-    return evento;
+    return exigirItem<Evento>(data, "anexar as fotos");
   },
 
-  /** Reordena e/ou edita a legenda das fotos já vinculadas. */
   async atualizarFotos(id: string, fotos: FotoOrdem[]): Promise<Evento> {
     if (IS_DEV_DATA) {
       devEventosState = devEventosState.map((e) => {
@@ -114,7 +112,9 @@ export const EventosService = {
         const atualizadas = [...e.fotos]
           .map((f) => {
             const patch = patchPorKey.get(f.key);
-            return patch ? { ...f, legenda: patch.legenda, ordem: patch.ordem } : f;
+            return patch
+              ? { ...f, legenda: patch.legenda, ordem: patch.ordem }
+              : f;
           })
           .sort((a, b) => a.ordem - b.ordem);
         return { ...e, fotos: atualizadas };
@@ -122,9 +122,7 @@ export const EventosService = {
       return encontrarDev(id);
     }
     const { data } = await api.put(`/eventos/${id}/fotos`, { fotos });
-    const evento = unwrapItem<Evento>(data);
-    if (!evento) throw new Error("Resposta inesperada ao reordenar as fotos.");
-    return evento;
+    return exigirItem<Evento>(data, "reordenar as fotos");
   },
 
   async removerFoto(id: string, fotoKey: string): Promise<void> {
@@ -151,9 +149,10 @@ export const EventosService = {
       return { ...encontrarDev(id), notificado };
     }
     const { data } = await api.post(`/eventos/${id}/publicar`);
-    const evento = unwrapItem<Evento & { notificado: boolean }>(data);
-    if (!evento) throw new Error("Resposta inesperada ao publicar o evento.");
-    return evento;
+    return exigirItem<Evento & { notificado: boolean }>(
+      data,
+      "publicar o evento",
+    );
   },
 
   /** Hard delete — remove o evento e todas as fotos no S3. */

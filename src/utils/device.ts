@@ -1,7 +1,9 @@
 export type Plataforma = "ios" | "android" | "web" | "desktop";
 
 /** Detecta a plataforma do dispositivo a partir do user agent (enum do backend, docs §Notificações push). */
-export function detectPlataforma(userAgent: string = safeUserAgent()): Plataforma {
+export function detectPlataforma(
+  userAgent: string = safeUserAgent(),
+): Plataforma {
   const ua = userAgent.toLowerCase();
   if (/iphone|ipad|ipod/.test(ua)) return "ios";
   if (/android/.test(ua)) return "android";
@@ -11,7 +13,9 @@ export function detectPlataforma(userAgent: string = safeUserAgent()): Plataform
 
 /** iOS não expõe `MSStream`, então essa checagem exclui falsos-positivos do IE. */
 export function isIOS(userAgent: string = safeUserAgent()): boolean {
-  return /iphone|ipad|ipod/i.test(userAgent) && !/windows phone/i.test(userAgent);
+  return (
+    /iphone|ipad|ipod/i.test(userAgent) && !/windows phone/i.test(userAgent)
+  );
 }
 
 /**
@@ -33,7 +37,7 @@ export function isStandalonePwa(): boolean {
   );
 }
 
-export type Browser = "chrome" | "firefox" | "safari" | "edge" | "other";
+type Browser = "chrome" | "firefox" | "safari" | "edge" | "other";
 
 /** Ordem importa: Edge e Chrome também batem no regex de Safari/Chrome. */
 export function detectBrowser(userAgent: string = safeUserAgent()): Browser {

@@ -5,7 +5,6 @@ import {
   INADIMPLENCIA_PADRAO,
   PLANOS_PADRAO,
   type ConfigPrecos,
-  type UpdateConfigPrecos,
 } from "@/types/configPrecos";
 
 let devConfig: ConfigPrecos = {
@@ -26,9 +25,9 @@ export const ConfigPrecosService = {
     return cfg;
   },
 
-  async update(payload: UpdateConfigPrecos): Promise<ConfigPrecos> {
+  async update(payload: ConfigPrecos): Promise<ConfigPrecos> {
     if (IS_DEV_DATA) {
-      devConfig = { planos: payload.planos, inadimplencia: payload.inadimplencia };
+      devConfig = payload;
       return devConfig;
     }
     const { data } = await api.put("/config/precos", payload);
@@ -45,7 +44,7 @@ export const ConfigPrecosService = {
     if (IS_DEV_DATA) return devConfig.planos;
     try {
       const { data } = await publicApi.get("/config/precos/planos");
-      const planos = data?.data?.planos ?? data?.planos;
+      const planos = unwrapItem<ConfigPrecos>(data)?.planos;
       if (Array.isArray(planos) && planos.length > 0) return planos;
     } catch {
       // API fora do ar ou rota ainda sem dados — cai nos planos-base.

@@ -1,16 +1,7 @@
 import axios from "axios";
 import { api } from "./api";
-import { unwrapItem } from "./unwrap";
+import { exigirItem } from "./unwrap";
 import type { AnexoUploadUrl, EscopoAnexo } from "@/types/anexo";
-
-export const ANEXO_TIPOS_PERMITIDOS = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "application/pdf",
-];
-
-export const ANEXO_TAMANHO_MAXIMO_BYTES = 10 * 1024 * 1024;
 
 export const AnexosService = {
   async criarUploadUrl(
@@ -25,11 +16,7 @@ export const AnexosService = {
       contentType,
       tamanho,
     });
-    const resultado = unwrapItem<AnexoUploadUrl>(data);
-    if (!resultado) {
-      throw new Error("Resposta inválida ao pedir a URL de upload.");
-    }
-    return resultado;
+    return exigirItem<AnexoUploadUrl>(data, "preparar o envio do arquivo");
   },
 
   async subirParaS3(

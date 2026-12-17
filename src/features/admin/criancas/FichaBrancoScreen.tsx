@@ -3,18 +3,9 @@
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Printer } from "lucide-react";
 import { Button } from "@/components";
+import { formatarDataHora } from "@/utils/data";
 import adminStyles from "../admin.module.css";
 import styles from "./ficha.module.css";
-
-function formatDataHora(data: Date): string {
-  return data.toLocaleString("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
 
 /** OPS-04 · Ficha em branco — mesmo layout da ficha de cadastro, sem dados, para preencher à mão antes do cadastro digital. */
 export function FichaBrancoScreen() {
@@ -42,7 +33,7 @@ export function FichaBrancoScreen() {
             </p>
           </div>
           <p className={styles.docSub}>
-            Gerado em {formatDataHora(new Date())}
+            Gerado em {formatarDataHora(new Date())}
           </p>
         </div>
 
