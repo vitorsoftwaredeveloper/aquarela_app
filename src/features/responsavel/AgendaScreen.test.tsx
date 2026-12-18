@@ -109,13 +109,29 @@ describe("AgendaScreen", () => {
 
   it("shows empty state when there is no registro for the day", async () => {
     vi.mocked(CriancasService.getById).mockResolvedValue(crianca);
+    vi.mocked(AgendaService.getDia).mockResolvedValue({
+      criancaId: "c1",
+      data: "2026-12-18",
+      dataLabel: "Hoje",
+      entries: [],
+    } as never);
+
+    render(<AgendaScreen criancaId="c1" />);
+
+    expect(
+      await screen.findByText("Ainda não há registros para hoje."),
+    ).toBeInTheDocument();
+  });
+
+  it("falha de rede pede para tentar de novo em vez de dizer que não há registro", async () => {
+    vi.mocked(CriancasService.getById).mockResolvedValue(crianca);
     vi.mocked(AgendaService.getDia).mockRejectedValue(new Error("sem dados"));
 
     render(<AgendaScreen criancaId="c1" />);
 
-    expect(await screen.findByText("Sem registro hoje")).toBeInTheDocument();
     expect(
-      screen.getByText("Ainda não há anotações para este dia."),
+      await screen.findByRole("button", { name: "Tentar de novo" }),
     ).toBeInTheDocument();
+    expect(screen.queryByText("Sem registro hoje")).toBeNull();
   });
 });

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   dataBrParaIso,
   diaDoInstanteISO,
+  formatarDiaMesAno,
   diasAtrasISO,
   formatarDia,
   hojeISO,
@@ -58,6 +59,9 @@ describe("formatarDia", () => {
 describe("diaDoInstanteISO", () => {
   it("usa o dia local do instante, não o dia em UTC", () => {
     expect(diaDoInstanteISO("2026-12-18T01:30:00.000Z")).toBe("2026-12-17");
+    expect(
+      formatarDiaMesAno(diaDoInstanteISO("2026-12-18T01:00:00.000Z")),
+    ).toContain("17");
   });
 });
 

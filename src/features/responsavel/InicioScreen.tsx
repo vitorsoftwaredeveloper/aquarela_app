@@ -9,7 +9,7 @@ import {
   History,
   TriangleAlert,
 } from "lucide-react";
-import { EstadoDaTela, Skeleton } from "@/components";
+import { EstadoDaTela, FalhaAoCarregar, Skeleton } from "@/components";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitle } from "@/contexts/PageTitleContext";
 import { useResponsavel } from "@/contexts/ResponsavelContext";
@@ -26,7 +26,7 @@ const AVISO_TONE = { bg: "var(--r-sun)", fg: "var(--r-ink)" };
 
 export function InicioScreen() {
   const { user } = useAuth();
-  const { active, loading, inadimplencia } = useResponsavel();
+  const { active, loading, error, reload, inadimplencia } = useResponsavel();
   const firstName = (user?.name ?? "").split(" ")[0] || "responsável";
 
   usePageTitle(
@@ -59,6 +59,10 @@ export function InicioScreen() {
         </div>
       </div>
     );
+  }
+
+  if (!active && error) {
+    return <FalhaAoCarregar mensagem={error} onRepetir={reload} />;
   }
 
   if (!active) {
@@ -98,7 +102,7 @@ export function InicioScreen() {
 }
 
 function Avisos() {
-  const { data, loading } = useFetch(() => AvisosService.list());
+  const { data, loading, error, reload } = useFetch(() => AvisosService.list());
   const avisos = data ?? [];
 
   if (loading) {
@@ -123,6 +127,19 @@ function Avisos() {
               </div>
             ))}
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className={styles.block}>
+        <div className={styles.sectionCard}>
+          <div className={styles.blockHead}>
+            <span className={styles.blockTitle}>Avisos</span>
+          </div>
+          <FalhaAoCarregar mensagem={error} onRepetir={reload} />
         </div>
       </div>
     );
@@ -162,7 +179,7 @@ function Avisos() {
 }
 
 function AgendaHoje({ criancaId }: { criancaId: string }) {
-  const { data, loading } = useFetch(
+  const { data, loading, error, reload } = useFetch(
     () => AgendaService.getDia(criancaId),
     [criancaId],
   );
@@ -204,7 +221,9 @@ function AgendaHoje({ criancaId }: { criancaId: string }) {
         <div className={styles.blockHead}>
           <span className={styles.blockTitle}>Agenda de hoje</span>
         </div>
-        {semRegistro ? (
+        {error ? (
+          <FalhaAoCarregar mensagem={error} onRepetir={reload} />
+        ) : semRegistro ? (
           <div className={styles.agendaVazia}>
             <span className={styles.agendaVaziaIcon} aria-hidden>
               <CalendarDays size={34} strokeWidth={1.5} />

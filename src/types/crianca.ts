@@ -1,5 +1,6 @@
 import {
   idadeEmAnos,
+  textoIdade,
   type MedicacaoContinua,
   type SaudeCrianca,
 } from "./criancaCadastro";
@@ -74,7 +75,7 @@ export function linhaCuidados({ alergias, medicacoes }: Cuidados): string {
 
 export function idadeLabel(c: Crianca): string | null {
   const idade = idadeEmAnos(c.dataNascimento ?? "");
-  return idade === null ? null : `${idade} ${idade === 1 ? "ano" : "anos"}`;
+  return idade === null ? null : textoIdade(idade);
 }
 
 export function turmaEIdade(c: Crianca): string {

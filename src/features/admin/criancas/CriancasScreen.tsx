@@ -15,7 +15,11 @@ import { useFetch } from "@/hooks/useFetch";
 import { CriancasService } from "@/services/criancas";
 import { FinanceiroAdminService } from "@/services/financeiroAdminService";
 import { TurmasService } from "@/services/turmas";
-import { idadeEmAnos, type CriancaCadastro } from "@/types/criancaCadastro";
+import {
+  idadeEmAnos,
+  textoIdade,
+  type CriancaCadastro,
+} from "@/types/criancaCadastro";
 import { podeVerFinanceiro } from "@/types/user";
 import { AcoesDaLinha, BotaoDaLinha } from "../AcoesDaLinha";
 import { AcoesDaPagina, BotaoAdicionar, Listagem } from "../ListState";
@@ -99,7 +103,7 @@ export function CriancasScreen() {
               <td>
                 <div className={styles.cellName}>{c.nome}</div>
                 <div className={styles.cellSub}>
-                  {idade !== null ? `${idade} anos` : "—"}
+                  {idade !== null ? textoIdade(idade) : "—"}
                 </div>
               </td>
               <td>{c.turmaNome ?? "—"}</td>

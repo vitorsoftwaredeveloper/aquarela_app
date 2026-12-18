@@ -14,7 +14,7 @@ export function FinanceiroPixScreen({
 }) {
   useTelaInterna();
   const router = useRouter();
-  const { active, meses, carregando, reload } = useMensalidades();
+  const { active, meses, carregando, aposPagar } = useMensalidades();
 
   const mensalidade = meses?.find((m) => m._id === mensalidadeId) ?? null;
 
@@ -48,7 +48,7 @@ export function FinanceiroPixScreen({
         ) : mensalidade ? (
           <PixContent
             mensalidade={mensalidade}
-            onPaid={reload}
+            onPaid={aposPagar}
             onClose={voltar}
           />
         ) : (

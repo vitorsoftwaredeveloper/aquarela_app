@@ -7,7 +7,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { AlertCircle, Check, Lock } from "lucide-react";
 import {
   CabecalhoInterno,
-  EstadoDaTela,
+  FalhaAoCarregar,
   FotoField,
   Skeleton,
 } from "@/components";
@@ -28,7 +28,7 @@ import styles from "./professor.module.css";
 export function EditarDadosProfessorScreen() {
   useTelaInterna();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, loading: carregandoSessao, refresh } = useAuth();
   const professorId = user?.professorId;
   const [saved, setSaved] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -86,6 +86,7 @@ export function EditarDadosProfessorScreen() {
       reset(values);
       setSaved(true);
       recarregarProfessor();
+      void refresh();
     } catch (err) {
       setSubmitError(getApiErrorMessage(err));
     }
@@ -103,7 +104,12 @@ export function EditarDadosProfessorScreen() {
         onVoltar={voltar}
       />
 
-      {loading || !professorId ? (
+      {!carregandoSessao && !professorId ? (
+        <FalhaAoCarregar
+          mensagem="Não foi possível identificar o seu cadastro de professor."
+          onRepetir={() => void refresh()}
+        />
+      ) : loading || !professorId ? (
         <div className={styles.form}>
           <div className={styles.card}>
             <Skeleton width={90} height={13} style={{ marginBottom: 16 }} />
@@ -116,7 +122,7 @@ export function EditarDadosProfessorScreen() {
           </div>
         </div>
       ) : loadError ? (
-        <EstadoDaTela selo="Erro">{loadError}</EstadoDaTela>
+        <FalhaAoCarregar mensagem={loadError} onRepetir={recarregarProfessor} />
       ) : (
         <form
           className={`${styles.form} ${styles.formDesk} ${styles.formNarrow}`}

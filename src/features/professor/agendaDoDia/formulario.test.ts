@@ -4,6 +4,7 @@ import {
   abrirFormulario,
   faltaHoraDeChegada,
   montarRegistro,
+  refeicoesSemAceitacao,
   temInformacao,
 } from "./formulario";
 
@@ -62,5 +63,54 @@ describe("registro da agenda", () => {
   it("exige a hora de chegada só no atraso", () => {
     expect(faltaHoraDeChegada({ ...vazio, presenca: "atrasado" })).toBe(true);
     expect(faltaHoraDeChegada({ ...vazio, presenca: "falta" })).toBe(false);
+  });
+
+  it("reabrir agenda com anexo devolve só o que a API aceita", () => {
+    const form = abrirFormulario({
+      criancaId: "c1",
+      data: "",
+      anexos: [
+        {
+          key: "k",
+          nome: "f.jpg",
+          contentType: "image/jpeg",
+          tamanho: 10,
+          url: "https://s3/x",
+        } as never,
+      ],
+    });
+    expect(montarRegistro("c1", form).anexos).toEqual([
+      { key: "k", nome: "f.jpg", contentType: "image/jpeg", tamanho: 10 },
+    ]);
+  });
+
+  it("editar não muda a hora das intercorrências já registradas", () => {
+    const form = abrirFormulario({
+      criancaId: "c1",
+      data: "",
+      intercorrencias: [
+        { tipo: "doenca", descricao: "Mal-estar", hora: "10:15" },
+      ],
+    });
+    expect(montarRegistro("c1", form).intercorrencias?.[0].hora).toBe("10:15");
+  });
+
+  it("justificativa só vai junto com falta", () => {
+    const registro = montarRegistro("c1", {
+      ...vazio,
+      presenca: "presente",
+      justificativa: "consulta",
+    });
+    expect(registro.presenca?.justificativa).toBeUndefined();
+  });
+
+  it("aponta a refeição marcada sem aceitação", () => {
+    expect(
+      refeicoesSemAceitacao({
+        ...vazio,
+        refeicoes: ["Almoço", "Lanche"],
+        aceitacao: { Almoço: "tudo" },
+      }),
+    ).toEqual(["Lanche"]);
   });
 });

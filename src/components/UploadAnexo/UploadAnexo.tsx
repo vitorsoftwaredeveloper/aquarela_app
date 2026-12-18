@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { FileText, Loader2, Paperclip, RotateCcw, X } from "lucide-react";
 import { AnexosService } from "@/services/anexos";
 import { getApiErrorMessage } from "@/services/apiError";
@@ -30,6 +30,7 @@ interface UploadAnexoProps {
   escopo: EscopoAnexo;
   anexos: AnexoReferencia[];
   onChange: (anexos: AnexoReferencia[]) => void;
+  onPendentesChange?: (pendentes: number) => void;
   max?: number;
   disabled?: boolean;
 }
@@ -44,6 +45,7 @@ export function UploadAnexo({
   escopo,
   anexos,
   onChange,
+  onPendentesChange,
   max = 5,
   disabled,
 }: UploadAnexoProps) {
@@ -61,6 +63,21 @@ export function UploadAnexo({
   );
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const itensRef = useRef(itens);
+  const montadoRef = useRef(true);
+  const pendentesRef = useRef(0);
+  const onPendentesChangeRef = useRef(onPendentesChange);
+
+  useEffect(() => {
+    onPendentesChangeRef.current = onPendentesChange;
+  });
+
+  useEffect(() => {
+    montadoRef.current = true;
+    return () => {
+      montadoRef.current = false;
+      if (pendentesRef.current > 0) onPendentesChangeRef.current?.(0);
+    };
+  }, []);
 
   const ocupado = !!disabled;
   const espaco = max - itens.length;
@@ -70,10 +87,18 @@ export function UploadAnexo({
   ): ItemAnexo[] {
     itensRef.current = alteracao(itensRef.current);
     setItens(itensRef.current);
+    const pendentes = itensRef.current.filter(
+      (item) => item.status !== "concluido",
+    ).length;
+    if (pendentes !== pendentesRef.current) {
+      pendentesRef.current = pendentes;
+      onPendentesChangeRef.current?.(pendentes);
+    }
     return itensRef.current;
   }
 
   function emitir(lista: ItemAnexo[]) {
+    if (!montadoRef.current) return;
     onChange(
       lista
         .filter((item) => item.status === "concluido" && item.key)

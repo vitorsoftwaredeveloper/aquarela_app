@@ -15,6 +15,7 @@ export const api = axios.create({
 axiosRetry(api, {
   retries: 2,
   retryDelay: axiosRetry.exponentialDelay,
+  retryCondition: axiosRetry.isIdempotentRequestError,
 });
 
 api.interceptors.request.use(async (config) => {

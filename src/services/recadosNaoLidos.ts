@@ -27,6 +27,12 @@ export const RecadosNaoLidos = {
     return () => unreadListeners.delete(fn);
   },
 
+  esquecerTodos(): void {
+    naoLidos = new Set();
+    storage.remove(STORAGE_KEY);
+    notificarUnread();
+  },
+
   marcarLido(criancaId: string): void {
     if (!naoLidos.has(criancaId)) return;
     naoLidos = new Set(naoLidos);

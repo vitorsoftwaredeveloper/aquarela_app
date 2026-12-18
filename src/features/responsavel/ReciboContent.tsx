@@ -9,6 +9,11 @@ import { formatarDiaDoInstante } from "@/utils/data";
 import { baixarReciboPdf } from "@/utils/exportRecibo";
 import styles from "./responsavel.module.css";
 
+const FORMA_DE_PAGAMENTO: Record<"pix" | "dinheiro", string> = {
+  pix: "PIX",
+  dinheiro: "Dinheiro",
+};
+
 export function ReciboContent({
   mensalidade,
   crianca,
@@ -17,20 +22,21 @@ export function ReciboContent({
   crianca: { nome: string; cpf?: string };
 }) {
   const [gerando, setGerando] = useState(false);
+  const { pagamento } = mensalidade;
+  const pagoEm = pagamento?.pagoEm ?? mensalidade.updatedAt;
+  const valorPago = pagamento?.valor ?? mensalidade.valor;
   const linhas: [string, string][] = [
     ["Aluno(a)", crianca.nome],
     ...(crianca.cpf
       ? ([["CPF do aluno(a)", crianca.cpf]] as [string, string][])
       : []),
     ["Competência", `${mensalidade.mesLabel}/${mensalidade.ano}`],
-    ["Forma de pagamento", "PIX"],
     [
-      "Data do pagamento",
-      mensalidade.updatedAt
-        ? formatarDiaDoInstante(mensalidade.updatedAt)
-        : "—",
+      "Forma de pagamento",
+      pagamento ? FORMA_DE_PAGAMENTO[pagamento.metodo] : "—",
     ],
-    ["ID da transação", mensalidade._id],
+    ["Data do pagamento", pagoEm ? formatarDiaDoInstante(pagoEm) : "—"],
+    ["ID da transação", pagamento?.txid ?? "—"],
     ["Beneficiário", "Aquarela Kids LTDA"],
   ];
 
@@ -45,7 +51,7 @@ export function ReciboContent({
       </div>
 
       <div className={styles.reciboValueLabel}>Valor pago</div>
-      <div className={styles.reciboValue}>{formatBRL(mensalidade.valor)}</div>
+      <div className={styles.reciboValue}>{formatBRL(valorPago)}</div>
       <span className={styles.reciboPaidBadge}>
         <CheckCircle2 size={13} /> Pago
       </span>
@@ -66,7 +72,7 @@ export function ReciboContent({
           setGerando(true);
           try {
             await baixarReciboPdf(
-              { valor: formatBRL(mensalidade.valor), linhas },
+              { valor: formatBRL(valorPago), linhas },
               `recibo-${mensalidade.mesLabel.toLowerCase()}-${mensalidade.ano}.pdf`,
             );
           } finally {

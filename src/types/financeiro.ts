@@ -14,6 +14,12 @@ export interface Mensalidade {
   /** ISO date — setado quando a mensalidade passou da carência configurada (Épico J). */
   inadimplenteDesde?: string;
   updatedAt?: string;
+  pagamento?: {
+    metodo: "pix" | "dinheiro";
+    pagoEm?: string;
+    txid: string;
+    valor: number;
+  };
 }
 
 /** Cobrança PIX gerada para uma mensalidade. */

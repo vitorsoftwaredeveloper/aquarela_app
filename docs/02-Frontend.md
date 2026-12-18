@@ -236,6 +236,13 @@ Regras:
 
 - **Imagem passa por `utils/imagem.ts` antes do PUT** (mesmo resize da foto de
   criança). PDF sobe cru.
+- **Enviar/salvar espera o upload.** `onPendentesChange` avisa quantos anexos
+  ainda estão subindo ou falharam; recado, agenda e mural travam o botão até
+  zerar. Upload que termina depois de o componente sair da tela é descartado —
+  senão o anexo caía no próximo rascunho.
+- Ao reabrir agenda salva, `abrirFormulario` guarda só `{ key, nome,
+  contentType, tamanho }`: a `url` assinada que vem no `GET` derruba o `PUT`
+  (`additionalProperties: false`).
 - `Content-Type` do `PUT` tem que ser **exatamente** o `contentType` declarado —
   a assinatura fixa o header; qualquer divergência devolve 403 do próprio S3.
 - Falha de rede é retentável **sem perder o texto já digitado** — o upload é uma

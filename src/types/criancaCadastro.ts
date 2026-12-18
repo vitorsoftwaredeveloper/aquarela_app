@@ -108,13 +108,14 @@ export const PARENTESCOS = [
 export const ehAniversarioHoje = (dataNascimento: string): boolean =>
   !!dataNascimento && dataNascimento.slice(5, 10) === hojeISO().slice(5);
 
+export const textoIdade = (idade: number): string =>
+  `${idade} ${idade === 1 ? "ano" : "anos"}`;
+
 export function idadeEmAnos(dataNascimento: string): number | null {
-  if (!dataNascimento) return null;
-  const nasc = new Date(dataNascimento);
-  if (Number.isNaN(nasc.getTime())) return null;
-  const hoje = new Date();
-  let anos = hoje.getFullYear() - nasc.getFullYear();
-  const m = hoje.getMonth() - nasc.getMonth();
-  if (m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) anos--;
-  return anos;
+  const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(dataNascimento ?? "");
+  if (!partes) return null;
+  const [, ano, mes, dia] = partes.map(Number);
+  const [anoHoje, mesHoje, diaHoje] = hojeISO().split("-").map(Number);
+  const jaFezAniversario = mesHoje > mes || (mesHoje === mes && diaHoje >= dia);
+  return anoHoje - ano - (jaFezAniversario ? 0 : 1);
 }

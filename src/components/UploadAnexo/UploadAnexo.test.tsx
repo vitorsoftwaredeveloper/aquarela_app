@@ -38,3 +38,52 @@ it("mantém os dois anexos quando os uploads terminam juntos", async () => {
   ).toEqual(["key-a.pdf", "key-b.pdf"]);
   expect(screen.getByText("a.pdf")).toBeInTheDocument();
 });
+
+it("avisa quantos anexos ainda estão subindo", async () => {
+  let terminar: () => void = () => {};
+  vi.mocked(AnexosService.criarUploadUrl).mockResolvedValue({
+    uploadUrl: "url",
+    key: "key",
+  } as never);
+  vi.mocked(AnexosService.subirParaS3).mockImplementation(
+    () => new Promise<void>((resolve) => (terminar = resolve)),
+  );
+  const onPendentesChange = vi.fn();
+  const { container } = render(
+    <UploadAnexo
+      escopo="mensagem"
+      anexos={[]}
+      onChange={vi.fn()}
+      onPendentesChange={onPendentesChange}
+    />,
+  );
+
+  await userEvent.upload(container.querySelector("input")!, pdf("a.pdf"));
+  expect(onPendentesChange).toHaveBeenLastCalledWith(1);
+
+  await vi.waitFor(() => expect(AnexosService.subirParaS3).toHaveBeenCalled());
+  await act(async () => terminar());
+  expect(onPendentesChange).toHaveBeenLastCalledWith(0);
+});
+
+it("upload que termina depois de a tela fechar não volta para o próximo rascunho", async () => {
+  let terminar: () => void = () => {};
+  vi.mocked(AnexosService.criarUploadUrl).mockResolvedValue({
+    uploadUrl: "url",
+    key: "key",
+  } as never);
+  vi.mocked(AnexosService.subirParaS3).mockImplementation(
+    () => new Promise<void>((resolve) => (terminar = resolve)),
+  );
+  const onChange = vi.fn();
+  const { container, unmount } = render(
+    <UploadAnexo escopo="mensagem" anexos={[]} onChange={onChange} />,
+  );
+
+  await userEvent.upload(container.querySelector("input")!, pdf("laudo.pdf"));
+  await vi.waitFor(() => expect(AnexosService.subirParaS3).toHaveBeenCalled());
+  unmount();
+  await act(async () => terminar());
+
+  expect(onChange).not.toHaveBeenCalled();
+});

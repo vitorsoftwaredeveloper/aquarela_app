@@ -16,6 +16,7 @@ import {
 import { IS_AUTH_CONFIGURED, IS_DEV_DATA } from "@/config/env";
 import { api } from "@/services/api";
 import { esquecerDispositivo } from "@/services/dispositivos";
+import { RecadosNaoLidos } from "@/services/recadosNaoLidos";
 import { storage } from "@/storage/localStorage";
 import { ROLES, type AppUser, type Role } from "@/types/user";
 
@@ -202,6 +203,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await esquecerDispositivo();
       await signOut();
     }
+    RecadosNaoLidos.esquecerTodos();
     setUser(null);
   }, []);
 

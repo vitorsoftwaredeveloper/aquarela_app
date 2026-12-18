@@ -21,6 +21,7 @@ export interface FormularioDaAgenda {
   tarefaObservacao: string;
   humor: string | null;
   intercorrencias: string[];
+  horaDasIntercorrencias: Record<string, string>;
   observacoes: string;
   anexos: AnexoReferencia[];
 }
@@ -47,8 +48,18 @@ export function abrirFormulario(
     tarefaObservacao: agenda?.tarefaCasa?.observacao ?? "",
     humor: agenda?.humor ?? null,
     intercorrencias: (agenda?.intercorrencias ?? []).map((i) => i.descricao),
+    horaDasIntercorrencias: Object.fromEntries(
+      (agenda?.intercorrencias ?? []).map((i) => [i.descricao, i.hora]),
+    ),
     observacoes: agenda?.observacoes ?? "",
-    anexos: agenda?.anexos ?? [],
+    anexos: (agenda?.anexos ?? []).map(
+      ({ key, nome, contentType, tamanho }) => ({
+        key,
+        nome,
+        contentType,
+        tamanho,
+      }),
+    ),
   };
 }
 
@@ -74,7 +85,7 @@ export function montarRegistro(
       form.intercorrencias.map((descricao) => ({
         tipo: INTERCORRENCIA_TIPO[descricao],
         descricao,
-        hora: agoraHHMM(),
+        hora: form.horaDasIntercorrencias[descricao] ?? agoraHHMM(),
       })),
     ),
     observacoes: form.observacoes.trim() || undefined,
@@ -89,7 +100,10 @@ export function montarRegistro(
           status: form.presenca,
           horaChegada:
             form.presenca === "atrasado" ? form.horaChegada : undefined,
-          justificativa: form.justificativa.trim() || undefined,
+          justificativa:
+            form.presenca === "falta"
+              ? form.justificativa.trim() || undefined
+              : undefined,
         }
       : undefined,
     anexos: preenchida(form.anexos),
@@ -101,6 +115,10 @@ export function temInformacao(registro: AgendaRegistroPayload): boolean {
     ([campo, valor]) =>
       campo !== "criancaId" && campo !== "data" && valor !== undefined,
   );
+}
+
+export function refeicoesSemAceitacao(form: FormularioDaAgenda): string[] {
+  return form.refeicoes.filter((refeicao) => !form.aceitacao[refeicao]);
 }
 
 export function faltaHoraDeChegada(form: FormularioDaAgenda): boolean {

@@ -27,10 +27,9 @@ import { primeiroNome } from "@/utils/nome";
 import styles from "./mensagens.module.css";
 
 function formatarHora(iso: string): string {
-  return new Date(iso).toLocaleTimeString("en-US", {
-    hour: "numeric",
+  return new Date(iso).toLocaleTimeString("pt-BR", {
+    hour: "2-digit",
     minute: "2-digit",
-    hour12: true,
   });
 }
 
@@ -107,6 +106,7 @@ export function RecadosScreen({ criancaId }: { criancaId: string }) {
   const [corpo, setCorpo] = useState("");
   const [anexos, setAnexos] = useState<AnexoReferencia[]>([]);
   const [mostrarAnexo, setMostrarAnexo] = useState(false);
+  const [anexosPendentes, setAnexosPendentes] = useState(0);
   const [erroEnvio, setErroEnvio] = useState<string | null>(null);
   const ultimoCreatedAtRef = useRef<string | null>(null);
   const listaRef = useRef<HTMLDivElement>(null);
@@ -171,7 +171,7 @@ export function RecadosScreen({ criancaId }: { criancaId: string }) {
 
   async function enviar() {
     const texto = corpo.trim();
-    if (!texto) return;
+    if (!texto || anexosPendentes > 0) return;
 
     const tempId = criarIdLocal();
     const anexosDoEnvio = anexos;
@@ -397,13 +397,19 @@ export function RecadosScreen({ criancaId }: { criancaId: string }) {
       )}
 
       <div className={styles.compositor}>
-        {mostrarAnexo && (
+        {(mostrarAnexo || anexos.length > 0 || anexosPendentes > 0) && (
           <UploadAnexo
             escopo="mensagem"
             anexos={anexos}
             onChange={setAnexos}
+            onPendentesChange={setAnexosPendentes}
             max={5}
           />
+        )}
+        {anexosPendentes > 0 && (
+          <span className={styles.anexoPendente} role="status">
+            Aguarde o anexo terminar de enviar, ou remova o que falhou.
+          </span>
         )}
         <div className={styles.compositorLinha}>
           <button
@@ -432,7 +438,7 @@ export function RecadosScreen({ criancaId }: { criancaId: string }) {
             type="button"
             className={styles.enviarBtn}
             onClick={enviar}
-            disabled={!corpo.trim()}
+            disabled={!corpo.trim() || anexosPendentes > 0}
             aria-label="Enviar recado"
           >
             <Send size={18} />

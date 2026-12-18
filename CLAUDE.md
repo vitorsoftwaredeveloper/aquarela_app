@@ -110,8 +110,8 @@ Detalhes completos: [`docs/02-Frontend.md`](./docs/02-Frontend.md).
 >
 > **Não é mais possível criar um pagamento para um mês que já tenha um
 > pagamento pendente.** `POST /pagamentos` responde `409 PAGAMENTO_PENDENTE`
-> nesse caso (cobrança pendente é reconciliada por cron a cada 30 min; some
-> após 2 tentativas sem confirmação — ver [`docs/03-Backend.md` §7](./docs/03-Backend.md)).
+> nesse caso (o QR vence em 60 min; a pendente some só depois disso, pelo cron
+> de reconciliação a cada 30 min — ver [`docs/03-Backend.md` §7](./docs/03-Backend.md)).
 > O front **não precisa de tratamento especial** para esse código: ele já cai
 > no branch genérico de erro do `PixContent` (mensagem da API + "Tentar de
 > novo"), o mesmo caminho coberto pelo teste "shows error with retry…". Só o

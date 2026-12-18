@@ -25,8 +25,8 @@ export const DispositivosService = {
     instalado: boolean,
   ): Promise<void> {
     if (IS_DEV_DATA) return;
-    storage.set(TOKEN_KEY, token);
     await api.post("/dispositivos", { token, plataforma, instalado });
+    storage.set(TOKEN_KEY, token);
   },
 
   /** Token de terceiro é no-op silencioso (204) no backend. */

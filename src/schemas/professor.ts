@@ -1,12 +1,12 @@
 import * as yup from "yup";
-import { cpf, email, nome, texto, textoOpcional } from "./campos";
+import { cpf, email, nome, texto, textoApagavel } from "./campos";
 
 export const professorSchema = yup.object({
   nome: nome(3),
   cpf: cpf(),
   telefone: texto("Informe o telefone", 8, "Telefone inválido"),
   email: email(),
-  formacao: textoOpcional(),
+  formacao: textoApagavel(),
 });
 
 export type ProfessorFormData = yup.InferType<typeof professorSchema>;

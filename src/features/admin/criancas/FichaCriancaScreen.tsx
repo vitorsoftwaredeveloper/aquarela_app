@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Printer, ShieldAlert, KeyRound } from "lucide-react";
 import { Avatar, Button } from "@/components";
 import { useFetch } from "@/hooks/useFetch";
-import { idadeEmAnos } from "@/types/criancaCadastro";
+import { idadeEmAnos, textoIdade } from "@/types/criancaCadastro";
 import { isoParaDataBr, formatarDataHora } from "@/utils/data";
 import { formatBRL } from "@/utils/moeda";
 import { maskCPF, maskPhone } from "@/utils/mascaras";
@@ -91,7 +91,7 @@ export function FichaCriancaScreen({ criancaId }: { criancaId: string }) {
           <div>
             <p className={styles.identName}>{crianca.nome}</p>
             <p className={styles.identMeta}>
-              {idade !== null ? `${idade} anos` : "Idade não informada"} ·{" "}
+              {idade !== null ? textoIdade(idade) : "Idade não informada"} ·{" "}
               {crianca.turmaNome ?? "Sem turma"}
             </p>
           </div>

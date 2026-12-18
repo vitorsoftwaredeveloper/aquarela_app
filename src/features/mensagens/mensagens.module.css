@@ -180,6 +180,11 @@
   padding: 8px 10px;
 }
 
+.anexoPendente {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
 .compositor {
   position: sticky;
   bottom: 0;

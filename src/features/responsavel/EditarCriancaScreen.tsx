@@ -37,7 +37,7 @@ import {
 } from "@/schemas/crianca";
 import { getApiErrorMessage } from "@/services/apiError";
 import { CriancasService } from "@/services/criancas";
-import { idadeEmAnos } from "@/types/criancaCadastro";
+import { idadeEmAnos, textoIdade } from "@/types/criancaCadastro";
 import { dataBrParaIso } from "@/utils/data";
 import type { FotoUpload } from "@/utils/imagem";
 import shell from "./responsavel.module.css";
@@ -190,7 +190,7 @@ export function EditarCriancaScreen({ criancaId }: { criancaId: string }) {
                 <div className={styles.photoCardSub}>
                   {[
                     c.turmaNome ? `Turma ${c.turmaNome}` : null,
-                    idade !== null ? `${idade} anos` : null,
+                    idade !== null ? textoIdade(idade) : null,
                   ]
                     .filter(Boolean)
                     .join(" · ")}
@@ -213,7 +213,7 @@ export function EditarCriancaScreen({ criancaId }: { criancaId: string }) {
                     {...register("nome")}
                   />
                   <DateBRInput
-                    label={`Data de nascimento${idade !== null ? ` (${idade} anos)` : ""}`}
+                    label={`Data de nascimento${idade !== null ? ` (${textoIdade(idade)})` : ""}`}
                     error={errors.dataNascimento?.message}
                     {...register("dataNascimento")}
                   />

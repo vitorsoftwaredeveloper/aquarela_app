@@ -38,6 +38,7 @@ import { CriancasService } from "@/services/criancas";
 import { TurmasService } from "@/services/turmas";
 import {
   idadeEmAnos,
+  textoIdade,
   type AcessoResponsavel,
   type CriancaCadastro,
 } from "@/types/criancaCadastro";
@@ -84,6 +85,7 @@ export function CriancaStepper({ criancaId }: { criancaId?: string }) {
   const [foto, setFoto] = useState<FotoUpload | null>(null);
   const [fotoPreview, setFotoPreview] = useState<string | null>(null);
   const remocaoDaFoto = useAcao();
+  const [fotoRemovida, setFotoRemovida] = useState(false);
   const [consentimento, setConsentimento] = useState(false);
   const [faltaConsentimento, setFaltaConsentimento] = useState(false);
   const [consentimentoImagem, setConsentimentoImagem] = useState(false);
@@ -200,7 +202,7 @@ export function CriancaStepper({ criancaId }: { criancaId?: string }) {
       await CriancasService.removerFoto(id);
       setFoto(null);
       setFotoPreview(null);
-      existente.reload();
+      setFotoRemovida(true);
     });
   }
 
@@ -248,7 +250,7 @@ export function CriancaStepper({ criancaId }: { criancaId?: string }) {
                 >
                   <FotoField
                     nome={nome || "Criança"}
-                    fotoUrl={salva?.fotoUrl}
+                    fotoUrl={fotoRemovida ? undefined : salva?.fotoUrl}
                     previewUrl={fotoPreview}
                     bg="var(--color-primary-soft)"
                     hint="Opcional. A imagem é reduzida no navegador antes do envio."
@@ -269,7 +271,7 @@ export function CriancaStepper({ criancaId }: { criancaId?: string }) {
                   />
                   <div className={campos.linha}>
                     <DateBRInput
-                      label={`Data de nascimento${idade !== null ? ` (${idade} anos)` : ""}`}
+                      label={`Data de nascimento${idade !== null ? ` (${textoIdade(idade)})` : ""}`}
                       error={errors.dataNascimento?.message}
                       {...register("dataNascimento")}
                     />

@@ -9,7 +9,8 @@ import {
   AlertTriangle,
   TriangleAlert,
 } from "lucide-react";
-import { EstadoDaTela, Modal, Skeleton } from "@/components";
+import { EstadoDaTela, FalhaAoCarregar, Modal, Skeleton } from "@/components";
+import { useResponsavel } from "@/contexts/ResponsavelContext";
 import { usePageTitle } from "@/contexts/PageTitleContext";
 import { isDesktopViewport } from "@/utils/device";
 import {
@@ -50,7 +51,15 @@ const STATUS_VISUAL: Record<
 
 export function FinanceiroScreen() {
   const router = useRouter();
-  const { active, meses: data, carregando, error, reload } = useMensalidades();
+  const {
+    active,
+    meses: data,
+    carregando,
+    error,
+    reload,
+    aposPagar,
+  } = useMensalidades();
+  const filhos = useResponsavel();
   const [paying, setPaying] = useState<Mensalidade | null>(null);
   const [recibo, setRecibo] = useState<Mensalidade | null>(null);
 
@@ -124,6 +133,12 @@ export function FinanceiroScreen() {
     );
   }
 
+  if (!active && filhos.error) {
+    return (
+      <FalhaAoCarregar mensagem={filhos.error} onRepetir={filhos.reload} />
+    );
+  }
+
   if (!active) {
     return (
       <EstadoDaTela selo="Sem filhos vinculados">
@@ -180,7 +195,7 @@ export function FinanceiroScreen() {
       )}
 
       {error ? (
-        <EstadoDaTela selo="Erro">{error}</EstadoDaTela>
+        <FalhaAoCarregar mensagem={error} onRepetir={reload} />
       ) : meses.length === 0 ? (
         <EstadoDaTela selo="Sem mensalidades">
           Ainda não há mensalidades geradas para {active.nome} este ano.
@@ -249,7 +264,7 @@ export function FinanceiroScreen() {
         {paying && (
           <PixContent
             mensalidade={paying}
-            onPaid={reload}
+            onPaid={aposPagar}
             onClose={() => setPaying(null)}
           />
         )}

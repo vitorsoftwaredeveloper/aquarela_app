@@ -76,6 +76,7 @@ function mockResponsavel(
     inadimplencia: { inadimplente: false, valorTotal: 0 },
     setActive: vi.fn(),
     reload: vi.fn(),
+    recarregarInadimplencia: vi.fn(),
     ...overrides,
   });
 }
@@ -94,6 +95,49 @@ describe("FinanceiroScreen", () => {
     expect(
       await screen.findByText("Sem filhos vinculados"),
     ).toBeInTheDocument();
+  });
+
+  it("falha ao carregar os filhos não vira 'sem filhos vinculados'", async () => {
+    const reload = vi.fn();
+    mockResponsavel({
+      active: null,
+      activeId: null,
+      error: "Sem conexão",
+      reload,
+    });
+    vi.mocked(FinanceiroService.listMensalidades).mockResolvedValue([]);
+    const user = userEvent.setup();
+
+    render(<FinanceiroScreen />);
+
+    expect(await screen.findByText("Sem conexão")).toBeInTheDocument();
+    expect(screen.queryByText("Sem filhos vinculados")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(reload).toHaveBeenCalled();
+  });
+
+  it("ao trocar de filho não mostra os meses do anterior", async () => {
+    const outro = { ...active, _id: "c2", nome: "Outro" };
+    vi.mocked(FinanceiroService.listMensalidades).mockImplementation(
+      (criancaId) =>
+        criancaId === "c1"
+          ? Promise.resolve([mensalidadeAberta])
+          : new Promise(() => {}),
+    );
+    mockResponsavel();
+    const { rerender } = render(<FinanceiroScreen />);
+    await screen.findByRole("button", { name: "Pagar" });
+
+    mockResponsavel({
+      active: outro,
+      activeId: "c2",
+      criancas: [active, outro],
+    });
+    rerender(<FinanceiroScreen />);
+
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Pagar" })).toBeNull(),
+    );
   });
 
   it("renders months with pago/aberto status", async () => {
@@ -248,6 +292,9 @@ describe("FinanceiroScreen", () => {
     await vi.advanceTimersByTimeAsync(4000);
 
     expect(await screen.findByText("Pagamento confirmado")).toBeInTheDocument();
+    expect(
+      vi.mocked(useResponsavel).mock.results[0].value.recarregarInadimplencia,
+    ).toHaveBeenCalled();
     vi.useRealTimers();
   });
 

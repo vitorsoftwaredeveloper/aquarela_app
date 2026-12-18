@@ -11,6 +11,13 @@ export const textoOpcional = () =>
     .optional()
     .transform((valor) => (valor === "" ? undefined : valor));
 
+export const textoApagavel = () =>
+  yup
+    .string()
+    .nullable()
+    .optional()
+    .transform((valor) => (valor === "" ? null : valor));
+
 export const nome = (min: number, obrigatorio = "Informe o nome") =>
   texto(obrigatorio, min, "Nome muito curto");
 

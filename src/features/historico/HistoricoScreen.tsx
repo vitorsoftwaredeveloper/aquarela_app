@@ -2,7 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { Paperclip, ShieldAlert } from "lucide-react";
-import { CabecalhoInterno, EstadoDaTela, Skeleton } from "@/components";
+import {
+  CabecalhoInterno,
+  EstadoDaTela,
+  FalhaAoCarregar,
+  Skeleton,
+} from "@/components";
 import { useTelaInterna } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
 import { AgendaService } from "@/services/agendaService";
@@ -65,6 +70,11 @@ export function HistoricoScreen({
             </div>
           ))}
         </div>
+      ) : historico.error ? (
+        <FalhaAoCarregar
+          mensagem={historico.error}
+          onRepetir={historico.reload}
+        />
       ) : dias.length === 0 ? (
         <EstadoDaTela selo="Sem histórico">
           Ainda não há dias registrados.

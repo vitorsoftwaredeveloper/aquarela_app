@@ -36,6 +36,7 @@ interface ResponsavelContextValue {
   inadimplencia: InadimplenciaResumo;
   setActive: (criancaId: string) => void;
   reload: () => void;
+  recarregarInadimplencia: () => void;
 }
 
 const ResponsavelContext = createContext<ResponsavelContextValue>(
@@ -56,6 +57,11 @@ export function ResponsavelProvider({
   const [avatarColors, setAvatarColors] = useState<Record<string, string>>({});
   const [inadimplencia, setInadimplencia] =
     useState<InadimplenciaResumo>(INADIMPLENCIA_VAZIA);
+  const [consultaDaInadimplencia, setConsultaDaInadimplencia] = useState(0);
+  const recarregarInadimplencia = useCallback(
+    () => setConsultaDaInadimplencia((atual) => atual + 1),
+    [],
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -116,7 +122,7 @@ export function ResponsavelProvider({
     return () => {
       cancelled = true;
     };
-  }, [criancas]);
+  }, [criancas, consultaDaInadimplencia]);
 
   const setActive = useCallback((criancaId: string) => {
     setActiveId(criancaId);
@@ -139,6 +145,7 @@ export function ResponsavelProvider({
       inadimplencia,
       setActive,
       reload: load,
+      recarregarInadimplencia,
     }),
     [
       criancas,
@@ -150,6 +157,7 @@ export function ResponsavelProvider({
       inadimplencia,
       setActive,
       load,
+      recarregarInadimplencia,
     ],
   );
 

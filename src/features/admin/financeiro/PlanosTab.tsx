@@ -36,6 +36,12 @@ const TIPO_OPTIONS = [
 /** Divisor usado para converter mensal ↔ diária (dias úteis/mês). */
 const DIAS_UTEIS_MES = 22;
 
+function numeroDigitado(texto: string): number | null {
+  if (texto.trim() === "") return null;
+  const valor = Number(texto);
+  return Number.isFinite(valor) ? valor : null;
+}
+
 function arredonda(valor: number): number {
   return Math.round(valor * 100) / 100;
 }
@@ -291,8 +297,8 @@ function PlanoCard({
           {...register(`planos.${index}.valorMensal`, {
             valueAsNumber: true,
             onChange: (e) => {
-              const valor = Number(e.target.value);
-              if (!Number.isFinite(valor)) return;
+              const valor = numeroDigitado(e.target.value);
+              if (valor === null) return;
               setValue(
                 `planos.${index}.valorDiario`,
                 arredonda(valor / DIAS_UTEIS_MES),
@@ -311,8 +317,8 @@ function PlanoCard({
           {...register(`planos.${index}.valorDiario`, {
             valueAsNumber: true,
             onChange: (e) => {
-              const valor = Number(e.target.value);
-              if (!Number.isFinite(valor)) return;
+              const valor = numeroDigitado(e.target.value);
+              if (valor === null) return;
               setValue(
                 `planos.${index}.valorMensal`,
                 arredonda(valor * DIAS_UTEIS_MES),

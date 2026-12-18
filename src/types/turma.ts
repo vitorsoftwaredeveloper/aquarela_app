@@ -2,7 +2,7 @@
 export interface Turma {
   _id: string;
   nome: string;
-  descricao?: string;
+  descricao?: string | null;
   faixaEtaria: { min: number; max: number };
   professorIds: string[];
   /** Resumo das professoras vinculadas (quando o backend popula). */
@@ -14,7 +14,7 @@ export interface Turma {
 
 export interface NovaTurma {
   nome: string;
-  descricao?: string;
+  descricao?: string | null;
   faixaEtaria: { min: number; max: number };
   professorIds: string[];
 }

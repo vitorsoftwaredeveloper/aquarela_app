@@ -1,12 +1,12 @@
 import * as yup from "yup";
-import { nome, numero, textoOpcional } from "./campos";
+import { nome, numero, textoApagavel } from "./campos";
 
 const idade = (faltando: string) =>
   numero(faltando).integer("Use anos inteiros").max(12, "Máximo 12");
 
 export const turmaSchema = yup.object({
   nome: nome(2),
-  descricao: textoOpcional(),
+  descricao: textoApagavel(),
   idadeMin: idade("Informe a idade mínima").min(0, "Mínimo 0"),
   idadeMax: idade("Informe a idade máxima").min(
     yup.ref("idadeMin"),

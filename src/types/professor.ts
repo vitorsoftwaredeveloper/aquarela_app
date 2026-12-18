@@ -7,7 +7,7 @@ export interface Professor {
   email: string;
   telefone?: string;
   cpf?: string;
-  formacao?: string;
+  formacao?: string | null;
   usuarioId?: string;
   turmas?: { _id: string; nome: string }[];
   criadoEm?: string;
@@ -20,7 +20,7 @@ export interface NovoProfessor {
   cpf: string;
   telefone: string;
   email: string;
-  formacao?: string;
+  formacao?: string | null;
   foto?: FotoUpload;
 }
 

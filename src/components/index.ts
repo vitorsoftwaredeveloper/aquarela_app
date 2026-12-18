@@ -28,4 +28,4 @@ export { ConfirmarAcao } from "./ConfirmarAcao/ConfirmarAcao";
 export { MensagemErro } from "./MensagemErro/MensagemErro";
 export { TagInput } from "./TagInput/TagInput";
 export { CabecalhoInterno } from "./CabecalhoInterno/CabecalhoInterno";
-export { EstadoDaTela } from "./EstadoDaTela/EstadoDaTela";
+export { EstadoDaTela, FalhaAoCarregar } from "./EstadoDaTela/EstadoDaTela";

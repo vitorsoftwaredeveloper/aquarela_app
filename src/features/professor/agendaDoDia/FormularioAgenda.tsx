@@ -37,6 +37,7 @@ import {
   abrirFormulario,
   faltaHoraDeChegada,
   montarRegistro,
+  refeicoesSemAceitacao,
   temInformacao,
   type FormularioDaAgenda,
 } from "./formulario";
@@ -65,8 +66,10 @@ export function FormularioAgenda({
   const [saved, setSaved] = useState(false);
   const [removendo, setRemovendo] = useState(false);
   const gravacao = useAcao();
+  const [anexosPendentes, setAnexosPendentes] = useState(0);
 
   const semHora = faltaHoraDeChegada(form);
+  const semAceitacao = refeicoesSemAceitacao(form);
   const preenchida = temInformacao(montarRegistro(criancaId, form));
 
   function mudar(campos: Partial<FormularioDaAgenda>) {
@@ -141,6 +144,12 @@ export function FormularioAgenda({
                 })
               }
             />
+            {semAceitacao.length > 0 && (
+              <div className={styles.incidentAlert}>
+                <AlertCircle size={15} /> Marque a aceitação de{" "}
+                {semAceitacao.join(", ")} para salvar.
+              </div>
+            )}
             {form.refeicoes.map((refeicao) => (
               <Detalhe key={refeicao} rotulo={`Aceitação · ${refeicao}`}>
                 <Chips
@@ -299,6 +308,7 @@ export function FormularioAgenda({
             escopo="agenda"
             anexos={form.anexos}
             onChange={(anexos) => mudar({ anexos })}
+            onPendentesChange={setAnexosPendentes}
             max={5}
           />
         </Secao>
@@ -308,7 +318,14 @@ export function FormularioAgenda({
           type="button"
           className={`${styles.saveBtn} ${saved ? styles.saveBtnDone : ""}`}
           onClick={() => gravacao.executar(salvar)}
-          disabled={gravacao.ocupado || saved || !preenchida || semHora}
+          disabled={
+            gravacao.ocupado ||
+            saved ||
+            !preenchida ||
+            semHora ||
+            semAceitacao.length > 0 ||
+            anexosPendentes > 0
+          }
         >
           {saved ? (
             <>
@@ -320,6 +337,15 @@ export function FormularioAgenda({
             "Salvar"
           )}
         </button>
+
+        {anexosPendentes > 0 && !saved && (
+          <div className={styles.minInfoHint} role="status">
+            <AlertCircle size={16} />{" "}
+            <span>
+              Aguarde o anexo terminar de enviar, ou remova o que falhou.
+            </span>
+          </div>
+        )}
 
         {!preenchida && !saved && (
           <div className={styles.minInfoHint} role="status">

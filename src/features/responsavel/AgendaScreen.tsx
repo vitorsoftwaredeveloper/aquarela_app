@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
-import { CabecalhoInterno, EstadoDaTela, Skeleton } from "@/components";
+import {
+  CabecalhoInterno,
+  EstadoDaTela,
+  FalhaAoCarregar,
+  Skeleton,
+} from "@/components";
 import { useTelaInterna } from "@/contexts/PageTitleContext";
 import { useFetch } from "@/hooks/useFetch";
 import { AgendaService } from "@/services/agendaService";
@@ -64,7 +69,9 @@ export function AgendaScreen({ criancaId }: { criancaId: string }) {
             </div>
           ))}
         </div>
-      ) : agenda.error || !dia ? (
+      ) : agenda.error ? (
+        <FalhaAoCarregar mensagem={agenda.error} onRepetir={agenda.reload} />
+      ) : !dia ? (
         <EstadoDaTela selo="Sem registro hoje">
           Ainda não há anotações para este dia.
         </EstadoDaTela>

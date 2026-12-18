@@ -16,7 +16,7 @@ import { EventosService } from "@/services/eventos";
 import { getApiErrorMessage } from "@/services/apiError";
 import type { AnexoReferencia } from "@/types/anexo";
 import type { FotoEvento } from "@/types/evento";
-import { formatarDiaMesAno } from "@/utils/data";
+import { diaDoInstanteISO, formatarDiaMesAno } from "@/utils/data";
 import styles from "./professor.module.css";
 
 export function EventoMuralDetalheScreen({
@@ -38,6 +38,7 @@ export function EventoMuralDetalheScreen({
 
   const [novasFotos, setNovasFotos] = useState<AnexoReferencia[]>([]);
   const [uploaderKey, setUploaderKey] = useState(0);
+  const [fotosPendentes, setFotosPendentes] = useState(0);
   const [commitBusy, setCommitBusy] = useState(false);
   const [commitErro, setCommitErro] = useState<string | null>(null);
 
@@ -103,7 +104,7 @@ export function EventoMuralDetalheScreen({
   }
 
   async function commitarFotos() {
-    if (novasFotos.length === 0) return;
+    if (novasFotos.length === 0 || fotosPendentes > 0) return;
     setCommitBusy(true);
     setCommitErro(null);
     try {
@@ -186,6 +187,7 @@ export function EventoMuralDetalheScreen({
             escopo="mural"
             anexos={novasFotos}
             onChange={setNovasFotos}
+            onPendentesChange={setFotosPendentes}
             max={espacoDisponivel}
           />
           {commitErro && (
@@ -198,11 +200,15 @@ export function EventoMuralDetalheScreen({
             className={styles.saveBtn}
             style={{ marginTop: 10 }}
             onClick={commitarFotos}
-            disabled={novasFotos.length === 0 || commitBusy}
+            disabled={
+              novasFotos.length === 0 || commitBusy || fotosPendentes > 0
+            }
           >
             {commitBusy
               ? "Adicionando…"
-              : `Adicionar${novasFotos.length ? ` (${novasFotos.length})` : ""} à galeria`}
+              : fotosPendentes > 0
+                ? "Aguardando o envio das fotos…"
+                : `Adicionar${novasFotos.length ? ` (${novasFotos.length})` : ""} à galeria`}
           </button>
         </div>
 
@@ -273,10 +279,10 @@ export function EventoMuralDetalheScreen({
       <div className={styles.publicarBar}>
         <span className={styles.publicarStatus}>
           {e.publicado
-            ? `Publicado em ${e.publicadoEm ? formatarDiaMesAno(e.publicadoEm) : ""}`
-            : notificouAgora
+            ? notificouAgora
               ? "Publicado agora — responsáveis notificados."
-              : "Os responsáveis só veem depois de publicar."}
+              : `Publicado em ${e.publicadoEm ? formatarDiaMesAno(diaDoInstanteISO(e.publicadoEm)) : ""}`
+            : "Os responsáveis só veem depois de publicar."}
         </span>
         {!e.publicado && (
           <button
