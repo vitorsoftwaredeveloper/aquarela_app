@@ -27,7 +27,9 @@ import { podeVerFinanceiro } from "@/types/user";
 import { formatBRL } from "@/utils/moeda";
 import { CriancasService } from "@/services/criancas";
 import { ErrorState } from "../ListState";
+import { aniversariantesDoMes } from "./aniversariantes";
 import { BalancoChart } from "./BalancoChart";
+import { CalendarioAniversariantes } from "./CalendarioAniversariantes";
 import adminStyles from "../admin.module.css";
 import styles from "./dashboard.module.css";
 
@@ -41,9 +43,6 @@ export function DashboardScreen() {
 }
 
 const mesAtualISO = () => hojeISO().slice(5, 7);
-
-const ehAniversarioNoMes = (dataNascimento?: string): boolean =>
-  dataNascimento?.slice(5, 7) === mesAtualISO();
 
 const nomesDosAniversariantes = (criancas: CriancaCadastro[]): string[] =>
   criancas
@@ -65,9 +64,7 @@ function DashboardEscola() {
       criancasSemTurma,
       turmas: turmas.length,
       professores: professores.length,
-      aniversariantesMes: criancas.filter((c) =>
-        ehAniversarioNoMes(c.dataNascimento),
-      ).length,
+      aniversariantesMes: aniversariantesDoMes(criancas, hojeISO()),
       aniversariantes: nomesDosAniversariantes(criancas),
     };
   });
@@ -117,7 +114,7 @@ function DashboardEscola() {
             />
             <Kpi
               label="Aniversariantes do mês"
-              value={String(data.aniversariantesMes)}
+              value={String(data.aniversariantesMes.length)}
               icon={<Cake size={16} />}
               bg="var(--r-care)"
               fg="var(--r-board)"
@@ -128,6 +125,10 @@ function DashboardEscola() {
               }
             />
           </div>
+
+          <CalendarioAniversariantes
+            aniversariantes={data.aniversariantesMes}
+          />
         </>
       )}
     </div>
@@ -167,6 +168,7 @@ function DashboardFinanceiro() {
       inadimplentes: inadimplentes.length,
       criancasAtivas: criancas.length,
       turmas: turmas.length,
+      aniversariantesMes: aniversariantesDoMes(criancas, hojeISO()),
       aniversariantes: nomesDosAniversariantes(criancas),
     };
   });
@@ -219,6 +221,10 @@ function DashboardFinanceiro() {
               foot={`${data.criancasAtivas} crianças ativas · ${data.turmas} turmas`}
             />
           </div>
+
+          <CalendarioAniversariantes
+            aniversariantes={data.aniversariantesMes}
+          />
 
           <BalancoChart />
         </>
