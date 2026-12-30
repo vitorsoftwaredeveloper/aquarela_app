@@ -254,6 +254,21 @@ export function EditarCriancaScreen({ criancaId }: { criancaId: string }) {
                                 Para trocar, fale com a escola.
                               </span>
                             </div>
+                          ) : !f.email ? (
+                            <div>
+                              <Input
+                                label="E-mail"
+                                type="email"
+                                readOnly
+                                className={styles.leitura}
+                                error={errors.responsaveis?.[i]?.email?.message}
+                                {...register(`responsaveis.${i}.email`)}
+                              />
+                              <span className={styles.campoNota}>
+                                <Lock size={12} /> Sem acesso ao app. Para
+                                liberar, fale com a escola.
+                              </span>
+                            </div>
                           ) : (
                             <Input
                               label="E-mail"

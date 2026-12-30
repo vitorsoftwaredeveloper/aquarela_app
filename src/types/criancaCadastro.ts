@@ -9,7 +9,7 @@ export interface ResponsavelVinculo {
   cpf: string;
   parentesco: string;
   telefone: string;
-  email: string;
+  email?: string;
   podeRetirar: boolean;
 }
 

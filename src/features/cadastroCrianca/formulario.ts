@@ -35,6 +35,7 @@ export function cadastroParaFormulario(
           ...r,
           cpf: maskCPF(r.cpf ?? ""),
           telefone: maskPhone(r.telefone ?? ""),
+          email: r.email ?? "",
         }))
       : [responsavelVazio],
     saude: {

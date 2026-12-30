@@ -6,7 +6,7 @@ import { AdicionarBloco, Bloco } from "@/features/cadastroCrianca/Bloco";
 import { CamposDoResponsavel } from "@/features/cadastroCrianca/CamposDoResponsavel";
 import { novoResponsavel } from "@/features/cadastroCrianca/formulario";
 import campos from "@/features/cadastroCrianca/cadastroCrianca.module.css";
-import type { CriancaFormData } from "@/schemas/crianca";
+import { emailObrigatorio, type CriancaFormData } from "@/schemas/crianca";
 import { Etapa } from "./Etapa";
 import type { EmailsDosResponsaveis } from "./useEmailsDosResponsaveis";
 import styles from "./criancas.module.css";
@@ -44,7 +44,11 @@ export function EtapaResponsaveis({
             email={
               <div>
                 <Input
-                  label="E-mail (acesso ao app)"
+                  label={
+                    emailObrigatorio(i, campo.usuarioId)
+                      ? "E-mail (acesso ao app)"
+                      : "E-mail (opcional, dá acesso ao app)"
+                  }
                   type="email"
                   placeholder="responsavel@email.com"
                   error={errors.responsaveis?.[i]?.email?.message}

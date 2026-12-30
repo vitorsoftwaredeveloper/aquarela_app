@@ -1,7 +1,14 @@
 import * as yup from "yup";
 import { idadeEmAnos } from "@/types/criancaCadastro";
 import { dataBrParaIso } from "@/utils/data";
-import { cpf, dataBr, email, listaDeTextos, nome, numero } from "./campos";
+import {
+  cpf,
+  dataBr,
+  listaDeTextos,
+  nome,
+  numero,
+  textoOpcional,
+} from "./campos";
 
 const responsavelSchema = yup.object({
   usuarioId: yup.string().optional(),
@@ -9,7 +16,7 @@ const responsavelSchema = yup.object({
   cpf: cpf("Informe o CPF do responsável"),
   parentesco: yup.string().required("Informe o parentesco"),
   telefone: yup.string().required("Informe o telefone"),
-  email: email(),
+  email: textoOpcional().email("E-mail inválido"),
   podeRetirar: yup.boolean().default(false),
 });
 
@@ -20,7 +27,10 @@ const medicacaoSchema = yup.object({
   observacao: yup.string().default(""),
 });
 
-const IDADE_MAXIMA = 8;
+export const emailObrigatorio = (indice: number, usuarioId?: string) =>
+  indice === 0 || !!usuarioId;
+
+const IDADE_MAXIMA = 12;
 
 export const criancaSchema = yup.object({
   nome: nome(2, "Informe o nome da criança"),
@@ -38,7 +48,20 @@ export const criancaSchema = yup.object({
     .array()
     .of(responsavelSchema)
     .min(1, "Cadastre ao menos um responsável")
-    .required(),
+    .required()
+    .test("emails-obrigatorios", (responsaveis, contexto) => {
+      const faltando = (responsaveis ?? []).flatMap((r, indice) =>
+        !r.email && emailObrigatorio(indice, r.usuarioId)
+          ? [
+              contexto.createError({
+                path: `${contexto.path}[${indice}].email`,
+                message: "Informe o e-mail",
+              }),
+            ]
+          : [],
+      );
+      return faltando.length === 0 || new yup.ValidationError(faltando);
+    }),
   saude: yup.object({
     alergias: listaDeTextos(),
     restricoesAlimentares: listaDeTextos(),
